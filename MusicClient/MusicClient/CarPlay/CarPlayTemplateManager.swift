@@ -7,6 +7,7 @@ import Combine
 class CarPlayTemplateManager: NSObject {
     private enum CarPlayDataChange {
         case recentlyPlayed
+        case downloads
     }
 
     private var interfaceController: CPInterfaceController?
@@ -15,30 +16,34 @@ class CarPlayTemplateManager: NSObject {
     private let audioPlayer: AudioPlayerManager
     private let imageCache: any ImageCaching
     private let downloadManager: any DownloadManaging
+    private let searchManager: any SearchManaging
 
     private var authStateObserver: AnyCancellable?
     private var dataObserver: AnyCancellable?
     private var shouldNavigateToNowPlayingOnStart = false
-    private var playbackStateObserver: AnyCancellable?
-    private var loadingSongItem: CPListItem?
+    private var navigationOriginTemplate: CPTemplate?
+    private var hasReceivedInitialTabSelection = false
     private var songItems: [String: CPListItem] = [:]
     private var albumItems: [String: [CPListItem]] = [:]
-    private var currentSongObserver: AnyCancellable?
-    private var preparedObserver: AnyCancellable?
+    private var playbackObserver: AnyCancellable?
     private var tabBarTemplate: CPTabBarTemplate?
     private var recentlyPlayedTemplate: CPListTemplate?
     private var recentlyPlayedAlbumItems: [String: CPListItem] = [:]
+    private var pendingSelectionCompletion: (() -> Void)?
+    private var pendingSelectionSongId: String?
 
     init(jellyfinService: JellyfinService? = nil,
          albumStateManager: AlbumStateManager? = nil,
          audioPlayer: AudioPlayerManager? = nil,
          imageCache: (any ImageCaching)? = nil,
-         downloadManager: (any DownloadManaging)? = nil) {
+         downloadManager: (any DownloadManaging)? = nil,
+         searchManager: (any SearchManaging)? = nil) {
         self.jellyfinService = jellyfinService ?? JellyfinService.shared
         self.albumStateManager = albumStateManager ?? AlbumStateManager.shared
         self.audioPlayer = audioPlayer ?? AudioPlayerManager.shared
         self.imageCache = imageCache ?? ImageCacheManager.shared
         self.downloadManager = downloadManager ?? DownloadManager.shared
+        self.searchManager = searchManager ?? SearchManager.shared
         super.init()
     }
 
@@ -46,7 +51,9 @@ class CarPlayTemplateManager: NSObject {
         self.interfaceController = interfaceController
         self.interfaceController?.delegate = self
 
+        // Show Now Playing on connect unless the user navigates first.
         shouldNavigateToNowPlayingOnStart = true
+        navigationOriginTemplate = nil
 
         addObservers()
         setupRootTemplate()
@@ -65,10 +72,8 @@ class CarPlayTemplateManager: NSObject {
         audioPlayer.persistPlaybackState()
         authStateObserver = nil
         dataObserver = nil
-        playbackStateObserver = nil
-        currentSongObserver = nil
-        preparedObserver = nil
-        loadingSongItem = nil
+        playbackObserver = nil
+        cancelPendingSelection()
         songItems.removeAll()
         albumItems.removeAll()
         recentlyPlayedAlbumItems.removeAll()
@@ -158,6 +163,7 @@ class CarPlayTemplateManager: NSObject {
 
         // Create the tab bar with all the templates
         let tabBar = CPTabBarTemplate(templates: templates)
+        hasReceivedInitialTabSelection = false
         tabBar.delegate = self
         self.tabBarTemplate = tabBar
 
@@ -282,6 +288,8 @@ class CarPlayTemplateManager: NSObject {
         switch change {
         case .recentlyPlayed:
             refreshRecentlyPlayedTemplate()
+        case .downloads:
+            updateSongAccessories()
         }
     }
 
@@ -342,16 +350,10 @@ class CarPlayTemplateManager: NSObject {
     }
 
     private func handleAlbumSelection(_ album: Album) {
-        Task {
-            do {
-                let songs = try await downloadManager.loadSongsForAlbum(album.id, album: album)
-                await MainActor.run {
-                    self.showAlbumDetail(album: album, songs: songs)
-                }
-            } catch {
-                // TODO: handle this
-            }
-        }
+        cancelPendingNowPlayingNavigation()
+
+        let songs = searchManager.getSongsForAlbum(album.id).sortedByTrack()
+        showAlbumDetail(album: album, songs: songs)
     }
 
     private func showAlbumDetail(album: Album, songs: [Song]) {
@@ -410,14 +412,18 @@ class CarPlayTemplateManager: NSObject {
                 return
             }
 
-            // Show cloud icon on first song if not cached
-            // (this doesn't seem to work in real life)
-            if let firstSong = songs.first {
-                self.showCloudIconIfNeeded(for: firstSong)
+            guard let firstSong = songs.first else {
+                completion()
+                return
             }
 
-            self.playSongs(songs, startIndex: 0)
-            completion()
+            self.beginPlayback(
+                songs: songs,
+                startIndex: 0,
+                song: firstSong,
+                item: playAllItem,
+                completion: completion
+            )
         }
 
         var sections: [CPListSection] = []
@@ -469,6 +475,7 @@ class CarPlayTemplateManager: NSObject {
     private func createSongItemHandler(for song: Song, in songs: [Song], item: CPListItem) {
         // Store the item for later playback state updates
         songItems[song.id] = item
+        updateAccessory(for: song, item: item)
 
         // Update playing state if this is the current song
         if audioPlayer.currentSong?.id == song.id && audioPlayer.isPlaying {
@@ -482,23 +489,99 @@ class CarPlayTemplateManager: NSObject {
             }
 
             if self.audioPlayer.currentSong?.id == song.id {
+                self.cancelPendingNowPlayingNavigation()
                 self.navigateToNowPlaying()
                 completion()
                 return
             }
 
-            self.showCloudIconIfNeeded(for: song)
-            self.playSongs(songs, startIndex: songs.firstIndex(where: { $0.id == song.id }) ?? 0)
+            self.beginPlayback(
+                songs: songs,
+                startIndex: songs.firstIndex(where: { $0.id == song.id }) ?? 0,
+                song: song,
+                item: item,
+                completion: completion
+            )
+        }
+    }
+
+    private func beginPlayback(
+        songs: [Song],
+        startIndex: Int,
+        song: Song,
+        item: CPListItem,
+        completion: @escaping () -> Void
+    ) {
+        finishPendingSelection()
+
+        let needsFetch = !downloadManager.isCached(songId: song.id)
+        if needsFetch {
+            // Keep the row's completion pending so CarPlay shows its native fetch spinner.
+            pendingSelectionCompletion = completion
+            pendingSelectionSongId = song.id
+            item.accessoryType = .none
+            item.setAccessoryImage(nil)
+        }
+
+        playSongs(songs, startIndex: startIndex)
+
+        if !needsFetch {
             completion()
         }
     }
 
-    private func showCloudIconIfNeeded(for song: Song) {
-        let isCached = downloadManager.isCached(songId: song.id)
-        if !isCached, let songItem = songItems[song.id] {
-            songItem.accessoryType = .cloud
-            loadingSongItem = songItem
+    private func handlePendingSelectionState() {
+        guard let songId = pendingSelectionSongId else { return }
+
+        if audioPlayer.playbackPreparationFailed {
+            cancelPendingNowPlayingNavigation()
+            finishPendingSelection()
+        } else if audioPlayer.isPlaybackPrepared {
+            if audioPlayer.currentSong?.id != songId {
+                cancelPendingNowPlayingNavigation()
+            }
+            finishPendingSelection()
+        } else if !audioPlayer.isLoading {
+            cancelPendingNowPlayingNavigation()
+            finishPendingSelection()
         }
+    }
+
+    private func finishPendingSelection() {
+        guard let completion = pendingSelectionCompletion else { return }
+
+        pendingSelectionCompletion = nil
+        pendingSelectionSongId = nil
+        updateSongAccessories()
+        completion()
+    }
+
+    private func cancelPendingSelection() {
+        pendingSelectionCompletion?()
+        pendingSelectionCompletion = nil
+        pendingSelectionSongId = nil
+    }
+
+    private func updateSongAccessories() {
+        for (songId, item) in songItems {
+            // Leave the fetching row alone so its system spinner is not replaced early.
+            guard songId != pendingSelectionSongId else { continue }
+            updateAccessory(for: songId, item: item)
+        }
+    }
+
+    private func updateAccessory(for song: Song, item: CPListItem) {
+        updateAccessory(for: song.id, item: item)
+    }
+
+    private func updateAccessory(for songId: String, item: CPListItem) {
+        item.setAccessoryImage(nil)
+        item.accessoryType = downloadManager.isCached(songId: songId) ? .none : .cloud
+    }
+
+    private func cancelPendingNowPlayingNavigation() {
+        shouldNavigateToNowPlayingOnStart = false
+        navigationOriginTemplate = nil
     }
 
     private func navigateToNowPlaying() {
@@ -513,8 +596,9 @@ class CarPlayTemplateManager: NSObject {
     }
 
     private func playSongs(_ songs: [Song], startIndex: Int) {
-        // Set flag to navigate to Now Playing once playback actually starts
+        // Navigate once playback starts, unless the user leaves this screen first.
         shouldNavigateToNowPlayingOnStart = true
+        navigationOriginTemplate = interfaceController?.topTemplate
 
         audioPlayer.play(queue: songs, startIndex: startIndex)
     }
@@ -522,58 +606,54 @@ class CarPlayTemplateManager: NSObject {
     private func addObservers() {
         CPNowPlayingTemplate.shared.add(self)
 
-        dataObserver = downloadManager.recentlyPlayedPublisher
-            .map { _ in CarPlayDataChange.recentlyPlayed }
-            .receive(on: RunLoop.main)
-            .sink { [weak self] change in
-                self?.apply(change)
+        dataObserver = Publishers.Merge(
+            downloadManager.recentlyPlayedPublisher
+                .map { _ in CarPlayDataChange.recentlyPlayed }
+                .eraseToAnyPublisher(),
+            downloadManager.downloadStatePublisher
+                .map { _ in CarPlayDataChange.downloads }
+                .eraseToAnyPublisher()
+        )
+        .receive(on: RunLoop.main)
+        .sink { [weak self] change in
+            self?.apply(change)
+        }
+
+        // Single playback stream keeps rows, pending completions, and navigation in sync.
+        playbackObserver = Publishers.CombineLatest4(
+            audioPlayer.$isPlaying,
+            audioPlayer.$isLoading,
+            audioPlayer.$isPlaybackPrepared,
+            audioPlayer.$currentSong
+        )
+        .combineLatest(audioPlayer.$playbackPreparationFailed)
+        .receive(on: RunLoop.main)
+        .sink { [weak self] _ in
+            guard let self else { return }
+            self.updatePlayingState()
+            self.handlePendingSelectionState()
+
+            if self.audioPlayer.playbackPreparationFailed {
+                self.cancelPendingNowPlayingNavigation()
+                return
             }
 
-        // Observe isPlaying state to navigate to Now Playing when playback actually starts
-        playbackStateObserver = audioPlayer.$isPlaying
-            .receive(on: RunLoop.main)
-            .sink { [weak self] isPlaying in
-                guard let self = self else { return }
+            guard self.audioPlayer.isPlaying,
+                  self.audioPlayer.isPlaybackPrepared,
+                  self.shouldNavigateToNowPlayingOnStart,
+                  self.audioPlayer.currentSong != nil else { return }
 
-                if isPlaying, self.audioPlayer.currentSong != nil {
-                    // Clear cloud accessory from song item
-                    if let loadingItem = self.loadingSongItem {
-                        loadingItem.accessoryType = .none
-                        self.loadingSongItem = nil
-                    }
+            let origin = self.navigationOriginTemplate
+            self.cancelPendingNowPlayingNavigation()
 
-                    if self.shouldNavigateToNowPlayingOnStart {
-                        self.shouldNavigateToNowPlayingOnStart = false
-
-                        Task { @MainActor in
-                            self.navigateToNowPlaying()
-                        }
-                    }
-                }
-
-                self.updatePlayingState()
+            if let origin {
+                guard self.interfaceController?.topTemplate === origin else { return }
             }
 
-        // Observe current song changes to update playing state
-        currentSongObserver = audioPlayer.$currentSong
-            .receive(on: RunLoop.main)
-            .sink { [weak self] _ in
-                self?.updatePlayingState()
+            Task { @MainActor in
+                self.navigateToNowPlaying()
             }
-
-        // Navigate only after metadata is ready; earlier leaves CarPlay blank.
-        preparedObserver = audioPlayer.$isPlaybackPrepared
-            .receive(on: RunLoop.main)
-            .sink { [weak self] prepared in
-                guard let self,
-                      prepared,
-                      self.shouldNavigateToNowPlayingOnStart,
-                      self.audioPlayer.currentSong != nil else { return }
-                self.shouldNavigateToNowPlayingOnStart = false
-                Task { @MainActor in
-                    self.navigateToNowPlaying()
-                }
-            }
+        }
     }
 
     private func updatePlayingState() {
@@ -581,23 +661,9 @@ class CarPlayTemplateManager: NSObject {
         let currentAlbumId = audioPlayer.currentSong?.albumId
         let isPlaying = audioPlayer.isPlaying
 
-        // Update cloud accessory, show on currently loading song, hide on others
         for (songId, item) in songItems {
             let isCurrentSong = (songId == currentSongId)
             item.isPlaying = (isCurrentSong && isPlaying)
-
-            // Show cloud icon if this song is next and not cached
-            if isCurrentSong && !isPlaying {
-                let isCached = downloadManager.isCached(songId: songId)
-                if !isCached {
-                    item.accessoryType = .cloud
-                } else {
-                    item.accessoryType = .none
-                }
-            } else if isCurrentSong && isPlaying {
-                // Clear cloud when song starts playing
-                item.accessoryType = .none
-            }
         }
 
         // Update all album items (each album may have multiple items across different tabs)
@@ -606,12 +672,18 @@ class CarPlayTemplateManager: NSObject {
                 item.isPlaying = (albumId == currentAlbumId && isPlaying)
             }
         }
-
     }
 }
 
 extension CarPlayTemplateManager: CPTabBarTemplateDelegate {
     func tabBarTemplate(_ tabBarTemplate: CPTabBarTemplate, didSelect selectedTemplate: CPTemplate) {
+        // CarPlay calls this once for the default tab when the tab bar is presented.
+        if hasReceivedInitialTabSelection {
+            cancelPendingNowPlayingNavigation()
+        } else {
+            hasReceivedInitialTabSelection = true
+        }
+
         // Save the selected tab by its title (filter name)
         if let listTemplate = selectedTemplate as? CPListTemplate {
             UserDefaults.standard.set(listTemplate.title, forKey: "carPlaySelectedFilter")

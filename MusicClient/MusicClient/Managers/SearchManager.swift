@@ -21,6 +21,7 @@ protocol SearchManaging {
     func getAllSongsIndex() -> [SongSearchEntry]
     func getAllSongsFromAlbums(_ albums: [Album]) -> [Song]
     func getSongsForAlbum(_ albumId: String) -> [Song]
+    func invalidateAlbumMetadata(albumId: String)
     func searchAlbumsByName(albums: [Album], _ query: String) -> [Album]
     func searchAlbumsByArtist(albums: [Album], query: String) -> [Album]
     func searchSongsByTitle(albums: [Album], query: String) -> [Song]
@@ -36,6 +37,9 @@ class SearchManager: SearchManaging, ObservableObject {
 
     private var albumsCache: [Album] = []
     private var songsSearchCache: [SongSearchEntry] = []
+    // Avoid re-reading and decoding the same album JSON during navigation and offline-state updates.
+    private let albumMetadataCacheLock = NSLock()
+    private var albumMetadataCache: [String: AlbumMetadata] = [:]
 
     private var storageDirectory: URL? {
         fileManager.containerURL(forSecurityApplicationGroupIdentifier: appGroupId)?
@@ -152,6 +156,12 @@ class SearchManager: SearchManaging, ObservableObject {
 
     func getSongsForAlbum(_ albumId: String) -> [Song] {
         return loadAlbumMetadata(albumId: albumId)?.songs ?? []
+    }
+
+    func invalidateAlbumMetadata(albumId: String) {
+        albumMetadataCacheLock.lock()
+        albumMetadataCache.removeValue(forKey: albumId)
+        albumMetadataCacheLock.unlock()
     }
 
     func searchAlbumsByName(albums: [Album], _ query: String) -> [Album] {
@@ -366,6 +376,13 @@ class SearchManager: SearchManaging, ObservableObject {
     }
 
     private func loadAlbumMetadata(albumId: String) -> AlbumMetadata? {
+        albumMetadataCacheLock.lock()
+        let cached = albumMetadataCache[albumId]
+        albumMetadataCacheLock.unlock()
+        if let cached {
+            return cached
+        }
+
         guard let albumsDir = albumsDirectory else { return nil }
         let url = albumsDir.appendingPathComponent("\(albumId).json")
         guard fileManager.fileExists(atPath: url.path),
@@ -373,6 +390,10 @@ class SearchManager: SearchManaging, ObservableObject {
               let metadata = try? JSONDecoder().decode(AlbumMetadata.self, from: data) else {
             return nil
         }
+
+        albumMetadataCacheLock.lock()
+        albumMetadataCache[albumId] = metadata
+        albumMetadataCacheLock.unlock()
         return metadata
     }
 

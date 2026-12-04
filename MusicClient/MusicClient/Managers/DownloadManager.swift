@@ -10,6 +10,7 @@ protocol DownloadManaging: ObservableObject {
     var pinnedAlbums: Set<String> { get set }
     var recentlyPlayedAlbumIds: [String] { get set }
     var recentlyPlayedPublisher: AnyPublisher<[String], Never> { get }
+    var downloadStatePublisher: AnyPublisher<Void, Never> { get }
     var activeDownloadCount: Int { get set }
     var cachedContentVersion: Int { get set }
     func saveAlbumMetadata(albumId: String, album: Album, songs: [Song], updateIndex: Bool)
@@ -35,7 +36,6 @@ protocol DownloadManaging: ObservableObject {
     func clearRecentlyPlayed()
     func removeFromRecentlyPlayed(albumId: String)
     func reorderRecentlyPlayed(newOrder: [String])
-    func loadSongsForAlbum(_ albumId: String, album: Album) async throws -> [Song]
     func donateVocabularyToSiri(albums: [Album])
 }
 
@@ -50,6 +50,13 @@ class DownloadManager: NSObject, DownloadManaging {
     @Published var recentlyPlayedAlbumIds: [String] = []
     var recentlyPlayedPublisher: AnyPublisher<[String], Never> {
         $recentlyPlayedAlbumIds.eraseToAnyPublisher()
+    }
+    var downloadStatePublisher: AnyPublisher<Void, Never> {
+        Publishers.Merge(
+            $cachedContentVersion.map { _ in () },
+            $downloadingSongIds.map { _ in () }
+        )
+        .eraseToAnyPublisher()
     }
     @Published var activeDownloadCount: Int = 0
     @Published var cachedContentVersion: Int = 0
@@ -190,6 +197,8 @@ class DownloadManager: NSObject, DownloadManaging {
         } catch {
             print("Failed to save album metadata for \(albumId): \(error)")
         }
+
+        searchManager.invalidateAlbumMetadata(albumId: albumId)
 
         // Update the in-memory albums index (skip during batch sync)
         if updateIndex {
@@ -397,6 +406,7 @@ class DownloadManager: NSObject, DownloadManaging {
             let artworkUrl = getAlbumArtUrl(for: albumId)
             try? fileManager.removeItem(at: metadataUrl)
             try? fileManager.removeItem(at: artworkUrl)
+            searchManager.invalidateAlbumMetadata(albumId: albumId)
 
             // Clean up download state
             cancelAlbumDownload(albumId: albumId)
@@ -810,39 +820,6 @@ class DownloadManager: NSObject, DownloadManaging {
         saveRecentlyPlayedAlbums()
     }
 
-    // Loads songs for an album, checking pinned first, then fetching from server with metadata fallback
-    // Songs are always returned sorted by disc and track number regardless of source
-    func loadSongsForAlbum(_ albumId: String, album: Album) async throws -> [Song] {
-        let songs: [Song]
-
-        // Check if album is pinned and load from local storage
-        if isPinned(albumId: albumId) {
-            songs = searchManager.getSongsForAlbum(albumId)
-        } else {
-            // Try to fetch from server first to get complete song list
-            do {
-                songs = try await jellyfinService.fetchSongs(for: albumId)
-
-                // Save metadata so all songs become searchable
-                saveAlbumMetadata(albumId: albumId, album: album, songs: songs)
-            } catch {
-                // If server fetch fails, fall back to metadata (all songs, not just cached)
-                let metadataSongs = searchManager.getSongsForAlbum(albumId)
-
-                if !metadataSongs.isEmpty {
-                    songs = metadataSongs
-                } else {
-                    // No metadata available at all
-                    throw error
-                    // TODO: handle this better
-                }
-            }
-        }
-
-        // Universal sorting, ensures consistent order regardless of source
-        return songs.sortedByTrack()
-    }
-
     // Donates all artist names to Siri for better voice recognition
     func donateVocabularyToSiri(albums: [Album]) {
         var artistNames: [String] = []
@@ -903,7 +880,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 
                 if let continuations = self.downloadContinuations.removeValue(forKey: songId) {
                     print("[Download] Resuming continuations for songId=\(songId) with url=\(destinationUrl.path)")
-                    for continuation in continuations {
+                      for continuation in continuations {
                         continuation.resume(returning: destinationUrl)
                     }
                 }
