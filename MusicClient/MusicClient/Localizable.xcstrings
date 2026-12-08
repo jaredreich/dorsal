@@ -7375,82 +7375,6 @@
         }
       }
     },
-    "settings.sync.footer" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronisiert Alben und Songs von deinem Jellyfin-Server. Dies geschieht automatisch bei der ersten Anmeldung."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Syncs albums and songs from your Jellyfin server. This happens automatically when you first log in."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincroniza álbumes y canciones desde tu servidor Jellyfin. Esto ocurre automáticamente cuando inicias sesión por primera vez."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synkronoi albumit ja kappaleet Jellyfin-palvelimeltasi. Tämä tapahtuu automaattisesti ensimmäisen kirjautumisen yhteydessä."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronise les albums et les chansons depuis votre serveur Jellyfin. Cela se fait automatiquement lors de votre première connexion."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizza album e brani dal tuo server Jellyfin. Questo avviene automaticamente al primo accesso."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jellyfinサーバーからアルバムと曲を同期します。初回ログイン時に自動的に行われます。"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synkroniserer album og sanger fra Jellyfin-serveren din. Dette skjer automatisk når du logger inn for første gang."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchroniseert albums en nummers van je Jellyfin-server. Dit gebeurt automatisch wanneer je voor het eerst inlogt."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincroniza álbuns e músicas do seu servidor Jellyfin. Isso acontece automaticamente no primeiro login."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincroniza álbuns e músicas do seu servidor Jellyfin. Isto acontece automaticamente quando inicia sessão pela primeira vez."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synkroniserar album och låtar från din Jellyfin-server. Detta sker automatiskt när du loggar in första gången."
-          }
-        }
-      }
-    },
     "settings.sync.full_sync" : {
       "localizations" : {
         "de" : {
@@ -7532,73 +7456,73 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dies führt eine vollständige Bibliotheks-Synchronisierung vom Server durch und kann eine Weile dauern."
+            "value" : "Eine vollständige Synchronisierung prüft die gesamte Bibliothek erneut (entfernt gelöschte Alben)."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This will perform a full library sync from the server and may take a while."
+            "value" : "A full sync rechecks the entire library (will remove deleted albums)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto realizará una sincronización completa de la biblioteca desde el servidor y puede tardar un tiempo."
+            "value" : "Una sincronización completa vuelve a revisar toda la biblioteca (eliminará los álbumes borrados)."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tämä suorittaa täydellisen kirjaston synkronoinnin palvelimelta ja se voi kestää hetken."
+            "value" : "Täydellinen synkronointi tarkistaa koko kirjaston uudelleen (poistaa poistetut albumit)."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cela effectuera une synchronisation complète de la bibliothèque depuis le serveur et cela peut prendre un certain temps."
+            "value" : "Une synchronisation complète vérifie à nouveau toute la bibliothèque (supprimera les albums effacés)."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo eseguirà una sincronizzazione completa della libreria dal server e potrebbe richiedere del tempo."
+            "value" : "Una sincronizzazione completa ricontrolla l'intera libreria (rimuoverà gli album eliminati)."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これによりサーバーからライブラリの完全同期が実行され、時間がかかる場合があります。"
+            "value" : "完全同期ではライブラリ全体を再確認します（削除されたアルバムは取り除かれます）。"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dette vil utføre en full biblioteksynkronisering fra serveren og kan ta litt tid."
+            "value" : "En full synkronisering sjekker hele biblioteket på nytt (fjerner slettede album)."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dit zal een volledige bibliotheeksynchronisatie vanaf de server uitvoeren en kan even duren."
+            "value" : "Een volledige synchronisatie controleert de hele bibliotheek opnieuw (ruimt verwijderde albums op)."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isso realizará uma sincronização completa da biblioteca a partir do servidor e pode levar um tempo."
+            "value" : "Uma sincronização completa verifica toda a biblioteca novamente (removerá álbuns excluídos)."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isto realizará uma sincronização completa da biblioteca a partir do servidor e pode demorar algum tempo."
+            "value" : "Uma sincronização completa verifica novamente toda a biblioteca (removerá álbuns eliminados)."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detta kommer att utföra en fullständig bibliotekssynkronisering från servern och det kan ta en stund."
+            "value" : "En fullständig synkronisering kontrollerar hela biblioteket igen (tar bort raderade album)."
           }
         }
       }
@@ -8057,6 +7981,82 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snabb Synk"
+          }
+        }
+      }
+    },
+    "settings.sync.quick_sync_alert.message" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine schnelle Synchronisierung prüft auf Änderungen seit der letzten Synchronisierung (das Entfernen gelöschter Alben erfordert eine vollständige Synchronisierung)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A quick sync checks for changes since the last sync (deleted album removal requires a full sync)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una sincronización rápida busca cambios desde la última sincronización (eliminar álbumes borrados requiere una sincronización completa)."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pikasyynkronointi tarkistaa muutokset edellisen synkronoinnin jälkeen (poistettujen albumien poistaminen vaatii täydellisen synkronoinnin)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une synchronisation rapide vérifie les changements depuis la dernière synchronisation (supprimer les albums effacés nécessite une synchronisation complète)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una sincronizzazione rapida controlla le modifiche dall'ultima sincronizzazione (la rimozione degli album eliminati richiede una sincronizzazione completa)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クイック同期では前回の同期以降の変更を確認します（サーバーから削除されたアルバムの反映には完全同期が必要です）。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En rask synkronisering ser etter endringer siden forrige synkronisering (fjerning av slettede album krever full synkronisering)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een snelle synchronisatie controleert wijzigingen sinds de laatste synchronisatie (het opruimen van verwijderde albums vereist een volledige synchronisatie)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma sincronização rápida verifica alterações desde a última sincronização (remover álbuns excluídos exige uma sincronização completa)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma sincronização rápida verifica alterações desde a última sincronização (remover álbuns eliminados exige uma sincronização completa)."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En snabb synkronisering söker efter ändringar sedan den senaste synkroniseringen (borttagning av raderade album kräver en fullständig synkronisering)."
           }
         }
       }

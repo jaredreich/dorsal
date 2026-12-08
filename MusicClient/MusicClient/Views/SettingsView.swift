@@ -5,6 +5,7 @@ struct SettingsView: View {
     @EnvironmentObject var albumStateManager: AlbumStateManager
     @EnvironmentObject var searchManager: SearchManager
     @State private var showLogoutAlert = false
+    @State private var showQuickSyncAlert = false
     @State private var showFullSyncAlert = false
     @State private var albumCount = 0
     @State private var songCount = 0
@@ -47,7 +48,7 @@ struct SettingsView: View {
                         }
                     }
 
-                    Button(action: quickSync) {
+                    Button(action: { showQuickSyncAlert = true }) {
                         HStack {
                             Text("settings.sync.quick_sync")
                                 .foregroundColor(.appAccent)
@@ -70,8 +71,6 @@ struct SettingsView: View {
                     .disabled(albumStateManager.isSyncing)
                 } header: {
                     Text("settings.sync.header")
-                } footer: {
-                    Text("settings.sync.footer")
                 }
 
                 Section {
@@ -169,6 +168,14 @@ struct SettingsView: View {
                 }
             } message: {
                 Text("settings.account.sign_out_alert.message")
+            }
+            .alert("settings.sync.quick_sync", isPresented: $showQuickSyncAlert) {
+                Button("common.cancel", role: .cancel) {}
+                Button("settings.sync.quick_sync") {
+                    quickSync()
+                }
+            } message: {
+                Text("settings.sync.quick_sync_alert.message")
             }
             .alert("settings.sync.full_sync", isPresented: $showFullSyncAlert) {
                 Button("common.cancel", role: .cancel) {}
