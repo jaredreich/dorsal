@@ -22,6 +22,8 @@ protocol SearchManaging {
     func getAllSongsFromAlbums(_ albums: [Album]) -> [Song]
     func getSongsForAlbum(_ albumId: String) -> [Song]
     func invalidateAlbumMetadata(albumId: String)
+    func notifyAlbumMetadataChanged(albumId: String)
+    var albumMetadataPublisher: AnyPublisher<String, Never> { get }
     func searchAlbumsByName(albums: [Album], _ query: String) -> [Album]
     func searchAlbumsByArtist(albums: [Album], query: String) -> [Album]
     func searchSongsByTitle(albums: [Album], query: String) -> [Song]
@@ -40,6 +42,10 @@ class SearchManager: SearchManaging, ObservableObject {
     // Avoid re-reading and decoding the same album JSON during navigation and offline-state updates.
     private let albumMetadataCacheLock = NSLock()
     private var albumMetadataCache: [String: AlbumMetadata] = [:]
+    private let albumMetadataChangedSubject = PassthroughSubject<String, Never>()
+    var albumMetadataPublisher: AnyPublisher<String, Never> {
+        albumMetadataChangedSubject.eraseToAnyPublisher()
+    }
 
     private var storageDirectory: URL? {
         fileManager.containerURL(forSecurityApplicationGroupIdentifier: appGroupId)?
@@ -162,6 +168,10 @@ class SearchManager: SearchManaging, ObservableObject {
         albumMetadataCacheLock.lock()
         albumMetadataCache.removeValue(forKey: albumId)
         albumMetadataCacheLock.unlock()
+    }
+
+    func notifyAlbumMetadataChanged(albumId: String) {
+        albumMetadataChangedSubject.send(albumId)
     }
 
     func searchAlbumsByName(albums: [Album], _ query: String) -> [Album] {

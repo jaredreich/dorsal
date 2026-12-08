@@ -91,8 +91,12 @@ class AlbumStateManager: ObservableObject {
             }
         }
 
-        offlineAlbums = offline
-        albumsWithCachedSongs = withCached
+        if offlineAlbums != offline {
+            offlineAlbums = offline
+        }
+        if albumsWithCachedSongs != withCached {
+            albumsWithCachedSongs = withCached
+        }
     }
 
     // Loads cached albums for offline support (loads all album metadata from disk)

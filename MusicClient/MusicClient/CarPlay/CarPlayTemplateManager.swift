@@ -8,6 +8,9 @@ class CarPlayTemplateManager: NSObject {
     private enum CarPlayDataChange {
         case recentlyPlayed
         case downloads
+        case library
+        case offline
+        case albumMetadata(String)
     }
 
     private var interfaceController: CPInterfaceController?
@@ -24,11 +27,13 @@ class CarPlayTemplateManager: NSObject {
     private var navigationOriginTemplate: CPTemplate?
     private var hasReceivedInitialTabSelection = false
     private var songItems: [String: CPListItem] = [:]
-    private var albumItems: [String: [CPListItem]] = [:]
+    private var albumItemsByFilter: [FilterOption: [String: [CPListItem]]] = [:]
     private var playbackObserver: AnyCancellable?
     private var tabBarTemplate: CPTabBarTemplate?
-    private var recentlyPlayedTemplate: CPListTemplate?
-    private var recentlyPlayedAlbumItems: [String: CPListItem] = [:]
+    private var libraryTemplates: [FilterOption: CPListTemplate] = [:]
+    private var albumDetailTemplate: CPListTemplate?
+    private var albumDetailAlbum: Album?
+    private var albumDetailNeedsRefresh = false
     private var pendingSelectionCompletion: (() -> Void)?
     private var pendingSelectionSongId: String?
 
@@ -75,9 +80,11 @@ class CarPlayTemplateManager: NSObject {
         playbackObserver = nil
         cancelPendingSelection()
         songItems.removeAll()
-        albumItems.removeAll()
-        recentlyPlayedAlbumItems.removeAll()
-        recentlyPlayedTemplate = nil
+        albumItemsByFilter.removeAll()
+        libraryTemplates.removeAll()
+        albumDetailTemplate = nil
+        albumDetailAlbum = nil
+        albumDetailNeedsRefresh = false
         tabBarTemplate = nil
         interfaceController = nil
     }
@@ -127,6 +134,14 @@ class CarPlayTemplateManager: NSObject {
     }
 
     private func createUnauthenticatedTemplate() {
+        albumItemsByFilter.removeAll()
+        libraryTemplates.removeAll()
+        albumDetailTemplate = nil
+        albumDetailAlbum = nil
+        albumDetailNeedsRefresh = false
+        tabBarTemplate = nil
+        hasReceivedInitialTabSelection = false
+
         let item = CPListItem(
             text: String(localized: "carplay.unauthenticated.title"),
             detailText: String(localized: "carplay.unauthenticated.message")
@@ -150,15 +165,17 @@ class CarPlayTemplateManager: NSObject {
         CPNowPlayingTemplate.shared.upNextTitle = String(localized: "carplay.now_playing.view_album")
 
         // Clear existing album items before recreating tabs
-        albumItems.removeAll()
-        recentlyPlayedAlbumItems.removeAll()
+        albumItemsByFilter.removeAll()
+        libraryTemplates.removeAll()
+        albumDetailTemplate = nil
+        albumDetailAlbum = nil
+        albumDetailNeedsRefresh = false
 
         // Create tabs for different filters (it appears the carplay max is 4)
         let libraryTemplate = makeLibraryTemplate(filter: FilterOption.library)
         let latestTemplate = makeLibraryTemplate(filter: FilterOption.latestAdded)
         let recentTemplate = makeLibraryTemplate(filter: FilterOption.recentlyPlayed)
         let offlineTemplate = makeLibraryTemplate(filter: FilterOption.offline)
-        recentlyPlayedTemplate = recentTemplate
         let templates = [recentTemplate, libraryTemplate, latestTemplate, offlineTemplate]
 
         // Create the tab bar with all the templates
@@ -200,6 +217,7 @@ class CarPlayTemplateManager: NSObject {
             template.tabTitle = filter.localizedString
         }
         template.tabImage = UIImage(systemName: filter.icon)
+        libraryTemplates[filter] = template
 
         return template
     }
@@ -244,7 +262,7 @@ class CarPlayTemplateManager: NSObject {
             // Maps the sections so that the letters are read for each letter for the CPListSection
             allSections += sortedSections.map { letter, albumsInSection in
                 let items = albumsInSection.map { album in
-                    createAlbumItem(album)
+                    createAlbumItem(album, filter: filter)
                 }
                 return CPListSection(items: items, header: letter, sectionIndexTitle: letter)
             }
@@ -257,57 +275,60 @@ class CarPlayTemplateManager: NSObject {
         }
 
         let items = albums.map { album in
-            createAlbumItem(album)
+            createAlbumItem(album, filter: filter)
         }
         return [CPListSection(items: items)]
     }
 
     private func recentlyPlayedSections(albums: [Album]) -> [CPListSection] {
-        clearRecentlyPlayedAlbumItems()
-
-        let items = albums.map { album -> CPListItem in
-            let item = createAlbumItem(album)
-            recentlyPlayedAlbumItems[album.id] = item
-            return item
+        let items = albums.map { album in
+            createAlbumItem(album, filter: .recentlyPlayed)
         }
 
         return [CPListSection(items: items)]
     }
 
-    private func clearRecentlyPlayedAlbumItems() {
-        for (albumId, item) in recentlyPlayedAlbumItems {
-            albumItems[albumId]?.removeAll { $0 === item }
-            if albumItems[albumId]?.isEmpty == true {
-                albumItems[albumId] = nil
-            }
-        }
-        recentlyPlayedAlbumItems.removeAll()
-    }
-
     private func apply(_ change: CarPlayDataChange) {
         switch change {
         case .recentlyPlayed:
-            refreshRecentlyPlayedTemplate()
+            refreshListTemplates(for: [.recentlyPlayed])
         case .downloads:
             updateSongAccessories()
+        case .library:
+            refreshListTemplates(for: [.library, .latestAdded, .recentlyPlayed])
+            refreshOpenAlbumDetailIfAlbumChanged()
+        case .offline:
+            refreshListTemplates(for: [.offline])
+        case .albumMetadata(let albumId):
+            refreshOpenAlbumDetail(ifAlbumId: albumId)
         }
     }
 
-    private func refreshRecentlyPlayedTemplate() {
-        guard let recentlyPlayedTemplate else { return }
-        // CarPlay templates are snapshots; reload the tab in place.
-        recentlyPlayedTemplate.updateSections(sections(for: .recentlyPlayed))
+    private func refreshOpenAlbumDetailIfAlbumChanged() {
+        guard let currentAlbum = albumDetailAlbum,
+              let latestAlbum = albumStateManager.albums.first(where: { $0.id == currentAlbum.id }),
+              latestAlbum != currentAlbum else { return }
+
+        refreshOpenAlbumDetail()
     }
 
-    private func createAlbumItem(_ album: Album) -> CPListItem {
+    private func refreshListTemplates(for filters: [FilterOption]) {
+        for filter in filters {
+            albumItemsByFilter[filter] = nil
+            guard let template = libraryTemplates[filter] else { continue }
+            // CarPlay templates are snapshots; reload the tab in place.
+            template.updateSections(sections(for: filter))
+        }
+    }
+
+    private func createAlbumItem(_ album: Album, filter: FilterOption) -> CPListItem {
         let item = CPListItem(text: album.name, detailText: album.artistName)
 
         // Store album item for playback state updates
         // (append to array to track multiple instances across tabs)
-        if albumItems[album.id] == nil {
-            albumItems[album.id] = []
-        }
-        albumItems[album.id]?.append(item)
+        var itemsByAlbum = albumItemsByFilter[filter] ?? [:]
+        itemsByAlbum[album.id, default: []].append(item)
+        albumItemsByFilter[filter] = itemsByAlbum
 
         // Set initial playing state if current song belongs to this album
         if let currentSong = audioPlayer.currentSong,
@@ -357,7 +378,18 @@ class CarPlayTemplateManager: NSObject {
     }
 
     private func showAlbumDetail(album: Album, songs: [Song]) {
-        // Clear previous song items when showing new album
+        let template = CPListTemplate(
+            title: album.name,
+            sections: makeAlbumDetailSections(album: album, songs: songs)
+        )
+        albumDetailTemplate = template
+        albumDetailAlbum = album
+        albumDetailNeedsRefresh = false
+        interfaceController?.pushTemplate(template, animated: true, completion: nil)
+    }
+
+    private func makeAlbumDetailSections(album: Album, songs: [Song]) -> [CPListSection] {
+        // Clear previous song items when showing or refreshing an album.
         songItems.removeAll()
 
         let hasMultipleDiscs = album.hasMultipleDiscs(songs: songs)
@@ -468,8 +500,30 @@ class CarPlayTemplateManager: NSObject {
             sections.append(CPListSection(items: allItems))
         }
 
-        let template = CPListTemplate(title: album.name, sections: sections)
-        interfaceController?.pushTemplate(template, animated: true, completion: nil)
+        return sections
+    }
+
+    private func refreshOpenAlbumDetail(ifAlbumId albumId: String? = nil) {
+        guard let template = albumDetailTemplate,
+              let currentAlbum = albumDetailAlbum,
+              albumId == nil || albumId == currentAlbum.id else { return }
+
+        guard interfaceController?.topTemplate === template else {
+            albumDetailNeedsRefresh = true
+            return
+        }
+
+        guard pendingSelectionSongId == nil else {
+            albumDetailNeedsRefresh = true
+            return
+        }
+
+        let latestAlbum = albumStateManager.albums.first(where: { $0.id == currentAlbum.id }) ?? currentAlbum
+        let songs = searchManager.getSongsForAlbum(latestAlbum.id).sortedByTrack()
+        albumDetailAlbum = latestAlbum
+        let sections = makeAlbumDetailSections(album: latestAlbum, songs: songs)
+        template.updateSections(sections)
+        albumDetailNeedsRefresh = false
     }
 
     private func createSongItemHandler(for song: Song, in songs: [Song], item: CPListItem) {
@@ -554,6 +608,10 @@ class CarPlayTemplateManager: NSObject {
         pendingSelectionSongId = nil
         updateSongAccessories()
         completion()
+
+        if albumDetailNeedsRefresh {
+            refreshOpenAlbumDetail()
+        }
     }
 
     private func cancelPendingSelection() {
@@ -606,12 +664,25 @@ class CarPlayTemplateManager: NSObject {
     private func addObservers() {
         CPNowPlayingTemplate.shared.add(self)
 
-        dataObserver = Publishers.Merge(
+        let libraryChanges = Publishers.Merge4(
             downloadManager.recentlyPlayedPublisher
                 .map { _ in CarPlayDataChange.recentlyPlayed }
                 .eraseToAnyPublisher(),
             downloadManager.downloadStatePublisher
                 .map { _ in CarPlayDataChange.downloads }
+                .eraseToAnyPublisher(),
+            albumStateManager.$albums
+                .map { _ in CarPlayDataChange.library }
+                .eraseToAnyPublisher(),
+            albumStateManager.$offlineAlbums
+                .map { _ in CarPlayDataChange.offline }
+                .eraseToAnyPublisher()
+        )
+
+        dataObserver = Publishers.Merge(
+            libraryChanges,
+            searchManager.albumMetadataPublisher
+                .map { CarPlayDataChange.albumMetadata($0) }
                 .eraseToAnyPublisher()
         )
         .receive(on: RunLoop.main)
@@ -667,9 +738,11 @@ class CarPlayTemplateManager: NSObject {
         }
 
         // Update all album items (each album may have multiple items across different tabs)
-        for (albumId, items) in albumItems {
-            for item in items {
-                item.isPlaying = (albumId == currentAlbumId && isPlaying)
+        for itemsByAlbum in albumItemsByFilter.values {
+            for (albumId, items) in itemsByAlbum {
+                for item in items {
+                    item.isPlaying = (albumId == currentAlbumId && isPlaying)
+                }
             }
         }
     }
@@ -697,7 +770,12 @@ extension CarPlayTemplateManager: CPInterfaceControllerDelegate {
     }
 
     nonisolated func templateDidAppear(_ template: CPTemplate, animated: Bool) {
-        // TODO: handle this (template did appear)
+        Task { @MainActor in
+            guard let albumDetailTemplate = self.albumDetailTemplate,
+                  template === albumDetailTemplate,
+                  self.albumDetailNeedsRefresh else { return }
+            self.refreshOpenAlbumDetail()
+        }
     }
 
     nonisolated func templateWillDisappear(_ template: CPTemplate, animated: Bool) {
@@ -705,7 +783,15 @@ extension CarPlayTemplateManager: CPInterfaceControllerDelegate {
     }
 
     nonisolated func templateDidDisappear(_ template: CPTemplate, animated: Bool) {
-        // TODO: handle this (template did disappear)
+        Task { @MainActor in
+            guard let albumDetailTemplate = self.albumDetailTemplate,
+                  template === albumDetailTemplate,
+                  self.interfaceController?.topTemplate === self.tabBarTemplate else { return }
+
+            self.albumDetailTemplate = nil
+            self.albumDetailAlbum = nil
+            self.albumDetailNeedsRefresh = false
+        }
     }
 }
 

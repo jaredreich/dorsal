@@ -229,6 +229,10 @@ class DownloadManager: NSObject, DownloadManaging {
             downloadAlbumArt(for: album, force: true)
         }
 
+        if refreshCachedMedia {
+            searchManager.notifyAlbumMetadataChanged(albumId: albumId)
+        }
+
         if !changedCachedSongs.isEmpty {
             refreshCachedSongs(changedCachedSongs)
         }
