@@ -92,7 +92,7 @@ struct SettingsView: View {
                     Text("settings.sync.header")
                 }
 
-                Section {
+                Section("settings.general.header") {
                     NavigationLink(destination: AppearanceSettingsView()) {
                         Text("settings.appearance.title")
                     }
