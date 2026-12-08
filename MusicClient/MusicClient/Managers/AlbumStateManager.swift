@@ -201,6 +201,10 @@ class AlbumStateManager: ObservableObject {
                 albumSyncProgress = 0.5 + 0.5 * Double(i + 1) / Double(allChangedAlbums.count)
             }
 
+            if allChangedAlbums.isEmpty {
+                albumSyncProgress = 1
+            }
+
             let affectedAlbumIds = Set(allChangedAlbums.map { $0.id })
             searchManager.updateSongsIndex(forAlbumIds: affectedAlbumIds)
 
