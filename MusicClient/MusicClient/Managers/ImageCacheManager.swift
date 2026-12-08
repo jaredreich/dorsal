@@ -9,6 +9,7 @@ protocol ImageCaching {
     func loadRemoteImage(from url: URL) async -> UIImage?
     func loadImage(localUrl: URL?, remoteUrlString: String?, saveToUrl: URL?) async -> UIImage?
     func preloadImage(from url: URL)
+    func removeCachedImage(localUrl: URL?, remoteUrlString: String?)
     func clearCache()
 }
 
@@ -182,6 +183,19 @@ class ImageCacheManager: ImageCaching, ObservableObject {
     func preloadImage(from url: URL) {
         Task {
             _ = await loadRemoteImage(from: url)
+        }
+    }
+
+    func removeCachedImage(localUrl: URL?, remoteUrlString: String?) {
+        if let localUrl {
+            memoryCache.removeObject(forKey: localUrl.absoluteString as NSString)
+        }
+
+        if let remoteUrlString {
+            memoryCache.removeObject(forKey: remoteUrlString as NSString)
+            if let remoteUrl = URL(string: remoteUrlString) {
+                urlSession.configuration.urlCache?.removeCachedResponse(for: URLRequest(url: remoteUrl))
+            }
         }
     }
 

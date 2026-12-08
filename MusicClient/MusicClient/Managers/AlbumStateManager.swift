@@ -193,7 +193,7 @@ class AlbumStateManager: ObservableObject {
 
             for (i, album) in allChangedAlbums.enumerated() {
                 let songs = try await jellyfinService.fetchSongs(for: album.id)
-                downloadManager.saveAlbumMetadata(albumId: album.id, album: album, songs: songs, updateIndex: false)
+                downloadManager.saveAlbumMetadata(albumId: album.id, album: album, songs: songs, updateIndex: false, refreshCachedMedia: true)
                 albumSyncProgress = 0.5 + 0.5 * Double(i + 1) / Double(allChangedAlbums.count)
             }
 
@@ -270,7 +270,7 @@ class AlbumStateManager: ObservableObject {
 
             for album in albums {
                 if let songs = songsByAlbum[album.id] {
-                    downloadManager.saveAlbumMetadata(albumId: album.id, album: album, songs: songs, updateIndex: false)
+                    downloadManager.saveAlbumMetadata(albumId: album.id, album: album, songs: songs, updateIndex: false, refreshCachedMedia: true)
                 }
             }
 

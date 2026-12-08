@@ -10,6 +10,7 @@ struct Song: Identifiable, Codable, Hashable {
     let trackNumber: Int?
     let discNumber: Int?
     let imageUrl: String?
+    let mediaTag: String?
 }
 
 extension TimeInterval {

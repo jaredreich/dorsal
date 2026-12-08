@@ -13,7 +13,7 @@ protocol DownloadManaging: ObservableObject {
     var downloadStatePublisher: AnyPublisher<Void, Never> { get }
     var activeDownloadCount: Int { get set }
     var cachedContentVersion: Int { get set }
-    func saveAlbumMetadata(albumId: String, album: Album, songs: [Song], updateIndex: Bool)
+    func saveAlbumMetadata(albumId: String, album: Album, songs: [Song], updateIndex: Bool, refreshCachedMedia: Bool)
     func downloadAlbum(_ album: Album, songs: [Song])
     func getAlbumArtUrl(for albumId: String) -> URL
     func cancelDownload(songId: String)
@@ -76,6 +76,8 @@ class DownloadManager: NSObject, DownloadManaging {
     private var activeDownloads: [String: URLSessionDownloadTask] = [:]
     // Maps song ID to CheckedContinuations (bridges callback-based URLSession to async/await)
     private var downloadContinuations: [String: [CheckedContinuation<URL, Error>]] = [:]
+    // Album IDs with an artwork download already running
+    private var albumArtDownloadsInProgress: Set<String> = []
     // Albums waiting to start downloading (queued but not yet active)
     private var albumDownloadQueue: [(Album, [Song])] = []
     // Whether an album is currently being processed from the queue
@@ -130,11 +132,14 @@ class DownloadManager: NSObject, DownloadManaging {
 
     private let jellyfinService: any JellyfinServicing
     private let searchManager: any SearchManaging
+    private let imageCache: any ImageCaching
 
     init(jellyfinService: (any JellyfinServicing)? = nil,
-         searchManager: (any SearchManaging)? = nil) {
+         searchManager: (any SearchManaging)? = nil,
+         imageCache: (any ImageCaching)? = nil) {
         self.jellyfinService = jellyfinService ?? JellyfinService.shared
         self.searchManager = searchManager ?? SearchManager.shared
+        self.imageCache = imageCache ?? ImageCacheManager.shared
         super.init()
         loadPinnedItems()
         loadRecentlyPlayedAlbums()
@@ -175,17 +180,29 @@ class DownloadManager: NSObject, DownloadManaging {
     }
 
     // Saves album metadata to {albumId}.json
-    // If the album's imageTag has changed, deletes stale artwork so it gets re-fetched
-    // Set updateIndex to false during batch operations, then call SearchManager.replaceAlbumsIndex() once after
-    func saveAlbumMetadata(albumId: String, album: Album, songs: [Song], updateIndex: Bool = true) {
-        // Check if album art has changed by comparing image tags
-        if let newTag = album.imageTag,
-           let existingMetadata = loadAlbumMetadata(for: albumId),
-           let oldTag = existingMetadata.album.imageTag,
-           newTag != oldTag {
-            // Image tag changed, delete stale artwork so it gets re-fetched
-            let artworkUrl = getAlbumArtUrl(for: albumId)
-            try? fileManager.removeItem(at: artworkUrl)
+    // Set updateIndex to false during batch operations, then call SearchManager.replaceAlbumsIndex() once after.
+    // refreshCachedMedia replaces cached audio when a synced song's media has changed.
+    func saveAlbumMetadata(albumId: String, album: Album, songs: [Song], updateIndex: Bool, refreshCachedMedia: Bool) {
+        let existingMetadata = loadAlbumMetadata(for: albumId)
+        let oldAlbum = existingMetadata?.album
+
+        let artworkUrl = getAlbumArtUrl(for: albumId)
+        let artworkChanged: Bool
+        if let oldAlbum {
+            artworkChanged = album.imageUrl != oldAlbum.imageUrl
+                || (album.imageTag != nil && album.imageTag != oldAlbum.imageTag)
+        } else {
+            artworkChanged = fileManager.fileExists(atPath: artworkUrl.path) && album.imageUrl != nil
+        }
+
+        var changedCachedSongs: [Song] = []
+        if refreshCachedMedia, let existingMetadata {
+            let oldSongsById = Dictionary(uniqueKeysWithValues: existingMetadata.songs.map { ($0.id, $0) })
+            changedCachedSongs = songs.filter { song in
+                guard isCached(songId: song.id),
+                      let oldSong = oldSongsById[song.id] else { return false }
+                return didSongMediaChange(from: oldSong, to: song)
+            }
         }
 
         let metadata = AlbumMetadata(album: album, songs: songs)
@@ -203,6 +220,43 @@ class DownloadManager: NSObject, DownloadManaging {
         // Update the in-memory albums index (skip during batch sync)
         if updateIndex {
             searchManager.updateAlbumInIndex(album)
+        }
+
+        if artworkChanged {
+            try? fileManager.removeItem(at: artworkUrl)
+            imageCache.removeCachedImage(localUrl: artworkUrl, remoteUrlString: oldAlbum?.imageUrl)
+            imageCache.removeCachedImage(localUrl: nil, remoteUrlString: album.imageUrl)
+            downloadAlbumArt(for: album, force: true)
+        }
+
+        if !changedCachedSongs.isEmpty {
+            refreshCachedSongs(changedCachedSongs)
+        }
+    }
+
+    private func didSongMediaChange(from oldSong: Song, to newSong: Song) -> Bool {
+        if let oldTag = oldSong.mediaTag, let newTag = newSong.mediaTag, oldTag != newTag {
+            return true
+        }
+        // Older metadata has no media tag, so fall back to duration.
+        return oldSong.duration != newSong.duration
+    }
+
+    private func refreshCachedSongs(_ songs: [Song]) {
+        Task {
+            for song in songs {
+                do {
+                    // Keep the old file until the replacement finishes so an enqueued decoder cannot lose its source.
+                    _ = try await downloadSong(song, awaitCompletion: true, force: true)
+                } catch {
+                    if let storageUrl = existingStorageUrl(for: song.id) {
+                        try? fileManager.removeItem(at: storageUrl)
+                    }
+                    cachedSongIds.remove(song.id)
+                    completedSongs.remove(song.id)
+                    cachedContentVersion += 1
+                }
+            }
         }
     }
 
@@ -225,12 +279,7 @@ class DownloadManager: NSObject, DownloadManaging {
     // Unified download method (downloads a song using URLSessionDownloadTask with progress tracking)
     // Supports both async/await (for playback) and fire-and-forget (for batch downloads)
     @discardableResult
-    private func downloadSong(_ song: Song, awaitCompletion: Bool = false) async throws -> URL {
-        // Check the cache first; cold CarPlay starts may not have auth yet.
-        if let existingUrl = existingStorageUrl(for: song.id) {
-            return existingUrl
-        }
-
+    private func downloadSong(_ song: Song, awaitCompletion: Bool = false, force: Bool = false) async throws -> URL {
         if activeDownloads[song.id] != nil {
             guard awaitCompletion else {
                 return songsDirectory.appendingPathComponent(song.id)
@@ -238,6 +287,11 @@ class DownloadManager: NSObject, DownloadManaging {
             return try await withCheckedThrowingContinuation { continuation in
                 downloadContinuations[song.id, default: []].append(continuation)
             }
+        }
+
+        // Check the cache first; cold CarPlay starts may not have auth yet.
+        if !force, let existingUrl = existingStorageUrl(for: song.id) {
+            return existingUrl
         }
 
         guard let request = jellyfinService.getAssetURLRequest(for: song) else {
@@ -263,7 +317,7 @@ class DownloadManager: NSObject, DownloadManaging {
     }
 
     func downloadAlbum(_ album: Album, songs: [Song]) {
-        saveAlbumMetadata(albumId: album.id, album: album, songs: songs)
+        saveAlbumMetadata(albumId: album.id, album: album, songs: songs, updateIndex: true, refreshCachedMedia: false)
         downloadAlbumArt(for: album)
 
         let uncachedSongIds = Set(songs.filter { !isCached(songId: $0.id) }.map { $0.id })
@@ -306,22 +360,38 @@ class DownloadManager: NSObject, DownloadManaging {
         }
     }
 
-    private func downloadAlbumArt(for album: Album) {
-        let destinationUrl = getAlbumArtUrl(for: album.id)
-        guard !FileManager.default.fileExists(atPath: destinationUrl.path),
-              let imageUrlString = album.imageUrl,
+    private func downloadAlbumArt(for album: Album, force: Bool = false) {
+        downloadAlbumArt(albumId: album.id, imageUrlString: album.imageUrl, force: force)
+    }
+
+    private func downloadAlbumArt(albumId: String, imageUrlString: String?, force: Bool = false) {
+        let destinationUrl = getAlbumArtUrl(for: albumId)
+
+        guard !albumArtDownloadsInProgress.contains(albumId),
+              force || !fileManager.fileExists(atPath: destinationUrl.path),
+              let imageUrlString,
               let imageUrl = URL(string: imageUrlString) else {
             return
         }
 
-        Task {
+        albumArtDownloadsInProgress.insert(albumId)
+        Task { @MainActor in
+            defer { albumArtDownloadsInProgress.remove(albumId) }
+
             do {
-                let (data, _) = try await URLSession.shared.data(from: imageUrl)
-                try data.write(to: destinationUrl)
+                let (data, _) = try await URLSession.shared.data(for: albumArtRequest(for: imageUrl))
+                try data.write(to: destinationUrl, options: .atomic)
             } catch {
-                print("Failed to download album art for \(album.id): \(error)")
+                print("Failed to download album art for \(albumId): \(error)")
             }
         }
+    }
+
+    // Jellyfin image URLs stay the same when artwork changes, so bypass URLCache.
+    private func albumArtRequest(for url: URL) -> URLRequest {
+        var request = URLRequest(url: url)
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        return request
     }
 
     func getAlbumArtUrl(for albumId: String) -> URL {
@@ -506,34 +576,17 @@ class DownloadManager: NSObject, DownloadManaging {
             metadata = AlbumMetadata(album: album, songs: [song])
         }
 
-        saveAlbumMetadata(albumId: song.albumId, album: metadata.album, songs: metadata.songs)
+        saveAlbumMetadata(albumId: song.albumId, album: metadata.album, songs: metadata.songs, updateIndex: true, refreshCachedMedia: false)
 
-        await cacheAlbumArtIfNeeded(albumId: song.albumId, imageUrl: song.imageUrl)
+        cacheAlbumArtIfNeeded(albumId: song.albumId, imageUrl: song.imageUrl)
 
         let result = try await downloadSong(song, awaitCompletion: true)
         print("[Download] downloadAndCache completed for songId=\(song.id), url=\(result.path), isCached=\(isCached(songId: song.id))")
         return result
     }
 
-    private func cacheAlbumArtIfNeeded(albumId: String, imageUrl: String?) async {
-        guard let imageUrlString = imageUrl,
-              let imageUrl = URL(string: imageUrlString) else {
-            return
-        }
-
-        let albumArtUrl = getAlbumArtUrl(for: albumId)
-
-        // Check if album art already exists
-        if fileManager.fileExists(atPath: albumArtUrl.path) {
-            return
-        }
-
-        do {
-            let (data, _) = try await URLSession.shared.data(from: imageUrl)
-            try data.write(to: albumArtUrl)
-        } catch {
-            print("Failed to cache album art for \(albumId): \(error)")
-        }
+    private func cacheAlbumArtIfNeeded(albumId: String, imageUrl: String?) {
+        downloadAlbumArt(albumId: albumId, imageUrlString: imageUrl)
     }
 
     // Returns cache size for auto-cached (non-pinned) songs only
@@ -863,8 +916,10 @@ extension DownloadManager: URLSessionDownloadDelegate {
         let destinationUrl = songsDir.appendingPathComponent("\(songId).\(fileExtension)")
 
         do {
-            if fm.fileExists(atPath: destinationUrl.path) {
-                try fm.removeItem(at: destinationUrl)
+            if let existingFiles = try? fm.contentsOfDirectory(at: songsDir, includingPropertiesForKeys: nil) {
+                for file in existingFiles where file.deletingPathExtension().lastPathComponent == songId {
+                    try? fm.removeItem(at: file)
+                }
             }
             try fm.moveItem(at: location, to: destinationUrl)
             let fileSize = ((try? fm.attributesOfItem(atPath: destinationUrl.path))?[.size] as? NSNumber)?.int64Value ?? 0

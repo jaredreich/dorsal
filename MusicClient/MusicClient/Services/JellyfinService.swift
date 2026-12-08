@@ -176,7 +176,7 @@ class JellyfinService: JellyfinServicing {
         var lastPageCount = pageSize
 
         repeat {
-            let urlString = "\(serverUrl)/Users/\(userId)/Items?IncludeItemTypes=Audio&Recursive=true&StartIndex=\(startIndex)&Limit=\(pageSize)"
+            let urlString = "\(serverUrl)/Users/\(userId)/Items?IncludeItemTypes=Audio&Recursive=true&Fields=MediaSources&StartIndex=\(startIndex)&Limit=\(pageSize)"
 
             guard let url = URL(string: urlString) else {
                 throw JellyfinError.invalidURL
@@ -207,6 +207,7 @@ class JellyfinService: JellyfinServicing {
                 let trackNumber = item["IndexNumber"] as? Int
                 let discNumber = item["ParentIndexNumber"] as? Int
                 let imageUrl: String? = "\(serverUrl)/Items/\(albumId)/Images/Primary"
+                let mediaTag = (item["MediaSources"] as? [[String: Any]])?.first?["ETag"] as? String
 
                 return Song(
                     id: id,
@@ -217,7 +218,8 @@ class JellyfinService: JellyfinServicing {
                     duration: duration,
                     trackNumber: trackNumber,
                     discNumber: discNumber,
-                    imageUrl: imageUrl
+                    imageUrl: imageUrl,
+                    mediaTag: mediaTag
                 )
             }
 
@@ -435,7 +437,7 @@ class JellyfinService: JellyfinServicing {
             throw JellyfinError.invalidCredentials
         }
 
-        let urlString = "\(serverUrl)/Users/\(userId)/Items?ParentId=\(albumId)"
+        let urlString = "\(serverUrl)/Users/\(userId)/Items?ParentId=\(albumId)&Fields=MediaSources"
 
         guard let url = URL(string: urlString) else {
             throw JellyfinError.invalidURL
@@ -463,6 +465,7 @@ class JellyfinService: JellyfinServicing {
             let runTimeTicks = item["RunTimeTicks"] as? Int64
             let duration = runTimeTicks != nil ? TimeInterval(runTimeTicks!) / 10_000_000 : nil
             let imageUrl = self.getImageUrl(itemId: albumId)
+            let mediaTag = (item["MediaSources"] as? [[String: Any]])?.first?["ETag"] as? String
             return Song(
                 id: id,
                 name: name,
@@ -472,7 +475,8 @@ class JellyfinService: JellyfinServicing {
                 duration: duration,
                 trackNumber: trackNumber,
                 discNumber: discNumber,
-                imageUrl: imageUrl
+                imageUrl: imageUrl,
+                mediaTag: mediaTag
             )
         }
 
