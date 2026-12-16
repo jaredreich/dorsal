@@ -33,6 +33,7 @@ class CarPlayTemplateManager: NSObject {
     private var libraryTemplates: [FilterOption: CPListTemplate] = [:]
     private var albumDetailTemplate: CPListTemplate?
     private var albumDetailAlbum: Album?
+    private var albumDetailPlayAllItem: CPListItem?
     private var albumDetailNeedsRefresh = false
     private var pendingSelectionCompletion: (() -> Void)?
     private var pendingSelectionSongId: String?
@@ -60,8 +61,9 @@ class CarPlayTemplateManager: NSObject {
         shouldNavigateToNowPlayingOnStart = true
         navigationOriginTemplate = nil
 
-        addObservers()
+        // Build from current state before subscribing so initial replays don't reset the root.
         setupRootTemplate()
+        addObservers()
         observeAuthStateChanges()
 
         audioPlayer.activateAudioSession()
@@ -84,6 +86,7 @@ class CarPlayTemplateManager: NSObject {
         libraryTemplates.removeAll()
         albumDetailTemplate = nil
         albumDetailAlbum = nil
+        albumDetailPlayAllItem = nil
         albumDetailNeedsRefresh = false
         tabBarTemplate = nil
         interfaceController = nil
@@ -91,6 +94,7 @@ class CarPlayTemplateManager: NSObject {
 
     private func observeAuthStateChanges() {
         authStateObserver = jellyfinService.$authState
+            .dropFirst()
             .sink { [weak self] authState in
                 Task { @MainActor in
                     // When auth state changes, refresh the root template
@@ -138,6 +142,7 @@ class CarPlayTemplateManager: NSObject {
         libraryTemplates.removeAll()
         albumDetailTemplate = nil
         albumDetailAlbum = nil
+        albumDetailPlayAllItem = nil
         albumDetailNeedsRefresh = false
         tabBarTemplate = nil
         hasReceivedInitialTabSelection = false
@@ -169,6 +174,7 @@ class CarPlayTemplateManager: NSObject {
         libraryTemplates.removeAll()
         albumDetailTemplate = nil
         albumDetailAlbum = nil
+        albumDetailPlayAllItem = nil
         albumDetailNeedsRefresh = false
 
         // Create tabs for different filters (it appears the carplay max is 4)
@@ -323,6 +329,7 @@ class CarPlayTemplateManager: NSObject {
 
     private func createAlbumItem(_ album: Album, filter: FilterOption) -> CPListItem {
         let item = CPListItem(text: album.name, detailText: album.artistName)
+        item.playingIndicatorLocation = .leading
 
         // Store album item for playback state updates
         // (append to array to track multiple instances across tabs)
@@ -406,6 +413,8 @@ class CarPlayTemplateManager: NSObject {
             text: "▶ \(String(localized: "album.play"))",
             detailText: detailText
         )
+        playAllItem.playingIndicatorLocation = .leading
+        albumDetailPlayAllItem = playAllItem
 
         if let currentSong = audioPlayer.currentSong,
            currentSong.albumId == album.id,
@@ -527,6 +536,8 @@ class CarPlayTemplateManager: NSObject {
     }
 
     private func createSongItemHandler(for song: Song, in songs: [Song], item: CPListItem) {
+        item.playingIndicatorLocation = .trailing
+
         // Store the item for later playback state updates
         songItems[song.id] = item
         updateAccessory(for: song, item: item)
@@ -666,15 +677,18 @@ class CarPlayTemplateManager: NSObject {
 
         let libraryChanges = Publishers.Merge4(
             downloadManager.recentlyPlayedPublisher
+                .dropFirst()
                 .map { _ in CarPlayDataChange.recentlyPlayed }
                 .eraseToAnyPublisher(),
             downloadManager.downloadStatePublisher
                 .map { _ in CarPlayDataChange.downloads }
                 .eraseToAnyPublisher(),
             albumStateManager.$albums
+                .dropFirst()
                 .map { _ in CarPlayDataChange.library }
                 .eraseToAnyPublisher(),
             albumStateManager.$offlineAlbums
+                .dropFirst()
                 .map { _ in CarPlayDataChange.offline }
                 .eraseToAnyPublisher()
         )
@@ -734,17 +748,29 @@ class CarPlayTemplateManager: NSObject {
 
         for (songId, item) in songItems {
             let isCurrentSong = (songId == currentSongId)
-            item.isPlaying = (isCurrentSong && isPlaying)
+            updatePlayingIndicator(isCurrentSong && isPlaying, for: item)
+        }
+
+        if let albumDetailPlayAllItem {
+            updatePlayingIndicator(albumDetailAlbum?.id == currentAlbumId && isPlaying, for: albumDetailPlayAllItem)
         }
 
         // Update all album items (each album may have multiple items across different tabs)
         for itemsByAlbum in albumItemsByFilter.values {
             for (albumId, items) in itemsByAlbum {
                 for item in items {
-                    item.isPlaying = (albumId == currentAlbumId && isPlaying)
+                    updatePlayingIndicator(albumId == currentAlbumId && isPlaying, for: item)
                 }
             }
         }
+    }
+
+    private func updatePlayingIndicator(_ isPlaying: Bool, for item: CPListItem) {
+        guard item.isPlaying != isPlaying else { return }
+
+        item.isPlaying = isPlaying
+        // Changing isPlaying alone doesn't reload the CarPlay row.
+        item.setDetailText(item.detailText)
     }
 }
 
@@ -790,6 +816,7 @@ extension CarPlayTemplateManager: CPInterfaceControllerDelegate {
 
             self.albumDetailTemplate = nil
             self.albumDetailAlbum = nil
+            self.albumDetailPlayAllItem = nil
             self.albumDetailNeedsRefresh = false
         }
     }

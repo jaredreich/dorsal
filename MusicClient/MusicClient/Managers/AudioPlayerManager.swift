@@ -367,7 +367,9 @@ class AudioPlayerManager: NSObject, ObservableObject {
                 } else {
                     self.suspendEngineIfPaused(keepEngineRunning: keepEngineRunning)
                 }
-                self.downloadManager.addToRecentlyPlayed(albumId: song.albumId)
+                if self.desiredPlaying {
+                    self.downloadManager.addToRecentlyPlayed(albumId: song.albumId)
+                }
             } catch {
                 guard self.loadGeneration == generation else { return }
                 self.isLoading = false

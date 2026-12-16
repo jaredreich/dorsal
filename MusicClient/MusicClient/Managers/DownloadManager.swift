@@ -53,8 +53,8 @@ class DownloadManager: NSObject, DownloadManaging {
     }
     var downloadStatePublisher: AnyPublisher<Void, Never> {
         Publishers.Merge(
-            $cachedContentVersion.map { _ in () },
-            $downloadingSongIds.map { _ in () }
+            $cachedContentVersion.dropFirst().map { _ in () },
+            $downloadingSongIds.dropFirst().map { _ in () }
         )
         .eraseToAnyPublisher()
     }
@@ -858,6 +858,7 @@ class DownloadManager: NSObject, DownloadManaging {
         if updated.count > 100 {
             updated = Array(updated.prefix(100))
         }
+        guard updated != recentlyPlayedAlbumIds else { return }
         recentlyPlayedAlbumIds = updated
         saveRecentlyPlayedAlbums()
     }
