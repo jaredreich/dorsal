@@ -13,6 +13,12 @@ class CarPlayTemplateManager: NSObject {
         case albumMetadata(String)
     }
 
+    private struct PlaybackIndicatorState: Equatable {
+        let isPlaying: Bool
+        let songId: String?
+        let albumId: String?
+    }
+
     private var interfaceController: CPInterfaceController?
     private let jellyfinService: JellyfinService
     private let albumStateManager: AlbumStateManager
@@ -33,10 +39,11 @@ class CarPlayTemplateManager: NSObject {
     private var libraryTemplates: [FilterOption: CPListTemplate] = [:]
     private var albumDetailTemplate: CPListTemplate?
     private var albumDetailAlbum: Album?
-    private var albumDetailPlayAllItem: CPListItem?
     private var albumDetailNeedsRefresh = false
     private var pendingSelectionCompletion: (() -> Void)?
     private var pendingSelectionSongId: String?
+    private var lastPlaybackIndicatorState: PlaybackIndicatorState?
+    private var playbackIndicatorRefreshPending = false
 
     init(jellyfinService: JellyfinService? = nil,
          albumStateManager: AlbumStateManager? = nil,
@@ -86,8 +93,9 @@ class CarPlayTemplateManager: NSObject {
         libraryTemplates.removeAll()
         albumDetailTemplate = nil
         albumDetailAlbum = nil
-        albumDetailPlayAllItem = nil
         albumDetailNeedsRefresh = false
+        lastPlaybackIndicatorState = nil
+        playbackIndicatorRefreshPending = false
         tabBarTemplate = nil
         interfaceController = nil
     }
@@ -142,10 +150,11 @@ class CarPlayTemplateManager: NSObject {
         libraryTemplates.removeAll()
         albumDetailTemplate = nil
         albumDetailAlbum = nil
-        albumDetailPlayAllItem = nil
         albumDetailNeedsRefresh = false
         tabBarTemplate = nil
         hasReceivedInitialTabSelection = false
+        lastPlaybackIndicatorState = currentPlaybackIndicatorState
+        playbackIndicatorRefreshPending = false
 
         let item = CPListItem(
             text: String(localized: "carplay.unauthenticated.title"),
@@ -174,8 +183,8 @@ class CarPlayTemplateManager: NSObject {
         libraryTemplates.removeAll()
         albumDetailTemplate = nil
         albumDetailAlbum = nil
-        albumDetailPlayAllItem = nil
         albumDetailNeedsRefresh = false
+        playbackIndicatorRefreshPending = false
 
         // Create tabs for different filters (it appears the carplay max is 4)
         let libraryTemplate = makeLibraryTemplate(filter: FilterOption.library)
@@ -189,6 +198,7 @@ class CarPlayTemplateManager: NSObject {
         hasReceivedInitialTabSelection = false
         tabBar.delegate = self
         self.tabBarTemplate = tabBar
+        lastPlaybackIndicatorState = currentPlaybackIndicatorState
 
         // Set it as the root template
         interfaceController?.setRootTemplate(tabBar, animated: true) { _, _ in
@@ -414,7 +424,6 @@ class CarPlayTemplateManager: NSObject {
             detailText: detailText
         )
         playAllItem.playingIndicatorLocation = .leading
-        albumDetailPlayAllItem = playAllItem
 
         if let currentSong = audioPlayer.currentSong,
            currentSong.albumId == album.id,
@@ -620,7 +629,10 @@ class CarPlayTemplateManager: NSObject {
         updateSongAccessories()
         completion()
 
-        if albumDetailNeedsRefresh {
+        if playbackIndicatorRefreshPending {
+            playbackIndicatorRefreshPending = false
+            refreshPlaybackIndicatorsIfNeeded()
+        } else if albumDetailNeedsRefresh {
             refreshOpenAlbumDetail()
         }
     }
@@ -713,6 +725,7 @@ class CarPlayTemplateManager: NSObject {
         )
         .combineLatest(audioPlayer.$playbackPreparationFailed)
         .receive(on: RunLoop.main)
+        .dropFirst()
         .sink { [weak self] _ in
             guard let self else { return }
             self.updatePlayingState()
@@ -741,36 +754,34 @@ class CarPlayTemplateManager: NSObject {
         }
     }
 
-    private func updatePlayingState() {
-        let currentSongId = audioPlayer.currentSong?.id
-        let currentAlbumId = audioPlayer.currentSong?.albumId
+    private var currentPlaybackIndicatorState: PlaybackIndicatorState {
         let isPlaying = audioPlayer.isPlaying
-
-        for (songId, item) in songItems {
-            let isCurrentSong = (songId == currentSongId)
-            updatePlayingIndicator(isCurrentSong && isPlaying, for: item)
-        }
-
-        if let albumDetailPlayAllItem {
-            updatePlayingIndicator(albumDetailAlbum?.id == currentAlbumId && isPlaying, for: albumDetailPlayAllItem)
-        }
-
-        // Update all album items (each album may have multiple items across different tabs)
-        for itemsByAlbum in albumItemsByFilter.values {
-            for (albumId, items) in itemsByAlbum {
-                for item in items {
-                    updatePlayingIndicator(albumId == currentAlbumId && isPlaying, for: item)
-                }
-            }
-        }
+        return PlaybackIndicatorState(
+            isPlaying: isPlaying,
+            songId: isPlaying ? audioPlayer.currentSong?.id : nil,
+            albumId: isPlaying ? audioPlayer.currentSong?.albumId : nil
+        )
     }
 
-    private func updatePlayingIndicator(_ isPlaying: Bool, for item: CPListItem) {
-        guard item.isPlaying != isPlaying else { return }
+    private func updatePlayingState() {
+        guard pendingSelectionSongId == nil else {
+            playbackIndicatorRefreshPending = true
+            return
+        }
+        refreshPlaybackIndicatorsIfNeeded()
+    }
 
-        item.isPlaying = isPlaying
-        // Changing isPlaying alone doesn't reload the CarPlay row.
-        item.setDetailText(item.detailText)
+    private func refreshPlaybackIndicatorsIfNeeded() {
+        let state = currentPlaybackIndicatorState
+        guard state != lastPlaybackIndicatorState else { return }
+        lastPlaybackIndicatorState = state
+
+        // CarPlay only initializes the Now Playing indicator when rows are
+        // installed, so rebuild sections instead of mutating existing items.
+        if albumDetailTemplate != nil {
+            refreshOpenAlbumDetail()
+        }
+        refreshListTemplates(for: FilterOption.allCases)
     }
 }
 
@@ -816,7 +827,6 @@ extension CarPlayTemplateManager: CPInterfaceControllerDelegate {
 
             self.albumDetailTemplate = nil
             self.albumDetailAlbum = nil
-            self.albumDetailPlayAllItem = nil
             self.albumDetailNeedsRefresh = false
         }
     }

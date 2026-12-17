@@ -68,7 +68,7 @@ class AudioPlayerManager: NSObject, ObservableObject {
     private var storedCurrentTime: TimeInterval = 0
     var currentTime: TimeInterval {
         get {
-            if audioPlayer.engineIsRunning,
+            if isPlaying,
                let current = audioPlayer.time?.current,
                current.isFinite {
                 return current
@@ -103,6 +103,10 @@ class AudioPlayerManager: NSObject, ObservableObject {
     private var nowPlayingArtworkKey: String?
     private var loadingArtworkKey: String?
     private var audioSessionActive = false
+    private var isAudioInterruptionActive = false
+    private var interruptionSettling = false
+    private var interruptionRecoveryTask: Task<Void, Never>?
+    private var notificationObservers: [NSObjectProtocol] = []
 
     private struct PersistedPlaybackState: Codable {
         let albumId: String
@@ -163,11 +167,13 @@ class AudioPlayerManager: NSObject, ObservableObject {
 
     @discardableResult
     func activateAudioSession() -> Bool {
-        guard (try? AVAudioSession.sharedInstance().setActive(true)) != nil else {
+        do {
+            try AVAudioSession.sharedInstance().setActive(true)
+            audioSessionActive = true
+            return true
+        } catch {
             return false
         }
-        audioSessionActive = true
-        return true
     }
 
     // `AudioPlayer.pause()` leaves AVAudioEngine running, so iOS still treats
@@ -182,7 +188,7 @@ class AudioPlayerManager: NSObject, ObservableObject {
             return
         }
 
-        if audioPlayer.engineIsRunning {
+        if audioPlayer.playbackState != .stopped {
             if let time = audioPlayer.time?.current, time.isFinite {
                 currentTime = time
             }
@@ -305,38 +311,58 @@ class AudioPlayerManager: NSObject, ObservableObject {
     private func prepare(song: Song, shouldPlayWhenReady: Bool) {
         loadGeneration += 1
         let generation = loadGeneration
+        cancelInterruptionSettlingIfNeeded()
 
         preparingSongId = song.id
         isPlaybackPrepared = false
         playbackPreparationFailed = false
         desiredPlaying = shouldPlayWhenReady
         pendingPlaybackSongId = nil
-        activateAudioSession()
-        updateRemoteCommandAvailability()
 
-        let isCached = downloadManager.isCached(songId: song.id)
-        isLoading = !isCached
+        let cachedUrl = downloadManager.isCached(songId: song.id)
+            ? downloadManager.existingStorageUrl(for: song.id)
+            : nil
+        isLoading = cachedUrl == nil
         audioPlayer.stop()
         audioPlayer.clearQueue()
         nextEnqueuedSongId = nil
         pendingPlaybackSongId = nil
         hasTriggeredPrefetch = false
+        updateRemoteCommandAvailability()
 
         let songId = song.id
 
         Task {
             do {
-                let cachedUrl = try await downloadManager.downloadAndCache(song)
+                let url: URL
+                if let cachedUrl {
+                    url = cachedUrl
+                } else {
+                    url = try await downloadManager.downloadAndCache(song)
+                }
                 guard self.loadGeneration == generation else { return }
 
-                self.isLoading = false
+                if self.isAudioInterruptionActive {
+                    self.finishPreparedSongDuringInterruption(song: song, songId: songId)
+                    return
+                }
+
                 self.currentSong = song
-
                 self.pendingPlaybackSongId = songId
-                // The session can go inactive while downloading or in the background.
-                self.activateAudioSession()
-                try self.audioPlayer.play(self.makeDecoder(for: cachedUrl))
 
+                let didStart = try await self.startPlaybackWithRetry(
+                    url: url,
+                    generation: generation
+                )
+                guard self.loadGeneration == generation else { return }
+                guard didStart else {
+                    if self.isAudioInterruptionActive {
+                        self.finishPreparedSongDuringInterruption(song: song, songId: songId)
+                    }
+                    return
+                }
+
+                self.isLoading = false
                 self.duration = self.audioPlayer.time?.total ?? song.duration ?? 0
 
                 if let seekTime = self.pendingSeekTime {
@@ -383,12 +409,67 @@ class AudioPlayerManager: NSObject, ObservableObject {
         }
     }
 
+    private func startPlaybackWithRetry(url: URL, generation: Int) async throws -> Bool {
+        let maxAttempts = 5
+        var lastError: Error?
+
+        for attempt in 0..<maxAttempts {
+            guard loadGeneration == generation else { return false }
+            if isAudioInterruptionActive { return false }
+
+            if activateAudioSession() {
+                do {
+                    try audioPlayer.play(makeDecoder(for: url))
+                    return true
+                } catch {
+                    lastError = error
+                    audioPlayer.stop()
+                    audioPlayer.clearQueue()
+                }
+            } else {
+                lastError = NSError(
+                    domain: "AudioPlayerManager",
+                    code: -1,
+                    userInfo: [NSLocalizedDescriptionKey: "Could not activate audio session"]
+                )
+            }
+
+            guard attempt + 1 < maxAttempts else { break }
+            try? await Task.sleep(nanoseconds: 120_000_000 * UInt64(attempt + 1))
+        }
+
+        if let lastError { throw lastError }
+        return false
+    }
+
+    private func finishPreparedSongDuringInterruption(song: Song, songId: String) {
+        isLoading = false
+        currentSong = song
+        currentTime = pendingSeekTime ?? 0
+        if let songDuration = song.duration, songDuration > 0 { duration = songDuration }
+        isPlaybackPrepared = false
+        if preparingSongId == songId { preparingSongId = nil }
+        pendingPlaybackSongId = nil
+        if desiredPlaying { preservedPlaybackIntent = true }
+        savePlaybackState()
+        updateNowPlayingInfo()
+        updateRemoteCommandAvailability()
+    }
+
     func updateQueue(_ songs: [Song]) {
         playbackQueue.updateQueue(songs)
         objectWillChange.send()
     }
 
     func togglePlayPause() {
+        if isAudioInterruptionActive {
+            if desiredPlaying {
+                pause()
+            } else {
+                resume()
+            }
+            return
+        }
         if audioPlayer.isPlaying {
             pause()
         } else {
@@ -400,6 +481,16 @@ class AudioPlayerManager: NSObject, ObservableObject {
         desiredPlaying = false
         isPausedRestoreInProgress = false
         preservedPlaybackIntent = nil
+
+        if isAudioInterruptionActive {
+            isPlaying = false
+            isPlaybackPrepared = false
+            updateNowPlayingInfo()
+            updateRemoteCommandAvailability()
+            savePlaybackState()
+            return
+        }
+
         audioPlayer.pause()
         if let time = audioPlayer.time?.current, time.isFinite {
             currentTime = time
@@ -411,14 +502,30 @@ class AudioPlayerManager: NSObject, ObservableObject {
 
     @discardableResult
     func resume() -> Bool {
+        resume(forceRebuild: false)
+    }
+
+    @discardableResult
+    private func resume(forceRebuild: Bool) -> Bool {
         guard let song = currentSong else {
             return false
+        }
+
+        if isAudioInterruptionActive {
+            isPausedRestoreInProgress = false
+            desiredPlaying = true
+            preservedPlaybackIntent = true
+            updateNowPlayingInfo()
+            updateRemoteCommandAvailability()
+            savePlaybackState()
+            return true
         }
 
         if isPreparingPlayback {
             isPausedRestoreInProgress = false
             desiredPlaying = true
             preservedPlaybackIntent = nil
+            updateRemoteCommandAvailability()
             return true
         }
 
@@ -428,7 +535,7 @@ class AudioPlayerManager: NSObject, ObservableObject {
         isPausedRestoreInProgress = false
         preservedPlaybackIntent = nil
 
-        if audioPlayer.isPlaying {
+        if !forceRebuild, audioPlayer.isPlaying {
             desiredPlaying = true
             syncPlaybackStateFromEngine()
             savePlaybackState()
@@ -443,42 +550,20 @@ class AudioPlayerManager: NSObject, ObservableObject {
         return true
     }
 
-    func verifyAndRestorePlaybackState() {
-        guard desiredPlaying, currentSong != nil, !isPreparingPlayback else { return }
-
-        let engineAlive = audioPlayer.engineIsRunning && audioPlayer.time?.current != nil
-        if engineAlive {
-            syncPlaybackStateFromEngine()
-            return
-        }
-
-        let savedCurrentTime = currentTime
-        let savedDuration = duration
-        let index = playbackQueue.currentIndex
-        let queue = playbackQueue.queue
-
-        guard !queue.isEmpty, index < queue.count else {
-            syncPlaybackStateFromEngine()
-            return
-        }
-
-        isPausedRestoreInProgress = false
-        pendingSeekTime = savedCurrentTime > 0 ? savedCurrentTime : nil
-        prepare(song: queue[index], shouldPlayWhenReady: true)
-
-        if savedDuration > 0 && duration == 0 {
-            duration = savedDuration
-        }
-    }
-
     // MARK: - Audio Route
 
     private var isCarAudioRouteActive: Bool {
         AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .carAudio }
     }
 
-    @objc private func handleRouteChange(_ notification: Notification) {
-
+    private func handleRouteChange() {
+        if isAudioInterruptionActive {
+            if audioPlayer.playbackState != .stopped {
+                audioPlayer.stop()
+                nextEnqueuedSongId = nil
+            }
+            return
+        }
         if isCarAudioRouteActive {
             activateAudioSession()
             syncPlaybackStateFromEngine()
@@ -497,7 +582,7 @@ class AudioPlayerManager: NSObject, ObservableObject {
         }
         currentTime = clamped
         // No decoder while stopped/loading; apply this on resume.
-        if isPreparingPlayback || !audioPlayer.engineIsRunning {
+        if isPreparingPlayback || audioPlayer.playbackState == .stopped {
             pendingSeekTime = clamped
         }
         audioPlayer.seek(time: clamped)
@@ -527,6 +612,8 @@ class AudioPlayerManager: NSObject, ObservableObject {
 
     func stop() {
         loadGeneration += 1
+        cancelScheduledInterruptionRecovery()
+        isAudioInterruptionActive = false
         preparingSongId = nil
         playbackPreparationFailed = false
         desiredPlaying = false
@@ -547,6 +634,7 @@ class AudioPlayerManager: NSObject, ObservableObject {
         isPausedRestoreInProgress = false
         preservedPlaybackIntent = nil
         playbackQueue.clear()
+        MPNowPlayingInfoCenter.default().playbackState = .stopped
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         updateRemoteCommandAvailability()
         if !isCarAudioRouteActive {
@@ -631,7 +719,7 @@ class AudioPlayerManager: NSObject, ObservableObject {
             return
         }
 
-        if audioPlayer.engineIsRunning, audioPlayer.time?.current != nil {
+        if audioPlayer.playbackState != .stopped, audioPlayer.time?.current != nil {
             audioPlayer.pause()
             isPlaybackPrepared = true
             syncPlaybackStateFromEngine()
@@ -667,14 +755,43 @@ class AudioPlayerManager: NSObject, ObservableObject {
     }
 
     private func syncPlaybackStateFromEngine() {
+        if isAudioInterruptionActive {
+            if audioPlayer.playbackState != .stopped {
+                audioPlayer.stop()
+                nextEnqueuedSongId = nil
+            }
+            if isPlaying { isPlaying = false }
+            isPlaybackPrepared = false
+            updateNowPlayingInfo()
+            updateRemoteCommandAvailability()
+            return
+        }
+
+        let wasPlaying = isPlaying
         let engineIsPlaying = audioPlayer.isPlaying
+
+        if isPreparingPlayback && engineIsPlaying {
+            // SFBAudioEngine can restore stale engine state before our decoder is ready.
+            audioPlayer.stop()
+            nextEnqueuedSongId = nil
+            if isPlaying { isPlaying = false }
+            isPlaybackPrepared = false
+            updateNowPlayingInfo()
+            updateRemoteCommandAvailability()
+            return
+        }
+
+        if wasPlaying, !engineIsPlaying,
+           let time = audioPlayer.time?.current, time.isFinite, time > 0 {
+            currentTime = time
+        }
 
         if isPlaying != engineIsPlaying {
             isPlaying = engineIsPlaying
         }
 
         if !isPreparingPlayback, currentSong != nil {
-            isPlaybackPrepared = audioPlayer.engineIsRunning
+            isPlaybackPrepared = audioPlayer.playbackState != .stopped
         }
 
         if let total = audioPlayer.time?.total, total.isFinite, total > 0, total != duration {
@@ -705,6 +822,7 @@ class AudioPlayerManager: NSObject, ObservableObject {
 
     private func updateNowPlayingInfo() {
         guard let song = currentSong else {
+            MPNowPlayingInfoCenter.default().playbackState = .stopped
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
             return
         }
@@ -742,8 +860,8 @@ class AudioPlayerManager: NSObject, ObservableObject {
             info[MPMediaItemPropertyArtwork] = nowPlayingArtwork
         }
 
-        // iOS derives play/pause from playbackRate; playbackState is ignored.
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        MPNowPlayingInfoCenter.default().playbackState = isPlaying ? .playing : .paused
         loadArtworkIfNeeded(for: song, key: artworkKey, localImageUrl: localImageUrl)
     }
 
@@ -787,15 +905,8 @@ class AudioPlayerManager: NSObject, ObservableObject {
         }
         commandCenter.togglePlayPauseCommand.addTarget { [weak self] _ in
             guard let self, self.currentSong != nil else { return .noActionableNowPlayingItem }
-            let handled: Bool
-            if self.audioPlayer.isPlaying {
-                self.pause()
-                handled = true
-            } else {
-                handled = self.resume()
-            }
-            let status: MPRemoteCommandHandlerStatus = handled ? .success : .noActionableNowPlayingItem
-            return status
+            self.togglePlayPause()
+            return .success
         }
         commandCenter.nextTrackCommand.addTarget { [weak self] _ in
             guard let self, self.currentSong != nil, self.hasNext else { return .noActionableNowPlayingItem }
@@ -818,34 +929,52 @@ class AudioPlayerManager: NSObject, ObservableObject {
     }
 
     private func setupNotifications() {
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handleAppBackground),
-            name: UIApplication.didEnterBackgroundNotification,
-            object: nil
-        )
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handleAppForeground),
-            name: UIApplication.didBecomeActiveNotification,
-            object: nil
-        )
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handleMediaServicesReset),
-            name: AVAudioSession.mediaServicesWereResetNotification,
-            object: nil
-        )
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handleRouteChange),
-            name: AVAudioSession.routeChangeNotification,
-            object: nil
-        )
+        let center = NotificationCenter.default
+        notificationObservers = [
+            center.addObserver(
+                forName: UIApplication.didEnterBackgroundNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor [weak self] in self?.handleAppBackground() }
+            },
+            center.addObserver(
+                forName: UIApplication.didBecomeActiveNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor [weak self] in self?.handleAppForeground() }
+            },
+            center.addObserver(
+                forName: AVAudioSession.mediaServicesWereResetNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor [weak self] in self?.handleMediaServicesReset() }
+            },
+            center.addObserver(
+                forName: AVAudioSession.routeChangeNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor [weak self] in self?.handleRouteChange() }
+            },
+            center.addObserver(
+                forName: AVAudioSession.interruptionNotification,
+                object: AVAudioSession.sharedInstance(),
+                queue: .main
+            ) { [weak self] notification in
+                let typeRaw = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+                let optionRaw = notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+                Task { @MainActor [weak self] in
+                    self?.handleAudioSessionInterruption(typeRaw: typeRaw, optionRaw: optionRaw)
+                }
+            },
+        ]
     }
 
-    @objc private func handleAppBackground() {
-        if audioPlayer.engineIsRunning, let time = audioPlayer.time?.current, time.isFinite {
+    private func handleAppBackground() {
+        if isPlaying, let time = audioPlayer.time?.current, time.isFinite {
             currentTime = time
         }
         syncPlaybackStateFromEngine()
@@ -853,46 +982,166 @@ class AudioPlayerManager: NSObject, ObservableObject {
         suspendEngineIfPaused()
     }
 
-    @objc private func handleAppForeground() {
-        if audioPlayer.engineIsRunning, let time = audioPlayer.time?.current, time.isFinite {
+    private func handleAppForeground() {
+        if isPlaying, let time = audioPlayer.time?.current, time.isFinite {
             currentTime = time
         }
         syncPlaybackStateFromEngine()
         suspendEngineIfPaused()
     }
 
-    @objc private func handleMediaServicesReset() {
-        // The reset invalidates the engine/session and can clear Now Playing.
+    private func handleMediaServicesReset() {
+        cancelInterruptionSettlingIfNeeded()
+        guard !isAudioInterruptionActive else { return }
+
+        if let time = audioPlayer.time?.current, time.isFinite, time > 0 {
+            currentTime = time
+        }
+        audioPlayer.stop()
+        nextEnqueuedSongId = nil
+        isPlaybackPrepared = false
+        isPlaying = false
         setupAudioSession()
-        syncPlaybackStateFromEngine()
-        suspendEngineIfPaused()
-        if desiredPlaying, currentSong != nil {
-            Task { @MainActor in
-                self.verifyAndRestorePlaybackState()
-            }
+        if desiredPlaying {
+            preservedPlaybackIntent = true
+        }
+        updateNowPlayingInfo()
+        updateRemoteCommandAvailability()
+        savePlaybackState()
+
+        guard desiredPlaying, currentSong != nil, !isPreparingPlayback else { return }
+        Task { @MainActor in
+            _ = self.resume(forceRebuild: true)
         }
     }
 
-    private func handleAudioSessionInterruption(_ userInfo: [AnyHashable: Any]?) {
-        guard let rawType = userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
-              let interruptionType = AVAudioSession.InterruptionType(rawValue: rawType) else {
+    private func handleAudioSessionInterruption(typeRaw: UInt?, optionRaw: UInt) {
+        guard let typeRaw,
+              let interruptionType = AVAudioSession.InterruptionType(rawValue: typeRaw) else {
             syncPlaybackStateFromEngine()
             return
         }
 
-        if interruptionType == .began {
-            // SFBAudioEngine stops the engine before this callback; keep the position.
-            if let time = audioPlayer.time?.current, time.isFinite, time > 0 {
-                currentTime = time
+        switch interruptionType {
+        case .began:
+            handleAudioInterruptionBegan()
+        case .ended:
+            let options = AVAudioSession.InterruptionOptions(rawValue: optionRaw)
+            handleAudioInterruptionEnded(options: options)
+        @unknown default:
+            syncPlaybackStateFromEngine()
+        }
+    }
+
+    private func cancelScheduledInterruptionRecovery() {
+        interruptionRecoveryTask?.cancel()
+        interruptionRecoveryTask = nil
+        interruptionSettling = false
+    }
+
+    private func cancelInterruptionSettlingIfNeeded() {
+        guard interruptionSettling else { return }
+        cancelScheduledInterruptionRecovery()
+        isAudioInterruptionActive = false
+    }
+
+    private func handleAudioInterruptionBegan() {
+        guard !isAudioInterruptionActive else {
+            cancelScheduledInterruptionRecovery()
+            if audioPlayer.playbackState != .stopped {
+                audioPlayer.stop()
+                nextEnqueuedSongId = nil
             }
-            savePlaybackState()
+            return
         }
 
-        syncPlaybackStateFromEngine()
+        isAudioInterruptionActive = true
+        cancelScheduledInterruptionRecovery()
+        if let time = audioPlayer.time?.current, time.isFinite, time > 0 {
+            currentTime = time
+        }
+        preservedPlaybackIntent = desiredPlaying ? true : nil
+
+        isPlaying = false
+        isPlaybackPrepared = false
+        // Clear the decoder now so a system auto-resume cannot render stale audio.
+        audioPlayer.stop()
+        nextEnqueuedSongId = nil
+        updateNowPlayingInfo()
+        updateRemoteCommandAvailability()
+        savePlaybackState()
+    }
+
+    private func handleAudioInterruptionEnded(options: AVAudioSession.InterruptionOptions) {
+        guard isAudioInterruptionActive, !interruptionSettling else { return }
+
+        // SFBAudioEngine may restart its engine when the interruption ends. Keep
+        // our interruption guard up briefly so that stale state is discarded
+        // before rebuilding from the saved position.
+        audioPlayer.stop()
+        nextEnqueuedSongId = nil
+        isPlaybackPrepared = false
+        isPlaying = false
+        interruptionSettling = true
+        let endedWithShouldResume = options.contains(.shouldResume)
+        updateNowPlayingInfo()
+        updateRemoteCommandAvailability()
+        savePlaybackState()
+
+        interruptionRecoveryTask?.cancel()
+        interruptionRecoveryTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 150_000_000)
+            guard !Task.isCancelled, let self else { return }
+
+            // A dictation session can briefly keep the secondary-audio hint set
+            // after its interruption ends; give it a moment to clear.
+            var attemptsRemaining = 3
+            while self.isAudioInterruptionActive,
+                  self.desiredPlaying,
+                  !endedWithShouldResume,
+                  AVAudioSession.sharedInstance().secondaryAudioShouldBeSilencedHint,
+                  attemptsRemaining > 0 {
+                attemptsRemaining -= 1
+                try? await Task.sleep(nanoseconds: 200_000_000)
+                guard !Task.isCancelled else { return }
+                self.audioPlayer.stop()
+                self.nextEnqueuedSongId = nil
+            }
+            guard !Task.isCancelled else { return }
+            self.finishInterruptionRecovery(endedWithShouldResume: endedWithShouldResume)
+        }
+    }
+
+    private func finishInterruptionRecovery(endedWithShouldResume: Bool) {
+        guard isAudioInterruptionActive else { return }
+        interruptionRecoveryTask = nil
+        interruptionSettling = false
+
+        audioPlayer.stop()
+        nextEnqueuedSongId = nil
+        isPlaybackPrepared = false
+        isPlaying = false
+
+        let otherAudioIsPlaying = AVAudioSession.sharedInstance().secondaryAudioShouldBeSilencedHint
+        let autoResumeAllowed = endedWithShouldResume || !otherAudioIsPlaying
+        if desiredPlaying && !autoResumeAllowed {
+            desiredPlaying = false
+            preservedPlaybackIntent = nil
+        }
+
+        isAudioInterruptionActive = false
+        updateNowPlayingInfo()
+        updateRemoteCommandAvailability()
+        savePlaybackState()
+
+        guard desiredPlaying, currentSong != nil, !isPreparingPlayback else { return }
+        _ = resume(forceRebuild: true)
     }
 
     deinit {
-        NotificationCenter.default.removeObserver(self)
+        for observer in notificationObservers {
+            NotificationCenter.default.removeObserver(observer)
+        }
     }
 }
 
@@ -900,16 +1149,18 @@ extension AudioPlayerManager: AudioPlayer.Delegate {
     nonisolated func audioPlayer(_ audioPlayer: AudioPlayer, playbackStateChanged playbackState: AudioPlayer.PlaybackState) {
         Task { @MainActor in
             let engineIsPlaying = self.audioPlayer.isPlaying
+            let engineIsUnexpected = engineIsPlaying && (
+                !self.desiredPlaying
+                || self.isAudioInterruptionActive
+                || self.isPreparingPlayback
+            )
 
-            if engineIsPlaying && !self.desiredPlaying {
-                // SFBAudioEngine can resume after an interruption; respect the
-                // user's pause instead of publishing a false playing state.
-                self.audioPlayer.pause()
-                if let time = self.audioPlayer.time?.current, time.isFinite {
-                    self.currentTime = time
+            if engineIsUnexpected {
+                if self.audioPlayer.playbackState != .stopped {
+                    self.audioPlayer.stop()
+                    self.nextEnqueuedSongId = nil
                 }
                 self.syncPlaybackStateFromEngine()
-                self.savePlaybackState()
             } else {
                 self.syncPlaybackStateFromEngine()
                 if engineIsPlaying {
@@ -919,20 +1170,23 @@ extension AudioPlayerManager: AudioPlayer.Delegate {
         }
     }
 
-    nonisolated func audioPlayer(_ audioPlayer: AudioPlayer, audioSessionInterruption userInfo: [AnyHashable: Any]?) {
-        Task { @MainActor in
-            self.handleAudioSessionInterruption(userInfo)
-        }
-    }
-
     nonisolated func audioPlayer(_ audioPlayer: AudioPlayer, audioEngineConfigurationChange userInfo: [AnyHashable: Any]?) {
         Task { @MainActor in
+            if self.isAudioInterruptionActive
+                || self.isPreparingPlayback
+                || !self.desiredPlaying {
+                if self.audioPlayer.playbackState != .stopped {
+                    self.audioPlayer.stop()
+                    self.nextEnqueuedSongId = nil
+                }
+            }
             self.syncPlaybackStateFromEngine()
         }
     }
 
     nonisolated func audioPlayer(_ audioPlayer: AudioPlayer, nowPlayingChanged nowPlaying: (any PCMDecoding)?) {
         Task { @MainActor in
+            guard !self.isAudioInterruptionActive else { return }
             if self.pendingPlaybackSongId != nil {
                 self.pendingPlaybackSongId = nil
                 return
@@ -969,7 +1223,7 @@ extension AudioPlayerManager: AudioPlayer.Delegate {
 
     nonisolated func audioPlayerEndOfAudio(_ audioPlayer: AudioPlayer) {
         Task { @MainActor in
-            guard !self.isPreparingPlayback else { return }
+            guard !self.isPreparingPlayback, !self.isAudioInterruptionActive else { return }
 
             self.nextEnqueuedSongId = nil
             self.hasTriggeredPrefetch = false
