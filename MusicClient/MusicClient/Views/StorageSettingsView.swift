@@ -1,22 +1,21 @@
 import SwiftUI
 
 struct StorageSettingsView: View {
-    @EnvironmentObject var jellyfinService: JellyfinService
-    @EnvironmentObject var downloadManager: DownloadManager
-    @EnvironmentObject var imageCache: ImageCacheManager
-    @AppStorage("prefetchNextSong") private var prefetchNextSong: Bool = true
+    @Environment(AppSettings.self) private var settings
+    @Environment(LibraryStore.self) private var library
     @State private var showClearCacheAlert = false
     @State private var showClearDownloadsAlert = false
     @State private var showClearAlbumArtAlert = false
-    @State private var cacheSize: Double = 0
-    @State private var downloadsSize: Double = 0
-    @State private var albumArtSize: Double = 0
+    @State private var cacheBytes = 0
+    @State private var downloadsBytes = 0
+    @State private var artworkBytes = 0
     @State private var recentlyPlayedCount: Int = 0
 
     var body: some View {
+        @Bindable var settings = settings
         List {
             Section {
-                Picker("settings.storage.quality", selection: $jellyfinService.audioQuality) {
+                Picker("settings.storage.quality", selection: $settings.audioQuality) {
                     ForEach(AudioQuality.allCases, id: \.self) { quality in
                         Text(quality.description).tag(quality)
                     }
@@ -24,7 +23,7 @@ struct StorageSettingsView: View {
 
                 Text("settings.storage.quality_footer")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             } header: {
                 Text("settings.storage.audio_quality.header")
             }
@@ -33,33 +32,33 @@ struct StorageSettingsView: View {
                 HStack {
                     Text("settings.storage.downloads_size")
                     Spacer()
-                    Text(String(format: "%.1f MB", downloadsSize))
-                        .foregroundColor(.secondary)
+                    Text(LibraryFormat.bytes(downloadsBytes))
+                        .foregroundStyle(.secondary)
                 }
 
                 Button(action: { showClearDownloadsAlert = true }) {
                     Text("settings.storage.clear_downloads")
-                        .foregroundColor(.red)
+                        .foregroundStyle(.red)
                 }
             }
 
             Section {
-                Toggle("settings.storage.prefetch", isOn: $prefetchNextSong)
+                Toggle("settings.storage.prefetch", isOn: $settings.prefetchNextSong)
 
                 Text("settings.storage.prefetch_footer")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
 
                 HStack {
                     Text("settings.storage.cache_size")
                     Spacer()
-                    Text(String(format: "%.1f MB", cacheSize))
-                        .foregroundColor(.secondary)
+                    Text(LibraryFormat.bytes(cacheBytes))
+                        .foregroundStyle(.secondary)
                 }
 
                 Button(action: { showClearCacheAlert = true }) {
                     Text("settings.storage.clear_cache")
-                        .foregroundColor(.red)
+                        .foregroundStyle(.red)
                 }
             } header: {
                 Text("settings.storage.cache.header")
@@ -69,13 +68,13 @@ struct StorageSettingsView: View {
                 HStack {
                     Text("settings.storage.album_art_size")
                     Spacer()
-                    Text(String(format: "%.1f MB", albumArtSize))
-                        .foregroundColor(.secondary)
+                    Text(LibraryFormat.bytes(artworkBytes))
+                        .foregroundStyle(.secondary)
                 }
 
                 Button(action: { showClearAlbumArtAlert = true }) {
                     Text("settings.storage.clear_album_art")
-                        .foregroundColor(.red)
+                        .foregroundStyle(.red)
                 }
             }
 
@@ -83,16 +82,16 @@ struct StorageSettingsView: View {
                 HStack {
                     Text("settings.storage.recently_played.albums")
                     Spacer()
-                    Text(verbatim: "\(recentlyPlayedCount)")
-                        .foregroundColor(.secondary)
+                    Text(recentlyPlayedCount, format: .number)
+                        .foregroundStyle(.secondary)
                 }
 
                 Button(action: {
-                    downloadManager.clearRecentlyPlayed()
+                    library.clearRecentlyPlayed()
                     recentlyPlayedCount = 0
                 }) {
                     Text("settings.storage.clear_recently_played")
-                        .foregroundColor(.red)
+                        .foregroundStyle(.red)
                 }
                 .disabled(recentlyPlayedCount == 0)
             }
@@ -101,12 +100,12 @@ struct StorageSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             updateSizes()
-            recentlyPlayedCount = downloadManager.recentlyPlayedAlbumIds.count
+            recentlyPlayedCount = library.recentlyPlayedAlbumIDs.count
         }
         .alert("settings.storage.clear_downloads", isPresented: $showClearDownloadsAlert) {
             Button("common.cancel", role: .cancel) {}
             Button("common.clear", role: .destructive) {
-                downloadManager.clearAllDownloads()
+                library.removeAllDownloads()
                 updateSizes()
             }
         } message: {
@@ -115,7 +114,7 @@ struct StorageSettingsView: View {
         .alert("settings.storage.clear_cache", isPresented: $showClearCacheAlert) {
             Button("common.cancel", role: .cancel) {}
             Button("common.clear", role: .destructive) {
-                downloadManager.clearCache()
+                library.clearCache()
                 updateSizes()
             }
         } message: {
@@ -124,8 +123,7 @@ struct StorageSettingsView: View {
         .alert("settings.storage.clear_album_art", isPresented: $showClearAlbumArtAlert) {
             Button("common.cancel", role: .cancel) {}
             Button("common.clear", role: .destructive) {
-                downloadManager.clearAlbumArtCache()
-                imageCache.clearCache()
+                library.clearArtworkCache()
                 updateSizes()
             }
         } message: {
@@ -134,15 +132,11 @@ struct StorageSettingsView: View {
     }
 
     private func updateSizes() {
-        Task.detached(priority: .userInitiated) {
-            let cache = await downloadManager.getCacheSizeInMB()
-            let downloads = await downloadManager.getDownloadsSizeInMB()
-            let albumArt = await downloadManager.getAlbumArtSizeInMB()
-            await MainActor.run {
-                self.cacheSize = cache
-                self.downloadsSize = downloads
-                self.albumArtSize = albumArt
-            }
+        Task {
+            let usage = await library.storageUsage()
+            cacheBytes = usage.cachedAudioBytes
+            downloadsBytes = usage.downloadedBytes
+            artworkBytes = usage.artworkBytes
         }
     }
 }

@@ -2,7 +2,14 @@
 
 import Intents
 
-class PlayMediaIntentHandler: NSObject, INPlayMediaIntentHandling {
+final class PlayMediaIntentHandler: NSObject, INPlayMediaIntentHandling {
+    private let libraryIndex: LibraryIndex
+
+    init(libraryIndex: LibraryIndex) {
+        self.libraryIndex = libraryIndex
+        super.init()
+    }
+
     func confirm(intent: INPlayMediaIntent, completion: @escaping (INPlayMediaIntentResponse) -> Void) {
         completion(INPlayMediaIntentResponse(code: .ready, userActivity: nil))
     }
@@ -21,6 +28,8 @@ class PlayMediaIntentHandler: NSObject, INPlayMediaIntentHandling {
             return
         }
 
-        completion(SearchManager.shared.resolveMediaItems(from: mediaSearch))
+        // The extension can outlive an account switch in the app.
+        libraryIndex.useStorageDirectory(SharedStorage.activeAccountRoot())
+        completion(SiriMediaResolver(index: libraryIndex).resolve(mediaSearch))
     }
 }

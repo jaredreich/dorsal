@@ -1,36 +1,40 @@
 import SwiftUI
 
 struct LibraryView: View {
-    @EnvironmentObject var albumStateManager: AlbumStateManager
-    @EnvironmentObject var audioPlayer: AudioPlayerManager
-    @EnvironmentObject var themeManager: ThemeManager
-    @EnvironmentObject var downloadManager: DownloadManager
-    @EnvironmentObject var searchManager: SearchManager
-    @State private var isLoading = false
+    @Environment(LibraryStore.self) private var library
+    @Environment(PlaybackCoordinator.self) private var player
+    @Environment(AppSettings.self) private var settings
     @State private var showSettings = false
-    @AppStorage("selectedFilter") private var selectedFilter: FilterOption = .library
+
+    private var selectedFilter: FilterOption {
+        get { settings.selectedFilter }
+        nonmutating set { settings.selectedFilter = newValue }
+    }
     @State private var searchText = ""
-    @State private var albumIdsWithMatchingSongs: Set<String> = []
-    @State private var randomAlbum: Album?
+    /// The query the list is filtered by: `searchText` once typing pauses.
+    @State private var activeQuery = ""
+    @State private var albumIDsWithMatchingSongs: Set<String> = []
+    @State private var path: [Album] = []
+
+    /// How long typing must pause before the library is searched.
+    static let searchDebounce: Duration = .milliseconds(200)
 
     private var filteredAlbums: [Album] {
-        let filtered = albumStateManager.getFilteredAlbums(
-            filter: selectedFilter.rawValue
-        )
+        let filtered = library.filteredAlbums(for: selectedFilter)
 
-        if searchText.isEmpty {
+        if activeQuery.isEmpty {
             return filtered
         } else {
             return filtered.filter { album in
-                fuzzyMatch(album.name, searchText) ||
-                fuzzyMatch(album.artistName, searchText) ||
-                albumIdsWithMatchingSongs.contains(album.id)
+                fuzzyMatch(album.name, activeQuery) ||
+                fuzzyMatch(album.artistName, activeQuery) ||
+                albumIDsWithMatchingSongs.contains(album.id)
             }
         }
     }
 
     private var emptyStateIcon: String {
-        if !searchText.isEmpty {
+        if !activeQuery.isEmpty {
             return "magnifyingglass"
         }
 
@@ -47,7 +51,7 @@ struct LibraryView: View {
     }
 
     private var emptyStateMessage: LocalizedStringKey {
-        if !searchText.isEmpty {
+        if !activeQuery.isEmpty {
             return "library.empty.no_results"
         }
 
@@ -64,27 +68,26 @@ struct LibraryView: View {
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack(path: $path) {
+            // Computed once per update; the filter runs over the whole library.
+            let albums = filteredAlbums
             Group {
-                if isLoading {
-                    ProgressView("library.loading")
-                } else if filteredAlbums.isEmpty {
-                    VStack(spacing: 20) {
-                        Image(systemName: emptyStateIcon)
-                            .font(.system(size: 60))
-                            .foregroundColor(.gray)
-                        Text(emptyStateMessage)
-                            .font(.headline)
-                            .foregroundColor(.secondary)
+                if albums.isEmpty {
+                    ContentUnavailableView {
+                        Label {
+                            Text(emptyStateMessage)
+                        } icon: {
+                            Image(systemName: emptyStateIcon)
+                        }
                     }
                 } else {
                     List {
                         if selectedFilter == .recentlyPlayed {
-                            ForEach(filteredAlbums) { album in
-                                NavigationLink(destination: AlbumDetailView(album: album)) {
+                            ForEach(albums) { album in
+                                NavigationLink(value: album) {
                                     AlbumRowView(
                                         album: album,
-                                        hasCachedSongs: albumStateManager.albumsWithCachedSongs.contains(album.id)
+                                        hasCachedSongs: library.albumsWithCachedSongs.contains(album.id)
                                     )
                                 }
                                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -96,56 +99,14 @@ struct LibraryView: View {
                                 }
                             }
                             .onMove { source, destination in
-                                moveRecentlyPlayedAlbum(from: source, to: destination)
+                                moveRecentlyPlayedAlbum(albums, from: source, to: destination)
                             }
                         } else {
-                            // Leave "Random Album" hidden for now (it's more of a CarPlay-only feature)
-                            /*
-                            if selectedFilter == .library, searchText.isEmpty, !filteredAlbums.isEmpty {
-                                Button {
-                                    randomAlbum = filteredAlbums.randomElement()
-                                } label: {
-                                    HStack(spacing: 12) {
-                                        Image(systemName: "dice")
-                                            .font(.title2)
-                                            .foregroundColor(.white)
-                                            .frame(width: 60, height: 60)
-                                            .background(
-                                                LinearGradient(
-                                                    colors: [Color(.systemGray), Color(.systemGray2)],
-                                                    startPoint: .topLeading,
-                                                    endPoint: .bottomTrailing
-                                                )
-                                            )
-                                            .cornerRadius(8)
-                            
-                                        Text("library.random_album")
-                                            .font(.headline)
-                                            .foregroundColor(.primary)
-                            
-                                        Spacer()
-                            
-                                        Image(systemName: "chevron.right")
-                                            .font(.system(size: 14, weight: .semibold))
-                                            .foregroundColor(Color(.tertiaryLabel))
-                                    }
-                                    .padding(.vertical, 4)
-                                }
-                                .background(
-                                    NavigationLink(
-                                        destination: AlbumDetailView(album: randomAlbum ?? filteredAlbums[0])
-                                            .id(randomAlbum?.id),
-                                        label: { EmptyView() }
-                                    )
-                                    .opacity(0)
-                                )
-                            }
-                            */
-                            ForEach(filteredAlbums) { album in
-                                NavigationLink(destination: AlbumDetailView(album: album)) {
+                            ForEach(albums) { album in
+                                NavigationLink(value: album) {
                                     AlbumRowView(
                                         album: album,
-                                        hasCachedSongs: albumStateManager.albumsWithCachedSongs.contains(album.id)
+                                        hasCachedSongs: library.albumsWithCachedSongs.contains(album.id)
                                     )
                                 }
                             }
@@ -153,22 +114,25 @@ struct LibraryView: View {
                     }
                     .listStyle(.plain)
                     .safeAreaInset(edge: .bottom) {
-                        if audioPlayer.currentSong != nil {
+                        if player.currentSong != nil {
                             Color.clear.frame(height: Layout.miniPlayerBottomPadding)
                         }
                     }
                 }
             }
+            .navigationDestination(for: Album.self) { album in
+                AlbumDetailView(album: album)
+            }
             .navigationTitle(selectedFilter.localizedName)
             .navigationBarTitleDisplayMode(.inline)
             .conditionallySearchable(
-                isEnabled: albumStateManager.songsIndexState == .indexed,
+                isEnabled: library.songsIndexState == .indexed,
                 text: $searchText,
                 prompt: Text("library.search_prompt")
             )
             .autocorrectionDisabled()
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
+                ToolbarItem(placement: .topBarLeading) {
                     Menu {
                         ForEach(FilterOption.allCases, id: \.self) { option in
                             Button {
@@ -187,71 +151,75 @@ struct LibraryView: View {
                     } label: {
                         Image(systemName: selectedFilter.icon)
                     }
+                    .accessibilityLabel(Text("accessibility.filter"))
+                    .accessibilityValue(Text(selectedFilter.localizedName))
                 }
 
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showSettings = true
                     } label: {
                         Image(systemName: "gear")
                     }
+                    .accessibilityLabel(Text("settings.title"))
                 }
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView()
-                    .environmentObject(albumStateManager)
             }
         }
         .onAppear {
-            albumStateManager.loadCachedAlbums()
-            audioPlayer.restorePersistedState(preservePlaybackIntent: true)
+            library.loadCachedAlbums()
+            player.restoreSavedPlayback()
         }
-        .onChange(of: searchText) { newValue in
-            updateSongSearchIndex(query: newValue)
+        .task(id: searchText) {
+            await search(searchText)
         }
-        .onChange(of: albumStateManager.songsIndexState == .indexed) { isIndexed in
+        .onChange(of: library.songsIndexState == .indexed) { _, isIndexed in
             if !isIndexed { searchText = "" }
         }
     }
 
-    private func updateSongSearchIndex(query: String) {
-        guard !query.isEmpty else {
-            albumIdsWithMatchingSongs = []
-            return
+    /// Searches once typing pauses; a newer keystroke cancels this one.
+    /// Clearing the field applies at once.
+    private func search(_ query: String) async {
+        if !query.isEmpty {
+            do {
+                try await Task.sleep(for: Self.searchDebounce)
+            } catch {
+                return
+            }
         }
-        let allAlbums = searchManager.getAllAlbumsFromMetadata()
-        let albumMatched = Set(allAlbums.filter { fuzzyMatch($0.name, query) || fuzzyMatch($0.artistName, query) }.map { $0.id })
-        albumIdsWithMatchingSongs = searchManager.getAlbumIdsMatchingSongs(query: query, excluding: albumMatched)
+        let matches = await library.albumIDsMatchingSongs(query: query)
+        guard !Task.isCancelled else { return }
+        albumIDsWithMatchingSongs = matches
+        activeQuery = query
     }
 
     private func removeFromRecentlyPlayed(_ album: Album) {
-        downloadManager.removeFromRecentlyPlayed(albumId: album.id)
+        library.removeFromRecentlyPlayed(albumID: album.id)
     }
 
-    private func moveRecentlyPlayedAlbum(from source: IndexSet, to destination: Int) {
-        var albumIds = filteredAlbums.map { $0.id }
-        albumIds.move(fromOffsets: source, toOffset: destination)
-        downloadManager.reorderRecentlyPlayed(newOrder: albumIds)
+    private func moveRecentlyPlayedAlbum(_ albums: [Album], from source: IndexSet, to destination: Int) {
+        var albumIDs = albums.map { $0.id }
+        albumIDs.move(fromOffsets: source, toOffset: destination)
+        library.reorderRecentlyPlayed(albumIDs)
     }
 
     private func fuzzyMatch(_ string: String, _ query: String) -> Bool {
-        return string.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+        LibraryIndex.matches(string, query)
     }
 }
 
 struct AlbumRowView: View {
     let album: Album
     let hasCachedSongs: Bool
-    @EnvironmentObject var downloadManager: DownloadManager
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(LibraryStore.self) private var library
+    @Environment(\.appAccentColor) private var appAccent
 
     var body: some View {
         HStack(spacing: 12) {
-            AlbumArtView(
-                imageUrl: album.imageUrl,
-                albumId: album.id,
-                size: 60
-            )
+            AlbumArtView(albumID: album.id, size: 60)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(album.name)
@@ -259,29 +227,33 @@ struct AlbumRowView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
 
-                Text(album.artistName)
+                Text(LibraryFormat.artist(album.artistName))
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
             }
 
             Spacer()
 
-            if downloadManager.downloadingAlbumIds.contains(album.id) {
-                CircularDownloadProgress(progress: downloadManager.albumDownloadProgress(albumId: album.id))
+            if library.downloadingAlbumIDs.contains(album.id) {
+                CircularDownloadProgress(progress: library.downloadProgress(albumID: album.id))
                     .frame(width: 20, height: 20)
-            } else if downloadManager.isPinned(albumId: album.id) {
+            } else if library.isPinned(albumID: album.id) {
                 Image(systemName: "circle.fill")
-                    .foregroundColor(.appAccent)
+                    .foregroundStyle(appAccent)
                     .font(.system(size: 8))
+                    .accessibilityLabel(Text("accessibility.downloaded"))
             } else if hasCachedSongs {
                 Image(systemName: "circle.fill")
-                    .foregroundColor(.gray)
+                    .foregroundStyle(.gray)
                     .font(.system(size: 8))
+                    .accessibilityLabel(Text("accessibility.partially_downloaded"))
             }
         }
         .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("album.\(album.id)")
     }
 }
 

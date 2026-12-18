@@ -1,40 +1,36 @@
 import SwiftUI
-import Network
 
 struct AlbumDetailView: View {
-    @EnvironmentObject var jellyfinService: JellyfinService
-    @EnvironmentObject var audioPlayer: AudioPlayerManager
-    @EnvironmentObject var downloadManager: DownloadManager
-    @EnvironmentObject var themeManager: ThemeManager
-    @EnvironmentObject var searchManager: SearchManager
+    @Environment(PlaybackCoordinator.self) private var player
+    @Environment(LibraryStore.self) private var library
+    @Environment(MediaStore.self) private var mediaStore
+    @Environment(NetworkMonitor.self) private var network
+    @Environment(\.appAccentColor) private var appAccent
     let album: Album
 
     @State private var songs: [Song] = []
     @State private var showDownloadAlert = false
     @State private var showClearCacheAlert = false
-    @State private var isOffline = false
-    @State private var networkMonitor: NWPathMonitor?
+    @State private var cachedBytes = 0
+
+    private var isOffline: Bool { network.isOffline }
 
     private var isDownloading: Bool {
-        downloadManager.downloadingAlbumIds.contains(album.id)
+        library.downloadingAlbumIDs.contains(album.id)
     }
 
     private var hasCachedSongs: Bool {
         songs.contains { song in
-            downloadManager.isCached(songId: song.id)
+            library.isCached(songID: song.id)
         }
     }
 
-
-    private var cachedSizeMB: Double {
-        let totalBytes = songs.reduce(0) { total, song in
-            guard downloadManager.isCached(songId: song.id),
-                  let url = downloadManager.existingStorageUrl(for: song.id) else { return total }
-            let fileSize = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-            return total + fileSize
-        }
-        return Double(totalBytes) / 1_048_576.0
+    /// The album's cached files; measuring them happens off the main thread
+    /// whenever this changes.
+    private var cachedFileURLs: [URL] {
+        songs.compactMap { mediaStore.cachedFileURL(for: $0.id) }
     }
+
 
     private var hasMultipleDiscs: Bool {
         album.hasMultipleDiscs(songs: songs)
@@ -44,11 +40,7 @@ struct AlbumDetailView: View {
         ScrollView {
             VStack(spacing: 20) {
                 VStack(spacing: 12) {
-                    AlbumArtView(
-                        imageUrl: album.imageUrl,
-                        albumId: album.id,
-                        size: 250
-                    )
+                    AlbumArtView(albumID: album.id, size: 250)
                     .shadow(radius: 10)
 
                     VStack(spacing: 0) {
@@ -59,9 +51,9 @@ struct AlbumDetailView: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
 
-                        Text(album.artistName)
+                        Text(LibraryFormat.artist(album.artistName))
                             .font(.title3)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
                     }
@@ -71,41 +63,34 @@ struct AlbumDetailView: View {
                 Button(action: playAlbum) {
                     Label("album.play", systemImage: "play.fill")
                         .font(.headline)
-                        .foregroundColor(.appAccent)
+                        .foregroundStyle(appAccent)
                         .frame(maxWidth: 300)
                         .padding(.vertical, 12)
                         .background(.ultraThinMaterial)
-                        .background(Color.appAccent.opacity(0.3))
-                        .cornerRadius(12)
-                        .overlay(
+                        .background(appAccent.opacity(0.3))
+                        .clipShape(.rect(cornerRadius: 12))
+                        .overlay {
                             RoundedRectangle(cornerRadius: 12)
-                                .stroke(Color.white.opacity(0.2), lineWidth: 1)
-                        )
+                                .stroke(.white.opacity(0.2), lineWidth: 1)
+                        }
                 }
                 .disabled(songs.isEmpty || (isOffline && !songs.contains { isSongPlayable($0) }))
                 .padding(.vertical, -8)
 
                 if songs.isEmpty {
-                    VStack(spacing: 16) {
-                        Image(systemName: "music.note.list")
-                            .font(.system(size: 50))
-                            .foregroundColor(.secondary)
-                        Text("album.empty.title")
-                            .font(.headline)
-                            .foregroundColor(.secondary)
-                        Text("album.empty.subtitle")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                    }
-                    .padding()
+                    ContentUnavailableView(
+                        "album.empty.title",
+                        systemImage: "music.note.list",
+                        description: Text("album.empty.subtitle")
+                    )
                 } else {
                     VStack(spacing: 0) {
                         ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
                             VStack(spacing: 0) {
                                 if hasMultipleDiscs && (index == 0 || songs[index - 1].discNumber != song.discNumber) {
-                                    Text(verbatim: "\(String(localized: "general.disc")) \(song.discNumber ?? 1)")
+                                    Text(LibraryFormat.disc(song.discNumber ?? 1))
                                         .font(.headline)
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(.secondary)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .padding(.horizontal)
                                         .padding(.vertical, 12)
@@ -115,9 +100,9 @@ struct AlbumDetailView: View {
                                 Button(action: { playSong(at: index) }) {
                                     SongRowView(
                                         song: song,
-                                        isCurrentlyPlaying: audioPlayer.currentSong?.id == song.id,
-                                        isCached: downloadManager.isCached(songId: song.id),
-                                        isDownloading: downloadManager.downloadingSongIds.contains(song.id)
+                                        isCurrentlyPlaying: player.currentSong?.id == song.id,
+                                        isCached: library.isCached(songID: song.id),
+                                        isDownloading: library.isDownloading(songID: song.id)
                                     )
                                     .opacity(isSongPlayable(song) ? 1.0 : 0.4)
                                 }
@@ -145,17 +130,17 @@ struct AlbumDetailView: View {
                         if let year = album.year {
                             Text(String(year))
                                 .font(.subheadline)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.secondary)
                         }
 
-                        Text(verbatim: "\(songs.count) \(String(localized: "general.tracks")) · \(songs.totalMinutes) \(String(localized: "album.minutes"))")
+                        Text(LibraryFormat.albumSummary(year: nil, songs: songs))
                             .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
 
-                        if cachedSizeMB > 0 {
-                            Text(verbatim: "\(String(format: "%.1f MB", cachedSizeMB)) \(String(localized: "album.cached"))")
+                        if cachedBytes > 0 {
+                            Text("album.cached_size \(LibraryFormat.bytes(cachedBytes))")
                                 .font(.subheadline)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.secondary)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -164,15 +149,15 @@ struct AlbumDetailView: View {
                     .padding(.bottom)
                 }
 
-                if audioPlayer.currentSong != nil {
+                if player.currentSong != nil {
                     Spacer(minLength: Layout.miniPlayerBottomPadding)
                 }
             }
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                if !downloadManager.isPinned(albumId: album.id) && hasCachedSongs && !isDownloading {
+            ToolbarItem(placement: .topBarTrailing) {
+                if !library.isPinned(albumID: album.id) && hasCachedSongs && !isDownloading {
                     Menu {
                         Button {
                             showDownloadAlert = true
@@ -188,25 +173,28 @@ struct AlbumDetailView: View {
                     } label: {
                         Image(systemName: "arrow.down.circle")
                     }
+                    .accessibilityLabel(Text("accessibility.download_options"))
                     .disabled(songs.isEmpty)
                 } else if isDownloading {
                     Button {
-                        downloadManager.cancelAlbumDownload(albumId: album.id)
+                        library.cancelAlbumDownload(albumID: album.id)
                     } label: {
-                        CircularDownloadProgress(progress: downloadManager.albumDownloadProgress(albumId: album.id))
+                        CircularDownloadProgress(progress: library.downloadProgress(albumID: album.id))
                             .frame(width: 20, height: 20)
                     }
+                    .accessibilityLabel(Text("accessibility.cancel_download"))
                 } else {
                     Button {
                         showDownloadAlert = true
                     } label: {
-                        if downloadManager.isPinned(albumId: album.id) {
+                        if library.isPinned(albumID: album.id) {
                             Image(systemName: "arrow.down.circle.fill")
-                                .foregroundColor(.appAccent)
+                                .foregroundStyle(appAccent)
                         } else {
                             Image(systemName: "arrow.down.circle")
                         }
                     }
+                    .accessibilityLabel(library.isPinned(albumID: album.id) ? Text("accessibility.remove_download") : Text("album.download"))
                     .disabled(songs.isEmpty)
                 }
             }
@@ -214,16 +202,15 @@ struct AlbumDetailView: View {
         .onAppear {
             loadSongs()
         }
-        .onDisappear {
-            networkMonitor?.cancel()
-            networkMonitor = nil
+        .task(id: cachedFileURLs) {
+            cachedBytes = await MediaStore.totalSize(of: cachedFileURLs)
         }
-        .onChange(of: isOffline) { _ in
+        .onChange(of: isOffline) {
             updatePlaybackQueueForConnectivity()
         }
-        .alert(downloadManager.isPinned(albumId: album.id) ? LocalizedStringKey("album.undownload_alert.title") : LocalizedStringKey("album.download_alert.title"), isPresented: $showDownloadAlert) {
+        .alert(library.isPinned(albumID: album.id) ? LocalizedStringKey("album.undownload_alert.title") : LocalizedStringKey("album.download_alert.title"), isPresented: $showDownloadAlert) {
             Button("common.cancel", role: .cancel) {}
-            if downloadManager.isPinned(albumId: album.id) {
+            if library.isPinned(albumID: album.id) {
                 Button("common.clear", role: .destructive) {
                     deleteAlbum()
                 }
@@ -233,7 +220,7 @@ struct AlbumDetailView: View {
                 }
             }
         } message: {
-            if downloadManager.isPinned(albumId: album.id) {
+            if library.isPinned(albumID: album.id) {
                 Text("album.undownload_alert.message")
             } else {
                 Text("album.download_alert.message")
@@ -250,23 +237,14 @@ struct AlbumDetailView: View {
     }
 
     private func loadSongs() {
-        let metadataSongs = searchManager.getSongsForAlbum(album.id).sortedByTrack()
+        let metadataSongs = library.songs(forAlbumID: album.id).sortedByTrack()
         if !metadataSongs.isEmpty {
             songs = metadataSongs
         }
-
-        let monitor = NWPathMonitor()
-        monitor.pathUpdateHandler = { path in
-            DispatchQueue.main.async {
-                isOffline = path.status != .satisfied
-            }
-        }
-        monitor.start(queue: DispatchQueue.global(qos: .utility))
-        networkMonitor = monitor
     }
 
     private func isSongPlayable(_ song: Song) -> Bool {
-        !isOffline || downloadManager.isCached(songId: song.id)
+        !isOffline || library.isCached(songID: song.id)
     }
 
     private func playAlbum() {
@@ -274,49 +252,49 @@ struct AlbumDetailView: View {
         if isOffline {
             let playableSongs = songs.filter { isSongPlayable($0) }
             guard !playableSongs.isEmpty else { return }
-            audioPlayer.play(queue: playableSongs, startIndex: 0)
+            player.play(queue: playableSongs, startIndex: 0)
         } else {
-            audioPlayer.play(queue: songs, startIndex: 0)
+            player.play(queue: songs, startIndex: 0)
         }
     }
 
     private func playSong(at index: Int) {
-        if songs[index].id == audioPlayer.currentSong?.id {
-            if !audioPlayer.isPlaying { audioPlayer.resume() }
+        if songs[index].id == player.currentSong?.id {
+            if !player.isPlaying { player.resume() }
             return
         }
         if isOffline {
             let playableSongs = songs.filter { isSongPlayable($0) }
             guard let playableIndex = playableSongs.firstIndex(where: { $0.id == songs[index].id }) else { return }
-            audioPlayer.play(queue: playableSongs, startIndex: playableIndex)
+            player.play(queue: playableSongs, startIndex: playableIndex)
         } else {
-            audioPlayer.play(queue: songs, startIndex: index)
+            player.play(queue: songs, startIndex: index)
         }
     }
 
     private func updatePlaybackQueueForConnectivity() {
-        guard let currentSong = audioPlayer.currentSong,
-              currentSong.albumId == album.id else { return }
+        guard let currentSong = player.currentSong,
+              currentSong.albumID == album.id else { return }
 
         if isOffline {
             let playableSongs = songs.filter { isSongPlayable($0) }
-            audioPlayer.updateQueue(playableSongs)
+            player.updateQueue(playableSongs)
         } else {
-            audioPlayer.updateQueue(songs)
+            player.updateQueue(songs)
         }
     }
 
     private func downloadAlbum() {
-        downloadManager.downloadAlbum(album, songs: songs)
+        library.downloadAlbum(album, songs: songs)
     }
 
     private func deleteAlbum() {
-        downloadManager.deleteAlbum(albumId: album.id)
+        library.removeDownload(albumID: album.id)
     }
 
     private func clearCache() {
         for song in songs {
-            downloadManager.deleteSongFromCache(songId: song.id)
+            library.deleteCachedSong(songID: song.id)
         }
     }
 }
@@ -326,18 +304,19 @@ struct SongRowView: View {
     let isCurrentlyPlaying: Bool
     let isCached: Bool
     let isDownloading: Bool
+    @Environment(\.appAccentColor) private var appAccent
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(verbatim: "\(song.trackNumber ?? 0)")
+            Text(song.trackNumber ?? 0, format: .number)
                 .font(.subheadline)
-                .foregroundColor(isCurrentlyPlaying ? .appAccent : .secondary)
+                .foregroundStyle(isCurrentlyPlaying ? appAccent : .secondary)
                 .frame(width: 30)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(song.name)
                     .font(.body)
-                    .foregroundColor(isCurrentlyPlaying ? .appAccent : .primary)
+                    .foregroundStyle(isCurrentlyPlaying ? appAccent : .primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
             }
@@ -349,72 +328,63 @@ struct SongRowView: View {
                     .progressViewStyle(.circular)
                     .scaleEffect(0.7)
                     .frame(width: 16, height: 16)
+                    .accessibilityLabel(Text("accessibility.downloading"))
             } else if isCached {
                 Image(systemName: "circle.fill")
-                    .foregroundColor(.gray)
+                    .foregroundStyle(.gray)
                     .font(.system(size: 6))
+                    .accessibilityLabel(Text("accessibility.downloaded"))
             }
 
             if let duration = song.duration {
                 Text(duration.formattedDuration)
                     .font(.caption)
                     .monospacedDigit()
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .padding()
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isCurrentlyPlaying ? .isSelected : [])
+        .accessibilityIdentifier("song.\(song.id)")
     }
 }
 
 struct SongInfoContextMenu: View {
     let song: Song
-    @EnvironmentObject var downloadManager: DownloadManager
+    @Environment(MediaStore.self) private var mediaStore
 
     private var fileInfo: (format: String, size: String, bitrate: String)? {
-        _ = downloadManager.cachedContentVersion
-        guard let url = downloadManager.existingStorageUrl(for: song.id),
-              let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
-              let fileSize = attrs[.size] as? Int64 else {
+        guard let url = mediaStore.cachedFileURL(for: song.id),
+              let fileSize = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize else {
             return nil
         }
-
-        let format = url.pathExtension.uppercased()
-        let sizeMB = Double(fileSize) / 1_048_576.0
-        let size = String(format: "%.1f MB", sizeMB)
-
-        let bitrate: String
-        if let duration = song.duration, duration > 0 {
-            let kbps = Int(Double(fileSize) * 8.0 / duration / 1000.0)
-            bitrate = "\(kbps) kbps"
-        } else {
-            bitrate = "Unknown"
-        }
-
-        return (format, size, bitrate)
+        let bitrate = song.duration.flatMap { LibraryFormat.bitrate(bytes: fileSize, duration: $0) }
+        return (url.pathExtension.uppercased(), LibraryFormat.bytes(fileSize), bitrate ?? String(localized: "general.unknown"))
     }
 
     var body: some View {
         Text(verbatim: song.name)
         Text(verbatim: song.albumName)
-        Text(verbatim: song.artistName)
+        Text(verbatim: LibraryFormat.artist(song.artistName))
         if let disc = song.discNumber {
-            Text(verbatim: "\(String(localized: "general.disc")): \(disc)")
+            Text("song_info.disc \(disc)")
         }
         if let track = song.trackNumber {
-            Text(verbatim: "\(String(localized: "general.track")): \(track)")
+            Text("song_info.track \(track)")
         }
         if let duration = song.duration {
-            Text(verbatim: "\(String(localized: "general.duration")): \(duration.formattedDuration)")
+            Text("song_info.duration \(duration.formattedDuration)")
         }
         if let info = fileInfo {
-            Text(verbatim: "\(String(localized: "general.cached")): ✓")
-            Text(verbatim: "\(String(localized: "general.format")): \(info.format)")
-            Text(verbatim: "\(String(localized: "general.bitrate")): \(info.bitrate)")
-            Text(verbatim: "\(String(localized: "general.size")): \(info.size)")
+            Text("song_info.cached")
+            Text("song_info.format \(info.format)")
+            Text("song_info.bitrate \(info.bitrate)")
+            Text("song_info.size \(info.size)")
         } else {
-            Text(verbatim: "\(String(localized: "general.cached")): ✗")
+            Text("song_info.not_cached")
         }
     }
 }

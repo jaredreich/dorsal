@@ -1,8 +1,22 @@
 import SwiftUI
 
 struct ServerSetupView: View {
-    @EnvironmentObject var jellyfinService: JellyfinService
-    @EnvironmentObject var albumStateManager: AlbumStateManager
+    enum Mode: Equatable {
+        /// No accounts yet; the new account becomes active.
+        case firstAccount
+        /// Adding another account (from Settings); the active account stays.
+        case addAccount
+        /// Signing back in to a remembered, signed-out account.
+        case signIn(Account)
+    }
+
+    var mode: Mode = .firstAccount
+
+    @Environment(AppSession.self) private var session
+    @Environment(MusicService.self) private var musicService
+    @Environment(\.appAccentColor) private var appAccent
+    @Environment(\.dismiss) private var dismiss
+    @State private var sourceType: SourceType = .jellyfin
     @State private var serverUrl: String = ""
     @State private var username: String = ""
     @State private var password: String = ""
@@ -32,14 +46,33 @@ struct ServerSetupView: View {
                 .padding(.top, 80)
                 .padding(.bottom, 40)
 
+                if availableSourceTypes.count > 1 {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("setup.source.label")
+                            .font(.headline)
+                            .foregroundStyle(.secondary)
+
+                        Picker("setup.source.label", selection: $sourceType) {
+                            ForEach(availableSourceTypes, id: \.self) { type in
+                                Text(verbatim: displayName(of: type)).tag(type)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        // Signing back in keeps the account's source.
+                        .disabled(isLoggingIn || isSigningInToExistingAccount)
+                    }
+                    .padding(.horizontal, 40)
+                }
+
                 VStack(alignment: .leading, spacing: 8) {
                     Text("setup.server_url.label")
                         .font(.headline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
 
-                    TextField("setup.server_url.label", text: $serverUrl, prompt: Text("setup.server_url.placeholder").foregroundColor(Color(uiColor: .placeholderText)))
+                    TextField("setup.server_url.label", text: $serverUrl, prompt: Text("setup.server_url.placeholder").foregroundStyle(Color(uiColor: .placeholderText)))
+                        .accessibilityIdentifier("setup.serverURL")
                         .textFieldStyle(.roundedBorder)
-                        .autocapitalization(.none)
+                        .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.URL)
                         .textContentType(.URL)
@@ -55,11 +88,12 @@ struct ServerSetupView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("setup.username.label")
                         .font(.headline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
 
                     TextField("setup.username.label", text: $username)
+                        .accessibilityIdentifier("setup.username")
                         .textFieldStyle(.roundedBorder)
-                        .autocapitalization(.none)
+                        .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .textContentType(.username)
                         .disabled(isLoggingIn)
@@ -68,15 +102,22 @@ struct ServerSetupView: View {
                         .onSubmit {
                             focusedField = .password
                         }
+
+                    if allowsAPIKeySignIn {
+                        Text("setup.username.api_key_hint")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 .padding(.horizontal, 40)
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("setup.password.label")
                         .font(.headline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
 
                     SecureField("setup.password.label", text: $password)
+                        .accessibilityIdentifier("setup.password")
                         .textFieldStyle(.roundedBorder)
                         .autocorrectionDisabled()
                         .textContentType(.password)
@@ -92,7 +133,7 @@ struct ServerSetupView: View {
                 if let errorMessage = errorMessage {
                     Text(errorMessage)
                         .font(.caption)
-                        .foregroundColor(.red)
+                        .foregroundStyle(.red)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 40)
                 }
@@ -101,7 +142,8 @@ struct ServerSetupView: View {
                     HStack {
                         if isLoggingIn {
                             ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                                .progressViewStyle(.circular)
+                                .tint(.white)
                         } else {
                             Text("setup.sign_in.button")
                                 .fontWeight(.semibold)
@@ -109,26 +151,54 @@ struct ServerSetupView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(serverUrl.isEmpty || username.isEmpty ? Color.gray : Color.appAccent)
-                    .foregroundColor(.white)
-                    .cornerRadius(10)
+                    .background(canSubmit ? appAccent : Color.gray)
+                    .foregroundStyle(.white)
+                    .clipShape(.rect(cornerRadius: 10))
                 }
-                .disabled(serverUrl.isEmpty || username.isEmpty || isLoggingIn)
+                .disabled(!canSubmit || isLoggingIn)
+                .accessibilityIdentifier("setup.signIn")
                 .padding(.horizontal, 40)
             }
             .padding(.bottom, 20)
         }
         .onAppear {
-            if let savedUrl = jellyfinService.authState.serverUrl {
-                serverUrl = savedUrl
+            if case .signIn(let account) = mode, serverUrl.isEmpty {
+                sourceType = account.sourceType
+                serverUrl = account.serverURL
+                username = account.username
+                focusedField = .password
             }
         }
     }
 
-    private func login() {
-        let urlToValidate = serverUrl.trimmingCharacters(in: .whitespaces)
+    /// Sources this build can sign in to, in a stable order.
+    private var availableSourceTypes: [SourceType] {
+        SourceType.allCases.filter { musicService.source(for: $0) != nil }
+    }
 
-        guard URL(string: urlToValidate) != nil else {
+    private func displayName(of type: SourceType) -> String {
+        musicService.source(for: type)?.displayName ?? type.rawValue
+    }
+
+    private var isSigningInToExistingAccount: Bool {
+        if case .signIn = mode { return true }
+        return false
+    }
+
+    /// Some sources accept an API key in place of username and password.
+    private var allowsAPIKeySignIn: Bool {
+        musicService.source(for: sourceType)?.capabilities.supportsAPIKeySignIn ?? false
+    }
+
+    private var canSubmit: Bool {
+        guard !serverUrl.isEmpty else { return false }
+        if allowsAPIKeySignIn, username.isEmpty { return !password.isEmpty }
+        return !username.isEmpty
+    }
+
+    private func login() {
+        guard canSubmit else { return }
+        guard ServerAddress.normalize(serverUrl) != nil else {
             errorMessage = "setup.error.invalid_url"
             return
         }
@@ -138,25 +208,35 @@ struct ServerSetupView: View {
 
         Task {
             do {
-                try await jellyfinService.authenticate(
-                    serverUrl: urlToValidate,
+                // A first sign-in on this device syncs the library (AppSession).
+                try await session.signIn(
+                    sourceType: sourceType,
+                    serverAddress: serverUrl,
                     username: username,
-                    password: password
+                    password: password,
+                    activation: mode == .addAccount ? .activateIfNoneActive : .activate
                 )
-
-                Task {
-                    try? await albumStateManager.sync()
-                }
-
-                await MainActor.run {
-                    isLoggingIn = false
+                isLoggingIn = false
+                if mode != .firstAccount {
+                    dismiss()
                 }
             } catch {
-                await MainActor.run {
-                    isLoggingIn = false
-                    errorMessage = "setup.error.invalid_credentials"
-                }
+                isLoggingIn = false
+                errorMessage = Self.message(for: error)
             }
+        }
+    }
+
+    static func message(for error: Error) -> LocalizedStringKey {
+        switch error as? SourceError {
+        case .invalidURL:
+            return "setup.error.invalid_url"
+        case .invalidCredentials:
+            return "setup.error.invalid_credentials"
+        case .serverUnreachable:
+            return "setup.error.server_unreachable"
+        case .serverError, .unexpectedResponse, .notSignedIn, .unsupported, .none:
+            return "setup.error.server_error"
         }
     }
 }

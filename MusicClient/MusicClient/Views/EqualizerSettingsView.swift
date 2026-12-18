@@ -1,18 +1,19 @@
 import SwiftUI
 
 struct EqualizerSettingsView: View {
-    @EnvironmentObject var audioPlayer: AudioPlayerManager
+    @Environment(Equalizer.self) private var equalizer
 
     var body: some View {
+        @Bindable var equalizer = equalizer
         List {
             Section {
-                Toggle("settings.equalizer.enabled", isOn: $audioPlayer.isEqualizerEnabled)
+                Toggle("settings.equalizer.enabled", isOn: $equalizer.isEnabled)
             }
 
             Section {
                 Picker("settings.equalizer.preset", selection: Binding(
-                    get: { audioPlayer.selectedPreset },
-                    set: { audioPlayer.applyPreset($0) }
+                    get: { equalizer.selectedPreset },
+                    set: { equalizer.applyPreset($0) }
                 )) {
                     ForEach(EqualizerPreset.allPresets) { preset in
                         Text(preset.localizedName).tag(preset)
@@ -23,23 +24,23 @@ struct EqualizerSettingsView: View {
             Section {
                 EqualizerBandsView(
                     gains: Binding(
-                        get: { audioPlayer.equalizerGains },
+                        get: { equalizer.gains },
                         set: { newGains in
-                            for (i, gain) in newGains.enumerated() where gain != audioPlayer.equalizerGains[i] {
-                                audioPlayer.setEqualizerBandGain(band: i, gain: gain)
+                            for (i, gain) in newGains.enumerated() where gain != equalizer.gains[i] {
+                                equalizer.setGain(band: i, gain: gain)
                             }
                         }
                     ),
-                    isEnabled: audioPlayer.selectedPreset == .custom
+                    isEnabled: equalizer.selectedPreset == .custom
                 )
                 .listRowInsets(EdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0))
                 // .transaction { $0.animation = nil }
 
                 Button("settings.equalizer.reset") {
-                    audioPlayer.resetCustomEqualizer()
+                    equalizer.resetCustom()
                 }
-                .foregroundColor(.red)
-                .disabled(audioPlayer.selectedPreset != .custom)
+                .foregroundStyle(.red)
+                .disabled(equalizer.selectedPreset != .custom)
             } header: {
                 Text("settings.equalizer.bands")
             }
@@ -59,7 +60,7 @@ private struct EqualizerBandsView: View {
                 VStack(spacing: 4) {
                     Text(verbatim: gainLabel(gains[index]))
                         .font(.system(size: 9, design: .monospaced))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .frame(height: 14)
                         .padding(.bottom, 8)
 
@@ -73,7 +74,7 @@ private struct EqualizerBandsView: View {
 
                     Text(verbatim: EqualizerPreset.bandLabels[index])
                         .font(.system(size: 9))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .padding(.top, 8)
                 }
                 .frame(maxWidth: .infinity)
@@ -84,8 +85,7 @@ private struct EqualizerBandsView: View {
 
     private func gainLabel(_ gain: Float) -> String {
         let rounded = Int(gain.rounded())
-        if rounded == 0 { return "0" }
-        return String(format: "%+d", rounded)
+        return rounded.formatted(.number.sign(strategy: rounded == 0 ? .never : .always()))
     }
 
     private func roundToInt(_ value: Float) -> Float {
@@ -98,6 +98,7 @@ private struct VerticalSlider: View {
     @Binding var value: Float
     let range: ClosedRange<Float>
 
+    @Environment(\.appAccentColor) private var appAccent
     @State private var isDragging = false
 
     var body: some View {
@@ -122,13 +123,13 @@ private struct VerticalSlider: View {
                 let fillHeight = abs(thumbY - centerY)
                 if fillHeight > 0 {
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(Color.accentColor)
+                        .fill(appAccent)
                         .frame(width: 4, height: fillHeight)
                         .position(x: geometry.size.width / 2, y: fillTop + fillHeight / 2)
                 }
 
                 Circle()
-                    .fill(Color.accentColor)
+                    .fill(appAccent)
                     .frame(width: isDragging ? 20 : 16, height: isDragging ? 20 : 16)
                     .shadow(radius: 1)
                     .position(x: geometry.size.width / 2, y: thumbY)

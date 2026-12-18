@@ -1,22 +1,24 @@
 import SwiftUI
 
 struct AppearanceSettingsView: View {
-    @EnvironmentObject var themeManager: ThemeManager
-    @State private var selectedColor: Color = ThemeManager.shared.accentColor
+    @Environment(ThemeManager.self) private var themeManager
 
     var body: some View {
         List {
             Section {
-                ColorPicker("settings.appearance.accent_color", selection: $selectedColor, supportsOpacity: false)
-                    .onChange(of: selectedColor) { newColor in
-                        themeManager.setAccentColor(newColor)
-                    }
+                ColorPicker(
+                    "settings.appearance.accent_color",
+                    selection: Binding(
+                        get: { themeManager.accentColor },
+                        set: { themeManager.setAccentColor($0) }
+                    ),
+                    supportsOpacity: false
+                )
 
                 Button("settings.appearance.reset_default") {
-                    selectedColor = ThemeManager.defaultAccentColor
                     themeManager.setAccentColor(ThemeManager.defaultAccentColor)
                 }
-                .foregroundColor(.red)
+                .foregroundStyle(.red)
             } header: {
                 Text("settings.appearance.accent_color")
             } footer: {

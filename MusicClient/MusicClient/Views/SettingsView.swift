@@ -6,9 +6,10 @@ struct SettingsView: View {
         case full
     }
 
-    @EnvironmentObject var jellyfinService: JellyfinService
-    @EnvironmentObject var albumStateManager: AlbumStateManager
-    @EnvironmentObject var searchManager: SearchManager
+    @Environment(MusicService.self) private var musicService
+    @Environment(AppSession.self) private var session
+    @Environment(\.appAccentColor) private var appAccent
+    @Environment(LibraryStore.self) private var library
     @State private var showLogoutAlert = false
     @State private var showQuickSyncAlert = false
     @State private var showFullSyncAlert = false
@@ -19,43 +20,45 @@ struct SettingsView: View {
     @State private var totalHours = 0.0
 
     private var isSyncBusy: Bool {
-        albumStateManager.isSyncing || activeSync != nil
+        library.isSyncing || activeSync != nil
     }
 
     private var isIndexing: Bool {
-        if case .indexing = albumStateManager.songsIndexState {
+        if case .indexing = library.songsIndexState {
             return true
         }
         return false
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             List {
                 Section {
                     HStack {
                         Text("settings.sync.last_synced")
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                         Spacer()
-                        if let lastSync = albumStateManager.lastSyncDate {
+                        if let lastSync = library.lastSyncDate {
                             Text(lastSync.formatted(date: .abbreviated, time: .shortened))
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.secondary)
                                 .font(.caption)
                         }
                     }
 
-                    Button(action: { showQuickSyncAlert = true }) {
-                        HStack {
-                            Text("settings.sync.quick_sync")
-                            Spacer()
-                            if activeSync == .quick {
-                                CircularDownloadProgress(progress: displayedSyncProgress)
-                                    .frame(width: 20, height: 20)
+                    if musicService.capabilities.supportsIncrementalSync {
+                        Button(action: { showQuickSyncAlert = true }) {
+                            HStack {
+                                Text("settings.sync.quick_sync")
+                                Spacer()
+                                if activeSync == .quick {
+                                    CircularDownloadProgress(progress: displayedSyncProgress)
+                                        .frame(width: 20, height: 20)
+                                }
                             }
                         }
+                        .foregroundStyle(appAccent)
+                        .disabled(isSyncBusy || library.songsIndexState != .indexed)
                     }
-                    .foregroundColor(.appAccent)
-                    .disabled(isSyncBusy || albumStateManager.songsIndexState != .indexed)
 
                     Button(action: { showFullSyncAlert = true }) {
                         HStack {
@@ -67,24 +70,24 @@ struct SettingsView: View {
                             }
                         }
                     }
-                    .foregroundColor(.red)
+                    .foregroundStyle(.red)
                     .disabled(isSyncBusy || isIndexing)
 
                     HStack {
                         Text("settings.sync.indexed")
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                         Spacer()
-                        switch albumStateManager.songsIndexState {
+                        switch library.songsIndexState {
                         case .notIndexed:
                             Image(systemName: "xmark.circle.fill")
-                                .foregroundColor(.red)
+                                .foregroundStyle(.red)
                                 .font(.system(size: 16))
                         case .indexing(let progress):
                             CircularDownloadProgress(progress: progress)
                                 .frame(width: 20, height: 20)
                         case .indexed:
                             Image(systemName: "checkmark.circle.fill")
-                                .foregroundColor(.green)
+                                .foregroundStyle(.green)
                                 .font(.system(size: 16))
                         }
                     }
@@ -108,52 +111,51 @@ struct SettingsView: View {
                     HStack {
                         Text("settings.library.albums")
                         Spacer()
-                        Text(verbatim: "\(albumCount)")
-                            .foregroundColor(.secondary)
+                        Text(albumCount, format: .number)
+                            .foregroundStyle(.secondary)
                     }
 
                     HStack {
                         Text("settings.library.songs")
                         Spacer()
-                        Text(verbatim: "\(songCount)")
-                            .foregroundColor(.secondary)
+                        Text(songCount, format: .number)
+                            .foregroundStyle(.secondary)
                     }
 
                     HStack {
                         Text("settings.library.total_duration")
                         Spacer()
-                        Text(String(format: "%.1f hours", totalHours))
-                            .foregroundColor(.secondary)
+                        Text(LibraryFormat.hours(totalHours))
+                            .foregroundStyle(.secondary)
                     }
                 }
 
                 Section("settings.account.header") {
-                    if let serverUrl = jellyfinService.authState.serverUrl {
-                        HStack {
-                            Text("settings.account.server")
-                            Spacer()
-                            Text(serverUrl)
-                                .foregroundColor(.secondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.5)
-                                .truncationMode(.middle)
+                    if let account = musicService.activeAccount {
+                        NavigationLink {
+                            AccountDetailView(accountID: account.id)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(account.username)
+                                    .lineLimit(1)
+                                Text(account.serverURL)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                            }
                         }
                     }
 
-                    if let username = jellyfinService.authState.username {
-                        HStack {
-                            Text("settings.account.user")
-                            Spacer()
-                            Text(username)
-                                .foregroundColor(.secondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.5)
-                        }
+                    NavigationLink {
+                        AccountsView(mode: .manage)
+                    } label: {
+                        Text("settings.account.manage")
                     }
 
                     Button(action: { showLogoutAlert = true }) {
                         Text("settings.account.sign_out")
-                            .foregroundColor(.red)
+                            .foregroundStyle(.red)
                     }
                 }
 
@@ -162,13 +164,13 @@ struct SettingsView: View {
                         Text("settings.about.version")
                         Spacer()
                         Text(Versioning.version)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                     }
                     HStack {
                         Text("settings.about.build")
                         Spacer()
                         Text(Versioning.build)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                     }
                     NavigationLink(destination: CreditsView()) {
                         Text("settings.about.credits")
@@ -183,7 +185,9 @@ struct SettingsView: View {
             .alert("settings.account.sign_out", isPresented: $showLogoutAlert) {
                 Button("common.cancel", role: .cancel) {}
                 Button("settings.account.sign_out", role: .destructive) {
-                    jellyfinService.logout()
+                    if let accountID = musicService.activeAccount?.id {
+                        session.signOut(accountID)
+                    }
                 }
             } message: {
                 Text("settings.account.sign_out_alert.message")
@@ -209,14 +213,14 @@ struct SettingsView: View {
 
     private func quickSync() {
         runSync(.quick) {
-            try? await albumStateManager.quickSync()
+            try? await library.quickSync()
             loadLibraryStats()
         }
     }
 
     private func fullSync() {
         runSync(.full) {
-            try? await albumStateManager.sync()
+            try? await library.sync()
             loadLibraryStats()
         }
     }
@@ -257,17 +261,16 @@ struct SettingsView: View {
             let elapsed = Date().timeIntervalSince(start)
             // Ease toward completion without reaching it until the sync actually finishes.
             let fakeProgress = min(0.95, elapsed / (elapsed + 1.0))
-            let actualProgress = min(albumStateManager.albumSyncProgress, 0.95)
+            let actualProgress = min(library.albumSyncProgress, 0.95)
             displayedSyncProgress = max(fakeProgress, actualProgress)
             try? await Task.sleep(nanoseconds: 100_000_000)
         }
     }
 
     private func loadLibraryStats() {
-        let albums = searchManager.getAllAlbumsFromMetadata()
-        let songEntries = searchManager.getAllSongsIndex()
-        albumCount = albums.count
-        songCount = songEntries.count
-        totalHours = songEntries.compactMap(\.duration).reduce(0, +) / 3600.0
+        let statistics = library.statistics()
+        albumCount = statistics.albumCount
+        songCount = statistics.songCount
+        totalHours = statistics.totalHours
     }
 }

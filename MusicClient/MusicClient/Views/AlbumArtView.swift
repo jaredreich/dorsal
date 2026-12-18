@@ -1,25 +1,19 @@
 import SwiftUI
 
 struct AlbumArtView: View {
-    let imageUrl: String?
-    let albumId: String
+    let albumID: String
     let size: CGFloat
 
+    @Environment(ArtworkLoader.self) private var artworkLoader
     @State private var loadedImage: UIImage?
-    @State private var isLoading = false
-
-    @EnvironmentObject var imageCache: ImageCacheManager
-    @EnvironmentObject var downloadManager: DownloadManager
-
-    private var localImageUrl: URL? {
-        let albumArtUrl = downloadManager.getAlbumArtUrl(for: albumId)
-        return FileManager.default.fileExists(atPath: albumArtUrl.path) ? albumArtUrl : nil
-    }
 
     var body: some View {
+        // Prefer what the last load produced; on first appearance, use the memory
+        // cache synchronously so known artwork never flashes a placeholder.
+        let image = loadedImage ?? artworkLoader.cachedImage(for: albumID)
         Group {
-            if let uiImage = loadedImage {
-                Image(uiImage: uiImage)
+            if let image {
+                Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
             } else {
@@ -27,52 +21,24 @@ struct AlbumArtView: View {
             }
         }
         .frame(width: size, height: size)
-        .cornerRadius(8)
-        .onAppear {
-            if let cachedImage = imageCache.getCachedImage(localUrl: localImageUrl, remoteUrlString: imageUrl) {
-                loadedImage = cachedImage
+        .clipShape(.rect(cornerRadius: 8))
+        // Reloads when the album changes or its artwork is invalidated by a sync.
+        .task(id: "\(albumID)#\(artworkLoader.generation(for: albumID))") {
+            guard !albumID.isEmpty else {
+                loadedImage = nil
+                return
             }
-        }
-        .task(id: cacheKey) {
-            await loadImageFromCache()
-        }
-    }
-
-    private var cacheKey: String {
-        if let localUrl = localImageUrl {
-            return localUrl.absoluteString
-        } else if let remoteUrl = imageUrl {
-            return remoteUrl
-        } else {
-            return ""
+            loadedImage = await artworkLoader.image(for: albumID)
         }
     }
 
     private var placeholderView: some View {
         Rectangle()
-            .foregroundColor(.gray.opacity(0.3))
-            .overlay(
+            .foregroundStyle(.gray.opacity(0.3))
+            .overlay {
                 Image(systemName: "music.note")
                     .font(.system(size: size * 0.3))
-                    .foregroundColor(.gray)
-            )
-    }
-
-    private func loadImageFromCache() async {
-        guard !cacheKey.isEmpty else {
-            loadedImage = nil
-            return
-        }
-
-        isLoading = true
-
-        let image = await imageCache.loadImage(
-            localUrl: localImageUrl,
-            remoteUrlString: imageUrl,
-            saveToUrl: downloadManager.getAlbumArtUrl(for: albumId)
-        )
-
-        loadedImage = image
-        isLoading = false
+                    .foregroundStyle(.gray)
+            }
     }
 }

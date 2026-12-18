@@ -1,120 +1,133 @@
 import SwiftUI
-import UIKit
 
-private class _SafeAreaInsetsView: UIView {
-    var onChange: ((CGFloat) -> Void)?
-
-    override func safeAreaInsetsDidChange() {
-        super.safeAreaInsetsDidChange()
-        onChange?(window?.safeAreaInsets.bottom ?? 0)
-    }
-}
-
-private struct SafeAreaInsetsReader: UIViewRepresentable {
-    @Binding var bottomInset: CGFloat
-
-    func makeUIView(context: Context) -> _SafeAreaInsetsView {
-        let view = _SafeAreaInsetsView()
-        view.backgroundColor = .clear
-        view.isUserInteractionEnabled = false
-        view.onChange = { inset in
-            bottomInset = inset
-        }
-        DispatchQueue.main.async {
-            view.onChange?(view.window?.safeAreaInsets.bottom ?? 0)
-        }
-        return view
-    }
-
-    func updateUIView(_ uiView: _SafeAreaInsetsView, context: Context) {}
-}
-
+/// The floating player above the library: tap it to open Now Playing; play,
+/// pause and next work in place.
 struct MiniPlayerView: View {
-    @EnvironmentObject var audioPlayer: AudioPlayerManager
+    @Environment(PlaybackCoordinator.self) private var player
     @Binding var showNowPlaying: Bool
-    @State private var dragLocation: CGPoint = .zero
-    @State private var isPressed = false
-    @State private var bottomSafeArea: CGFloat = 0
+    /// Space below the capsule (devices without a home indicator).
+    var bottomPadding: CGFloat = 0
+
+    @State private var touchLocation: CGPoint = .zero
+    @State private var size: CGSize = .zero
+
+    /// Width kept free for the controls overlaid on the trailing edge.
+    private static let controlsWidth: CGFloat = 88
 
     var body: some View {
-        GeometryReader { geometry in
+        Button {
+            showNowPlaying = true
+        } label: {
             HStack(spacing: 12) {
-                AlbumArtView(
-                    imageUrl: audioPlayer.currentSong?.imageUrl,
-                    albumId: audioPlayer.currentSong?.albumId ?? "",
-                    size: 40
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                .padding(.leading, 4)
+                AlbumArtView(albumID: player.currentSong?.albumID ?? "", size: 40)
+                    .clipShape(.rect(cornerRadius: 8))
+                    .padding(.leading, 4)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(audioPlayer.currentSong?.name ?? "")
+                    Text(player.currentSong?.name ?? "")
                         .font(.callout)
                         .fontWeight(.semibold)
-                        .foregroundColor(.primary)
+                        .foregroundStyle(.primary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
 
-                    Text(audioPlayer.currentSong?.artistName ?? "")
+                    Text(player.currentSong.map { LibraryFormat.artist($0.artistName) } ?? "")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                Button(action: {
-                    audioPlayer.togglePlayPause()
-                }) {
-                    ZStack {
-                        Image(systemName: audioPlayer.isPlaying ? "pause.fill" : "play.fill")
-                            .font(.title3)
-                            .foregroundColor(.primary)
-                            .frame(width: 44, height: 44)
-                            .opacity(audioPlayer.isLoading ? 0 : 1)
-
-                        if audioPlayer.isLoading {
-                            ProgressView()
-                                .progressViewStyle(.circular)
-                        }
-                    }
-                    .frame(width: 44, height: 44)
-                }
-                .buttonStyle(.plain)
-                .disabled(audioPlayer.isLoading)
-
-                Button(action: {
-                    audioPlayer.playNext()
-                }) {
-                    Image(systemName: "forward.fill")
-                        .font(.title3)
-                        .foregroundColor(.primary)
-                        .frame(width: 44, height: 44)
-                }
-                .buttonStyle(.plain)
-                .disabled(!audioPlayer.hasNext)
-                .opacity(audioPlayer.hasNext ? 1.0 : 0.3)
+                Color.clear
+                    .frame(width: Self.controlsWidth)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(
+            .frame(height: 60)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(MiniPlayerCapsuleStyle(touchLocation: unitTouchLocation))
+        // The glow follows the finger; the button handles the tap.
+        .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { touchLocation = $0.location })
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+        .accessibilityHint(Text("accessibility.show_now_playing"))
+        .accessibilityIdentifier("miniPlayer.song")
+        .overlay(alignment: .trailing) {
+            controls
+                .padding(.trailing, 12)
+        }
+        // The capsule has a fixed height; text grows up to what fits.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+        .padding(.bottom, bottomPadding)
+    }
+
+    private var unitTouchLocation: UnitPoint {
+        guard size.width > 0, size.height > 0 else { return .center }
+        return UnitPoint(x: touchLocation.x / size.width, y: touchLocation.y / size.height)
+    }
+
+    private var controls: some View {
+        HStack(spacing: 0) {
+            Button {
+                player.togglePlayPause()
+            } label: {
+                ZStack {
+                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.title3)
+                        .foregroundStyle(.primary)
+                        .opacity(player.isLoading ? 0 : 1)
+
+                    if player.isLoading {
+                        SongDownloadIndicator(songID: player.currentSong?.id, diameter: 20)
+                    }
+                }
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .disabled(player.isLoading)
+            .accessibilityLabel(player.isLoading ? Text("accessibility.loading")
+                                : player.isPlaying ? Text("accessibility.pause") : Text("accessibility.play"))
+            .accessibilityIdentifier("miniPlayer.playPause")
+
+            Button {
+                player.playNext()
+            } label: {
+                Image(systemName: "forward.fill")
+                    .font(.title3)
+                    .foregroundStyle(.primary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .disabled(!player.hasNext)
+            .opacity(player.hasNext ? 1.0 : 0.3)
+            .accessibilityLabel(Text("accessibility.next"))
+            .accessibilityIdentifier("miniPlayer.next")
+        }
+    }
+}
+
+/// The glass capsule, with a highlight under the finger while pressed.
+private struct MiniPlayerCapsuleStyle: ButtonStyle {
+    var touchLocation: UnitPoint
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background {
                 ZStack {
                     Capsule()
                         .fill(.ultraThinMaterial)
 
-                    if isPressed {
+                    if configuration.isPressed {
                         Capsule()
                             .fill(
                                 RadialGradient(
-                                    colors: [
-                                        Color.white.opacity(0.15),
-                                        Color.white.opacity(0.05),
-                                        Color.clear
-                                    ],
-                                    center: UnitPoint(
-                                        x: dragLocation.x / geometry.size.width,
-                                        y: dragLocation.y / geometry.size.height
-                                    ),
+                                    colors: [.white.opacity(0.15), .white.opacity(0.05), .clear],
+                                    center: touchLocation,
                                     startRadius: 0,
                                     endRadius: 100
                                 )
@@ -124,39 +137,12 @@ struct MiniPlayerView: View {
 
                     Capsule()
                         .strokeBorder(
-                            LinearGradient(
-                                colors: [
-                                    Color.white.opacity(0.3),
-                                    Color.white.opacity(0.1)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
+                            LinearGradient(colors: [.white.opacity(0.3), .white.opacity(0.1)],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing),
                             lineWidth: 0.5
                         )
                 }
-            )
-            .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
-            .padding(.horizontal, 20)
-            .contentShape(Capsule())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { value in
-                        dragLocation = value.location
-                        isPressed = true
-                    }
-                    .onEnded { _ in
-                        isPressed = false
-                        showNowPlaying = true
-                    }
-            )
-        }
-        .frame(height: 60)
-        .padding(.top, 10)
-        .padding(.bottom, bottomSafeArea == 0 ? 20 : 0)
-        .background(
-            SafeAreaInsetsReader(bottomInset: $bottomSafeArea)
-                .ignoresSafeArea()
-        )
+            }
+            .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
     }
 }

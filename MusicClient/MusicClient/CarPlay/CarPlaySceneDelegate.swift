@@ -1,16 +1,20 @@
 import UIKit
 import CarPlay
 
-class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
-    private var templateManager: CarPlayTemplateManager?
+final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
+    private var coordinator: CarPlayCoordinator?
 
     func templateApplicationScene(
         _ templateApplicationScene: CPTemplateApplicationScene,
         didConnect interfaceController: CPInterfaceController
     ) {
         Task { @MainActor in
-            self.templateManager = CarPlayTemplateManager()
-            self.templateManager?.connect(interfaceController)
+            // AppDelegate builds the environment at launch, before any scene
+            // connects, including a CarPlay cold launch with no phone UI.
+            let environment = AppEnvironment.bootstrap()
+            let coordinator = environment.makeCarPlayCoordinator()
+            self.coordinator = coordinator
+            coordinator.connect(interfaceController)
         }
     }
 
@@ -19,8 +23,8 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
         didDisconnectInterfaceController interfaceController: CPInterfaceController
     ) {
         Task { @MainActor in
-            self.templateManager?.disconnect()
-            self.templateManager = nil
+            self.coordinator?.disconnect()
+            self.coordinator = nil
         }
     }
 }
