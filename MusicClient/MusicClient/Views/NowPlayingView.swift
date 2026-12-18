@@ -58,6 +58,7 @@ struct NowPlayingView: View {
                                 .font(.system(size: skipIconSize))
                                 .foregroundStyle(.primary)
                         }
+                        .buttonStyle(.plain)
                         .accessibilityLabel(Text("accessibility.previous"))
 
                         Button(action: { player.togglePlayPause() }) {
@@ -72,6 +73,7 @@ struct NowPlayingView: View {
                                 }
                             }
                         }
+                        .buttonStyle(.plain)
                         .disabled(player.isLoading)
                         .accessibilityLabel(playPauseLabel)
 
@@ -80,6 +82,7 @@ struct NowPlayingView: View {
                                 .font(.system(size: skipIconSize))
                                 .foregroundStyle(.primary)
                         }
+                        .buttonStyle(.plain)
                         .disabled(!player.hasNext)
                         .opacity(player.hasNext ? 1.0 : 0.3)
                         .accessibilityLabel(Text("accessibility.next"))
