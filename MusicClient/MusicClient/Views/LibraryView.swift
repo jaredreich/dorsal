@@ -86,7 +86,7 @@ struct LibraryView: View {
                                 NavigationLink(value: album) {
                                     AlbumRowView(
                                         album: album,
-                                        hasCachedSongs: library.albumsWithCachedSongs.contains(album.id)
+                                        cacheState: library.albumCacheStates[album.id] ?? .notCached
                                     )
                                 }
                                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -105,7 +105,7 @@ struct LibraryView: View {
                                 NavigationLink(value: album) {
                                     AlbumRowView(
                                         album: album,
-                                        hasCachedSongs: library.albumsWithCachedSongs.contains(album.id)
+                                        cacheState: library.albumCacheStates[album.id] ?? .notCached
                                     )
                                 }
                             }
@@ -222,7 +222,7 @@ struct LibraryView: View {
 
 struct AlbumRowView: View {
     let album: Album
-    let hasCachedSongs: Bool
+    let cacheState: AlbumCacheState
     @Environment(LibraryStore.self) private var library
     @Environment(\.appAccentColor) private var appAccent
 
@@ -249,15 +249,23 @@ struct AlbumRowView: View {
                 CircularDownloadProgress(progress: library.downloadProgress(albumID: album.id))
                     .frame(width: 20, height: 20)
             } else if library.isPinned(albumID: album.id) {
-                Image(systemName: "circle.fill")
-                    .foregroundStyle(appAccent)
-                    .font(.system(size: 8))
+                Image(systemName: "arrow.down.circle.fill")
+                    .foregroundStyle(appAccent.opacity(0.6))
+                    .font(.system(size: 18))
+                    .frame(width: 20, height: 20)
                     .accessibilityLabel(Text("accessibility.downloaded"))
-            } else if hasCachedSongs {
-                Image(systemName: "circle.fill")
-                    .foregroundStyle(.gray)
-                    .font(.system(size: 8))
+            } else if cacheState == .partial {
+                Image(systemName: "circle.lefthalf.filled")
+                    .foregroundStyle(.secondary)
+                    .font(.system(size: 16))
+                    .frame(width: 20, height: 20)
                     .accessibilityLabel(Text("accessibility.partially_downloaded"))
+            } else if cacheState == .notCached {
+                Image(systemName: "icloud")
+                    .foregroundStyle(.secondary)
+                    .font(.system(size: 14))
+                    .frame(width: 20, height: 20)
+                    .accessibilityLabel(Text("accessibility.not_downloaded"))
             }
         }
         .padding(.vertical, 4)

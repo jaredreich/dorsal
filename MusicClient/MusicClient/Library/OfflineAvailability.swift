@@ -1,6 +1,12 @@
+enum AlbumCacheState: Equatable, Sendable {
+    case notCached
+    case partial
+    case full
+}
+
 struct OfflineAvailability: Equatable, Sendable {
     var albums: [Album] = []
-    var albumsWithCachedSongs: Set<String> = []
+    var albumCacheStates: [String: AlbumCacheState] = [:]
 
     static func compute(
         albums: [Album],
@@ -10,13 +16,19 @@ struct OfflineAvailability: Equatable, Sendable {
     ) -> OfflineAvailability {
         var result = OfflineAvailability()
         for album in albums {
-            if pinned.contains(album.id) {
-                result.albums.append(album)
-                continue
+            let songs = songsForAlbum(album.id)
+            let cachedSongCount = songs.lazy.filter { cachedSongIDs.contains($0.id) }.count
+            let cacheState: AlbumCacheState
+            if cachedSongCount == 0 {
+                cacheState = .notCached
+            } else if cachedSongCount == songs.count {
+                cacheState = .full
+            } else {
+                cacheState = .partial
             }
-            if songsForAlbum(album.id).contains(where: { cachedSongIDs.contains($0.id) }) {
+            result.albumCacheStates[album.id] = cacheState
+            if pinned.contains(album.id) || cacheState != .notCached {
                 result.albums.append(album)
-                result.albumsWithCachedSongs.insert(album.id)
             }
         }
         return result

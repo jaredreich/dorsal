@@ -340,15 +340,22 @@ actor ConcurrencyCounter {
 
 struct LibraryRulesTests {
     @Test func offlineAvailability() {
-        let albums = [TestData.album("pinned"), TestData.album("partial"), TestData.album("none")]
+        let albums = [TestData.album("pinned"), TestData.album("partial"), TestData.album("full"), TestData.album("none")]
         let songs = ["pinned": [TestData.song("p1", album: "pinned")],
                      "partial": [TestData.song("c1", album: "partial"), TestData.song("c2", album: "partial")],
+                     "full": [TestData.song("f1", album: "full"), TestData.song("f2", album: "full")],
                      "none": [TestData.song("n1", album: "none")]]
-        let result = OfflineAvailability.compute(albums: albums, pinned: ["pinned"], cachedSongIDs: ["c2"]) {
+        let result = OfflineAvailability.compute(albums: albums, pinned: ["pinned"],
+                                                 cachedSongIDs: ["p1", "c2", "f1", "f2"]) {
             songs[$0] ?? []
         }
-        #expect(result.albums.map(\.id) == ["pinned", "partial"])
-        #expect(result.albumsWithCachedSongs == ["partial"])
+        #expect(result.albums.map(\.id) == ["pinned", "partial", "full"])
+        #expect(result.albumCacheStates == [
+            "pinned": .full,
+            "partial": .partial,
+            "full": .full,
+            "none": .notCached,
+        ])
     }
 
     @Test func artworkChangeRules() {

@@ -15,7 +15,7 @@ enum LibraryChange: Equatable, Sendable {
 final class LibraryStore {
     private(set) var albums: [Album] = []
     private(set) var offlineAlbums: [Album] = []
-    private(set) var albumsWithCachedSongs: Set<String> = []
+    private(set) var albumCacheStates: [String: AlbumCacheState] = [:]
 
     @ObservationIgnored let changes = ChangeBroadcaster<LibraryChange>()
 
@@ -104,7 +104,7 @@ final class LibraryStore {
         recentlyPlayed.reload()
         siriVocabulary.reset()
         offlineAlbums = []
-        albumsWithCachedSongs = []
+        albumCacheStates = [:]
 
         loadCachedAlbums()
         changes.send(.albums)
@@ -271,8 +271,8 @@ final class LibraryStore {
             offlineAlbums = result.albums
             changes.send(.offlineAlbums)
         }
-        if result.albumsWithCachedSongs != albumsWithCachedSongs {
-            albumsWithCachedSongs = result.albumsWithCachedSongs
+        if result.albumCacheStates != albumCacheStates {
+            albumCacheStates = result.albumCacheStates
         }
     }
 

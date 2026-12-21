@@ -327,11 +327,12 @@ struct SongRowView: View {
                     .scaleEffect(0.7)
                     .frame(width: 16, height: 16)
                     .accessibilityLabel(Text("accessibility.downloading"))
-            } else if isCached {
-                Image(systemName: "circle.fill")
-                    .foregroundStyle(.gray)
-                    .font(.system(size: 6))
-                    .accessibilityLabel(Text("accessibility.downloaded"))
+            } else if !isCached {
+                Image(systemName: "icloud")
+                    .foregroundStyle(.secondary)
+                    .font(.system(size: 14))
+                    .frame(width: 16, height: 16)
+                    .accessibilityLabel(Text("accessibility.not_downloaded"))
             }
 
             if let duration = song.duration {
