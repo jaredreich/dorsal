@@ -1,6 +1,13 @@
 import Foundation
 import Observation
 
+/// A session-boundary action requested from the UI.
+enum AccountSessionAction: Equatable, Sendable {
+    case switchTo(UUID)
+    case signOut(UUID)
+    case remove(UUID)
+}
+
 /// Switches between accounts. The only place the active account changes.
 ///
 /// Signing in, switching and signing out are session boundaries: nothing
@@ -15,7 +22,14 @@ final class AppSession {
         /// Make it active only when no account is (adding a second account
         /// leaves the current one active).
         case activateIfNoneActive
+        /// Record the sign-in without changing the active session. Used when
+        /// the caller must dismiss a sheet before activating the account.
+        case doNotActivate
     }
+
+    /// True while an account transition is preparing its data or resetting
+    /// the session; the root shows a clean loading surface meanwhile.
+    private(set) var isChangingAccount = false
 
     @ObservationIgnored let accounts: AccountStore
 
@@ -28,6 +42,9 @@ final class AppSession {
     @ObservationIgnored private let library: LibraryStore
     @ObservationIgnored private let player: PlaybackCoordinator
     @ObservationIgnored private let storageRoot: URL
+    /// Incremented per transition; an older preparation that finishes after a
+    /// newer request must not commit.
+    @ObservationIgnored private var activationGeneration = 0
 
     init(accounts: AccountStore, settings: AppSettings, musicService: MusicService, mediaStore: MediaStore,
          libraryIndex: LibraryIndex, artworkLoader: ArtworkLoader, downloader: Downloader,
@@ -71,42 +88,69 @@ final class AppSession {
             // Signed in again to the active account: refresh its session
             // without resetting anything.
             musicService.activate(account, session: session)
-        } else if activation == .activate || musicService.activeAccount == nil {
-            activate(account, session: session)
+        } else {
+            switch activation {
+            case .activate:
+                await activate(account, session: session)
+            case .activateIfNoneActive where musicService.activeAccount == nil:
+                await activate(account, session: session)
+            case .activateIfNoneActive, .doNotActivate:
+                break
+            }
         }
         return account
     }
 
     /// Makes a signed-in account active.
-    func switchTo(_ accountID: UUID) {
+    func switchTo(_ accountID: UUID) async {
         guard accountID != musicService.activeAccount?.id,
               let account = accounts.account(id: accountID),
               let session = accounts.session(for: accountID),
               musicService.canRestore(session, sourceType: account.sourceType) else { return }
-        activate(account, session: session)
+        await activate(account, session: session)
     }
 
     /// Forgets the account's credentials. Its offline content stays for the
     /// next sign-in.
-    func signOut(_ accountID: UUID) {
+    func signOut(_ accountID: UUID) async {
         if accountID == musicService.activeAccount?.id {
-            activate(nil, session: nil)
+            await activate(nil, session: nil)
         }
         accounts.signOut(accountID)
     }
 
     /// Deletes the account: credentials, library state and offline content.
-    func remove(_ accountID: UUID) {
+    func remove(_ accountID: UUID) async {
         if accountID == musicService.activeAccount?.id {
-            activate(nil, session: nil)
+            await activate(nil, session: nil)
         }
         accounts.remove(accountID)
-        do {
-            try FileManager.default.removeItem(at: storageRoot(for: accountID))
-        } catch let error as CocoaError where error.code == .fileNoSuchFile {
-            // Nothing stored.
-        } catch {
-            Log.app.error("Deleting an account's storage failed: \(error.localizedDescription, privacy: .public)")
+        let root = storageRoot(for: accountID)
+        let failure: String? = await Task.detached(priority: .utility) {
+            do {
+                try FileManager.default.removeItem(at: root)
+                return nil
+            } catch let error as CocoaError where error.code == .fileNoSuchFile {
+                // Nothing stored.
+                return nil
+            } catch {
+                return error.localizedDescription
+            }
+        }.value
+        if let failure {
+            Log.app.error("Deleting an account's storage failed: \(failure, privacy: .public)")
+        }
+    }
+
+    /// Runs a session-boundary action requested by the UI.
+    func perform(_ action: AccountSessionAction) async {
+        switch action {
+        case .switchTo(let accountID):
+            await switchTo(accountID)
+        case .signOut(let accountID):
+            await signOut(accountID)
+        case .remove(let accountID):
+            await remove(accountID)
         }
     }
 
@@ -156,21 +200,39 @@ final class AppSession {
 
     /// Resets everything dynamic, points storage at `account`'s folder, loads
     /// its library and makes it active (or leaves no account active).
-    private func activate(_ account: Account?, session: SourceSession?) {
+    ///
+    /// Storage scanning and index decoding run off the main actor; the
+    /// observable reset and root change commit together once they're ready.
+    private func activate(_ account: Account?, session: SourceSession?) async {
+        activationGeneration += 1
+        let generation = activationGeneration
+        isChangingAccount = true
+        defer {
+            if generation == activationGeneration {
+                isChangingAccount = false
+            }
+        }
+
         Log.app.info("Switching account")
         // 1. Playback and in-flight work of the previous account.
         player.resetForAccountChange()
         downloader.cancelAll()
 
-        // 2. Storage, settings and caches of the new account.
-        settings.setActiveAccount(account?.id)
+        // 2. Prepare the new account's storage off the main actor.
         let root = account.map { storageRoot(for: $0.id) } ?? Self.signedOutRoot(storageRoot: storageRoot)
-        mediaStore.setRoot(root)
-        libraryIndex.setStorageDirectory(account == nil ? nil : root)
+        async let preparedMedia = MediaStore.prepareRoot(root)
+        let preparedIndex = await libraryIndex.prepareStorageDirectory(account == nil ? nil : root)
+        let media = await preparedMedia
+        guard generation == activationGeneration else { return }
+
+        // 3. Storage, settings and caches of the new account.
+        settings.setActiveAccount(account?.id)
+        mediaStore.applyPreparedRoot(media)
+        libraryIndex.applyPreparedStorage(preparedIndex)
         artworkLoader.reset()
         library.reloadForActiveAccount()
 
-        // 3. The session; observers (CarPlay, the library) rebuild from here.
+        // 4. The session; observers (CarPlay, the library) rebuild from here.
         if let account, let session {
             accounts.markUsed(account.id)
             musicService.activate(account, session: session)

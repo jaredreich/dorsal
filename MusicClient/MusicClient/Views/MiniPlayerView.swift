@@ -81,7 +81,7 @@ struct MiniPlayerView: View {
                         .opacity(player.isLoading ? 0 : 1)
 
                     if player.isLoading {
-                        SongDownloadIndicator(songID: player.currentSong?.id, diameter: 20)
+                        SongDownloadIndicator(diameter: 20)
                     }
                 }
                 .frame(width: 44, height: 44)

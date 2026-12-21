@@ -230,25 +230,42 @@ final class CarPlayCoordinator: NSObject {
         guard tabBar != nil else { return }
         let playing = CarPlayPlaying(player.snapshot)
         for (filter, template) in tabs {
-            renderer.update(template, to: tabModel(filter, playing: playing), onSelect: selectionHandler)
+            refreshTab(filter, template, playing: playing)
         }
         for (key, entry) in pushed {
             if case .album(let album) = entry.content, let current = library.album(id: album.id) {
                 pushed[key]?.content = .album(current)
             }
-            refresh(entry.template, playing: playing)
+            refreshPushed(entry.template, playing: playing)
         }
+    }
+
+    /// Section replacement only works on templates CarPlay is displaying.
+    /// Hidden templates keep their old rows (and any in-place changes are held
+    /// for the next visible refresh).
+    private func refreshTab(_ filter: FilterOption, _ template: CPListTemplate,
+                            playing: CarPlayPlaying, forceVisible: Bool = false) {
+        let isVisible = forceVisible
+            || (interfaceController?.topTemplate === tabBar && tabBar?.selectedTemplate === template)
+        renderer.update(template, to: tabModel(filter, playing: playing),
+                        allowReplacingSections: isVisible, onSelect: selectionHandler)
     }
 
     /// Pushed lists replace their sections only while on top and not showing
     /// a spinner; otherwise that waits until they're visible again (in-place
     /// changes still apply).
-    private func refresh(_ template: CPListTemplate, playing: CarPlayPlaying) {
+    private func refreshPushed(_ template: CPListTemplate, playing: CarPlayPlaying, forceVisible: Bool = false) {
         guard let entry = pushed[ObjectIdentifier(template)] else { return }
-        let isTop = interfaceController?.topTemplate === template
+        let isVisible = forceVisible || interfaceController?.topTemplate === template
         let hasSpinner = pendingRequest?.completion != nil && pendingRequest?.origin === template
         renderer.update(template, to: model(for: entry.content, playing: playing),
-                        allowReplacingSections: isTop && !hasSpinner, onSelect: selectionHandler)
+                        allowReplacingSections: isVisible && !hasSpinner, onSelect: selectionHandler)
+    }
+
+    private func refreshVisibleTab(_ template: CPTemplate? = nil, playing: CarPlayPlaying) {
+        guard let selected = (template ?? tabBar?.selectedTemplate) as? CPListTemplate,
+              let tab = tabs.first(where: { $0.template === selected }) else { return }
+        refreshTab(tab.filter, selected, playing: playing, forceVisible: true)
     }
 
     private var selectionHandler: CarPlayRenderer.SelectionHandler {
@@ -402,15 +419,23 @@ extension CarPlayCoordinator: CPTabBarTemplateDelegate {
         } else {
             hasReceivedInitialTabSelection = true
         }
+        refreshVisibleTab(selectedTemplate, playing: CarPlayPlaying(player.snapshot))
     }
 }
 
 extension CarPlayCoordinator: CPInterfaceControllerDelegate {
     nonisolated func templateDidAppear(_ template: CPTemplate, animated: Bool) {
         Task { @MainActor in
-            // Apply anything deferred while this list wasn't visible.
-            if let list = template as? CPListTemplate, self.pushed[ObjectIdentifier(list)] != nil {
-                self.refresh(list, playing: CarPlayPlaying(self.player.snapshot))
+            let playing = CarPlayPlaying(self.player.snapshot)
+            if let list = template as? CPListTemplate {
+                if self.pushed[ObjectIdentifier(list)] != nil {
+                    // Apply anything deferred while this list wasn't visible.
+                    self.refreshPushed(list, playing: playing, forceVisible: true)
+                } else if let tab = self.tabs.first(where: { $0.template === list }) {
+                    self.refreshTab(tab.filter, list, playing: playing, forceVisible: true)
+                }
+            } else if template === self.tabBar {
+                self.refreshVisibleTab(playing: playing)
             }
         }
     }
@@ -418,11 +443,14 @@ extension CarPlayCoordinator: CPInterfaceControllerDelegate {
     nonisolated func templateDidDisappear(_ template: CPTemplate, animated: Bool) {
         Task { @MainActor in
             let key = ObjectIdentifier(template)
-            guard self.pushed[key] != nil,
-                  self.interfaceController?.templates.contains(where: { $0 === template }) != true else { return }
-            // Popped.
-            self.pushed[key] = nil
-            self.renderer.forget(template)
+            if self.pushed[key] != nil,
+               self.interfaceController?.templates.contains(where: { $0 === template }) != true {
+                // Popped.
+                self.pushed[key] = nil
+                self.renderer.forget(template)
+            }
+            // Whatever was underneath may have missed updates while covered.
+            self.scheduleRefresh()
         }
     }
 }

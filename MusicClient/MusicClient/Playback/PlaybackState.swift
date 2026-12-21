@@ -94,6 +94,9 @@ struct PlaybackState: Equatable, Sendable {
     var intent: PlaybackIntent = .pause
     var stage: PlaybackStage = .idle
     var interruption: InterruptionStatus = .none
+    /// Whether a CarPlay scene is connected; pauses are kept warm for its Now
+    /// Playing template.
+    var isCarPlayConnected = false
 
     /// Position captured at the last transition (seconds). While the engine
     /// holds the song, the engine is the source of truth.
@@ -211,6 +214,9 @@ enum PlaybackEvent: Equatable, Sendable {
     case interruptionBegan
     case interruptionEnded(shouldResume: Bool)
     case interruptionResolved(token: Int, resumeAllowed: Bool)
+    /// A probe found the previous interruption is no longer in effect even
+    /// though its ended notification was never delivered.
+    case interruptionRecovered(token: Int)
     case routeChanged(oldDeviceUnavailable: Bool)
     case mediaServicesReset
 
@@ -245,6 +251,9 @@ enum PlaybackEffect: Equatable, Sendable {
     case reconfigureSession
     case resolveInterruptionEnd(shouldResume: Bool, wantsPlayback: Bool, token: Int)
     case cancelInterruptionResolution
+    /// Ask the system whether an active interruption is stale (its ended
+    /// notification was missed while suspended) and audio can be taken again.
+    case probeStaleInterruption(token: Int)
     case addToRecentlyPlayed(albumID: String)
     case persist
     case clearPersisted

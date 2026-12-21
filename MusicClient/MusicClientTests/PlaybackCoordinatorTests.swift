@@ -57,6 +57,7 @@ final class FakeSession: AudioSessionControlling {
     var activateCount = 0
     var deactivateCount = 0
     var resumeAllowed = true
+    var staleInterruptionRecoverable = true
 
     init() {
         (events, continuation) = AsyncStream<AudioSessionEvent>.makeStream()
@@ -75,6 +76,7 @@ final class FakeSession: AudioSessionControlling {
     }
     func deactivate() { deactivateCount += 1 }
     func resolveInterruptionEnd(shouldResume: Bool, wantsPlayback: Bool) async -> Bool { resumeAllowed }
+    func canRecoverStaleInterruption() async -> Bool { staleInterruptionRecoverable }
 }
 
 @MainActor
@@ -273,6 +275,35 @@ struct PlaybackCoordinatorTests {
         rig.session.emit(.interruptionEnded(shouldResume: true))
         #expect(await waitUntil { rig.coordinator.isPlaying })
         #expect(rig.engine.seeks.last == 70)
+    }
+
+    @Test func missedInterruptionEndRecoversOnPlay() async {
+        let rig = Rig()
+        rig.media.cache("s1")
+        rig.coordinator.play(queue: songs, startIndex: 0)
+        rig.engine.currentTime = 70
+        rig.session.emit(.interruptionBegan)
+        #expect(await waitUntil { rig.coordinator.snapshot.isInterrupted })
+
+        rig.coordinator.togglePlayPause()
+        #expect(await waitUntil { rig.coordinator.isPlaying })
+        #expect(rig.engine.seeks.last == 70)
+    }
+
+    @Test func staleProbeDoesNotRecoverWhileAnotherAppHoldsAudio() async {
+        let rig = Rig()
+        rig.media.cache("s1")
+        rig.session.staleInterruptionRecoverable = false
+        rig.coordinator.play(queue: songs, startIndex: 0)
+        rig.session.emit(.interruptionBegan)
+        #expect(await waitUntil { rig.coordinator.snapshot.isInterrupted })
+        rig.coordinator.resume()
+        await settle()
+        #expect(!rig.coordinator.isPlaying)
+        #expect(rig.coordinator.snapshot.isInterrupted)
+
+        rig.session.emit(.interruptionEnded(shouldResume: true))
+        #expect(await waitUntil { rig.coordinator.isPlaying })
     }
 
     @Test func anotherAppKeepsTheAudio() async {

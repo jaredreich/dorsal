@@ -17,8 +17,6 @@ final class Downloader: NSObject {
 
     /// Songs with a download task in flight.
     private(set) var activeSongIDs: Set<String> = []
-    /// Fraction downloaded per active song, updated at most ~5 times a second.
-    private(set) var progress: [String: Double] = [:]
 
     /// Sends whenever `activeSongIDs` changes.
     @ObservationIgnored let activityChanges = ChangeBroadcaster<Void>()
@@ -32,7 +30,6 @@ final class Downloader: NSObject {
     @ObservationIgnored private let configuration: URLSessionConfiguration
     @ObservationIgnored private var tasks: [String: URLSessionDownloadTask] = [:]
     @ObservationIgnored private var waiters: [String: [UUID: CheckedContinuation<URL, Error>]] = [:]
-    @ObservationIgnored private let progressThrottle = ProgressThrottle()
 
     @ObservationIgnored private lazy var urlSession: URLSession = {
         URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
@@ -76,7 +73,6 @@ final class Downloader: NSObject {
             let task = urlSession.downloadTask(with: request)
             task.taskDescription = songID
             tasks[songID] = task
-            progress[songID] = 0
             setActive(songID, true)
             task.resume()
         }
@@ -131,7 +127,6 @@ final class Downloader: NSObject {
 
     private func finish(_ songID: String, with result: Result<URL, Error>) {
         tasks[songID] = nil
-        progress[songID] = nil
         setActive(songID, false)
         let pending = waiters.removeValue(forKey: songID) ?? [:]
         for continuation in pending.values {
@@ -165,11 +160,6 @@ final class Downloader: NSObject {
     fileprivate func didFail(songID: String, taskIdentifier: Int, error: Error) {
         guard isCurrent(songID: songID, taskIdentifier: taskIdentifier) else { return }
         finish(songID, with: .failure(error))
-    }
-
-    fileprivate func didProgress(songID: String, taskIdentifier: Int, fraction: Double) {
-        guard isCurrent(songID: songID, taskIdentifier: taskIdentifier) else { return }
-        progress[songID] = fraction
     }
 
     fileprivate func didFinishBackgroundEvents() {
@@ -225,17 +215,8 @@ extension Downloader: URLSessionDownloadDelegate {
         }
     }
 
-    nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
-        guard let songID = downloadTask.taskDescription, totalBytesExpectedToWrite > 0 else { return }
-        let fraction = Double(totalBytesWritten) / Double(totalBytesExpectedToWrite)
-        guard progressThrottle.shouldReport(songID: songID, fraction: fraction) else { return }
-        let taskIdentifier = downloadTask.taskIdentifier
-        Task { @MainActor in self.didProgress(songID: songID, taskIdentifier: taskIdentifier, fraction: fraction) }
-    }
-
     nonisolated func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         guard let songID = task.taskDescription else { return }
-        progressThrottle.reset(songID: songID)
         guard let error else { return }
         let statusCode = (task.response as? HTTPURLResponse)?.statusCode ?? 0
         let requestURL = task.originalRequest?.url?.redactedForLogging ?? "nil"
@@ -271,25 +252,5 @@ extension Downloader: URLSessionDownloadDelegate {
         case "audio/webm": return "webm"
         default: return "m4a"
         }
-    }
-}
-
-/// Limits progress reports to one per song every 0.2 s, plus completion.
-private final class ProgressThrottle: Sendable {
-    private let lastReport = OSAllocatedUnfairLock(initialState: [String: ContinuousClock.Instant]())
-
-    func shouldReport(songID: String, fraction: Double) -> Bool {
-        let now = ContinuousClock.now
-        return lastReport.withLock { last in
-            if fraction < 1, let previous = last[songID], now - previous < .milliseconds(200) {
-                return false
-            }
-            last[songID] = now
-            return true
-        }
-    }
-
-    func reset(songID: String) {
-        lastReport.withLock { $0[songID] = nil }
     }
 }

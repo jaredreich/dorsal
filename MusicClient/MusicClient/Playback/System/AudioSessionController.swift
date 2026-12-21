@@ -20,6 +20,9 @@ protocol AudioSessionControlling: AnyObject {
     func deactivate()
     /// Decides whether playback may resume after an interruption ends.
     func resolveInterruptionEnd(shouldResume: Bool, wantsPlayback: Bool) async -> Bool
+    /// Checks whether an interruption whose ended notification was missed is
+    /// no longer in effect: another app isn't playing or silencing audio.
+    func canRecoverStaleInterruption() async -> Bool
 }
 
 /// Owns the app's AVAudioSession: category, activation and notifications.
@@ -83,15 +86,30 @@ final class AudioSessionController: AudioSessionControlling {
     /// 200 ms checks to clear. Resume when iOS said "should resume" or no other
     /// app is playing.
     func resolveInterruptionEnd(shouldResume: Bool, wantsPlayback: Bool) async -> Bool {
-        try? await Task.sleep(for: .milliseconds(150))
-        var remainingChecks = 3
-        while wantsPlayback, !shouldResume, session.secondaryAudioShouldBeSilencedHint, remainingChecks > 0, !Task.isCancelled {
-            remainingChecks -= 1
-            try? await Task.sleep(for: .milliseconds(200))
-        }
+        await waitForOtherAudioToClear(when: wantsPlayback && !shouldResume)
         let otherAudioIsPlaying = session.secondaryAudioShouldBeSilencedHint
         Log.session.info("Interruption ended: shouldResume=\(shouldResume), otherAudio=\(otherAudioIsPlaying)")
         return shouldResume || !otherAudioIsPlaying
+    }
+
+    func canRecoverStaleInterruption() async -> Bool {
+        await waitForOtherAudioToClear(when: true)
+        let otherAudioIsPlaying = session.secondaryAudioShouldBeSilencedHint
+        Log.session.info("Stale interruption probe: otherAudio=\(otherAudioIsPlaying)")
+        return !Task.isCancelled && !otherAudioIsPlaying
+    }
+
+    /// Gives iOS a moment to finish winding down interrupted audio. The
+    /// "secondary audio" hint can remain set briefly after an interruption
+    /// ends (dictation, in particular).
+    private func waitForOtherAudioToClear(when shouldWait: Bool) async {
+        try? await Task.sleep(for: .milliseconds(150))
+        guard shouldWait else { return }
+        var remainingChecks = 3
+        while session.secondaryAudioShouldBeSilencedHint, remainingChecks > 0, !Task.isCancelled {
+            remainingChecks -= 1
+            try? await Task.sleep(for: .milliseconds(200))
+        }
     }
 
     private func observe() {

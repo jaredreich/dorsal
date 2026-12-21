@@ -76,12 +76,25 @@ struct AccountSessionTests {
         #expect(env.accounts.isSignedIn(second.id))
     }
 
+    @Test func deferredSignInStoresTheAccountWithoutActivating() async throws {
+        let rig = AccountRig()
+        let env = rig.makeEnvironment()
+        let account = try await env.session.signIn(
+            sourceType: .jellyfin, serverAddress: "http://music.test", username: "alice",
+            password: "pw", activation: .doNotActivate
+        )
+        #expect(env.musicService.activeAccount == nil)
+        #expect(env.settings.activeAccountID == nil)
+        #expect(env.accounts.isSignedIn(account.id))
+        #expect(rig.credentials.sessions[account.id] != nil)
+    }
+
     @Test func signingInAgainReusesTheAccount() async throws {
         let rig = AccountRig()
         let env = rig.makeEnvironment()
         let first = try await env.session.signIn(sourceType: .jellyfin, serverAddress: "http://music.test", username: "alice",
                                                  password: "pw", activation: .activate)
-        env.session.signOut(first.id)
+        await env.session.signOut(first.id)
         // Same server ID and user ID, new address.
         let again = try await env.session.signIn(sourceType: .jellyfin, serverAddress: "https://music.example.com", username: "alice",
                                                  password: "pw", activation: .activate)
@@ -102,14 +115,14 @@ struct AccountSessionTests {
         env.player.send(.restore([TestData.song("s1")], index: 0, position: 12))
         #expect(env.player.currentSong != nil)
 
-        env.session.switchTo(bob.id)
+        await env.session.switchTo(bob.id)
         #expect(env.musicService.activeAccount?.id == bob.id)
         #expect(env.player.currentSong == nil)
         #expect(env.library.recentlyPlayedAlbumIDs.isEmpty)
         #expect(env.settings.savedPlayback == nil)
         #expect(env.mediaStore.rootDirectory.lastPathComponent == bob.id.uuidString)
 
-        env.session.switchTo(alice.id)
+        await env.session.switchTo(alice.id)
         #expect(env.library.recentlyPlayedAlbumIDs == ["alice-album"])
         #expect(env.settings.savedPlayback?.songID == "s1")
     }
@@ -122,7 +135,7 @@ struct AccountSessionTests {
         let file = env.mediaStore.destinationURL(songID: "s1", fileExtension: "m4a")
         try Data("x".utf8).write(to: file)
 
-        env.session.signOut(alice.id)
+        await env.session.signOut(alice.id)
         #expect(!env.musicService.isAuthenticated)
         #expect(env.settings.activeAccountID == nil)
         #expect(env.accounts.accounts.map(\.id) == [alice.id])
@@ -140,7 +153,7 @@ struct AccountSessionTests {
         let folder = SharedStorage.accountRoot(alice.id, storageRoot: rig.root)
         #expect(FileManager.default.fileExists(atPath: folder.path))
 
-        env.session.remove(alice.id)
+        await env.session.remove(alice.id)
         #expect(env.accounts.accounts.isEmpty)
         #expect(rig.credentials.sessions.isEmpty)
         #expect(!FileManager.default.fileExists(atPath: folder.path))
@@ -202,13 +215,13 @@ struct AccountSessionTests {
         let sync = Task { try await env.library.sync() }
         try await Task.sleep(for: .milliseconds(50))
         // Bob has never synced, so switching starts his own first sync.
-        env.session.switchTo(bob.id)
+        await env.session.switchTo(bob.id)
         await #expect(throws: CancellationError.self) { try await sync.value }
 
         #expect(await eventually { env.library.albums.map(\.id) == ["bob-only"] })
         #expect(!env.library.albums.contains { $0.id == "alice-only" })
         #expect(await eventually { !env.library.isSyncing })
-        env.session.switchTo(alice.id)
+        await env.session.switchTo(alice.id)
         #expect(env.library.albums.isEmpty)
     }
 }

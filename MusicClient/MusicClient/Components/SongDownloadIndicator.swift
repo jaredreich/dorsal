@@ -1,21 +1,15 @@
 import SwiftUI
 
-/// Shows how much of a song has downloaded while playback waits for it: a
-/// progress ring once the download reports progress, a spinner before that.
+/// Shows that playback is waiting for a song's download. A plain spinner is
+/// used for every source: per-song download progress isn't meaningful here,
+/// and whether a server reports a known length depends on its streaming
+/// implementation rather than anything the listener should notice.
 struct SongDownloadIndicator: View {
-    let songID: String?
     let diameter: CGFloat
 
-    @Environment(Downloader.self) private var downloader
-
     var body: some View {
-        if let songID, let progress = downloader.progress[songID], progress > 0 {
-            CircularDownloadProgress(progress: progress)
-                .frame(width: diameter, height: diameter)
-        } else {
-            ProgressView()
-                .progressViewStyle(.circular)
-                .scaleEffect(diameter / 20)
-        }
+        ProgressView()
+            .progressViewStyle(.circular)
+            .scaleEffect(diameter / 20)
     }
 }

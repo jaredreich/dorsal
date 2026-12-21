@@ -193,11 +193,12 @@ private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", t
 
     @Test func nextKeepsTheIntent() {
         var h = Harness()
+        h.cached = ["s2", "s3"]
         h.startPlaying(songs)
         h.send(.next)
         #expect(h.state.currentSong == songs[1])
         #expect(h.state.intent == .play)
-        #expect(h.state.phase == .loading(attempt: 2, needsDownload: true))
+        #expect(h.state.phase == .loading(attempt: 2, needsDownload: false))
 
         h.send(.setIntent(.pause))
         h.send(.next)
@@ -206,8 +207,32 @@ private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", t
         #expect(h.send(.next).isEmpty)
     }
 
+    @Test func nextToUncachedSongKeepsCurrentPlaying() {
+        var h = Harness()
+        h.startPlaying(songs)
+        let effects = h.send(.next)
+        #expect(effects == [.obtainPendingFile(songs[1], attempt: 2)])
+        #expect(h.state.currentSong == songs[0])
+        #expect(h.state.phase == .playing)
+        #expect(h.state.pendingSelection?.song == songs[1])
+        #expect(h.state.selectionID == 2)
+    }
+
+    @Test func previousToUncachedSongKeepsCurrentPlaying() {
+        var h = Harness()
+        h.cached = ["s2"]
+        h.startPlaying(songs, at: 1)
+        h.engine.currentTime = 1
+        let effects = h.send(.previous)
+        #expect(effects == [.obtainPendingFile(songs[0], attempt: 2)])
+        #expect(h.state.currentSong == songs[1])
+        #expect(h.state.phase == .playing)
+        #expect(h.state.pendingSelection?.song == songs[0])
+    }
+
     @Test func previousRestartsAfterTwoSeconds() {
         var h = Harness()
+        h.cached = ["s1", "s2"]
         h.startPlaying(songs, at: 1)
         h.engine.currentTime = 30
         #expect(h.send(.previous) == [.seekEngine(0), .persist])
@@ -397,9 +422,52 @@ private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", t
         var h = Harness()
         h.send(.restore(songs, index: 0, position: 5))
         h.send(.interruptionBegan)
-        #expect(h.send(.setIntent(.play)) == [.persist])
+        #expect(h.send(.setIntent(.play)) == [.persist, .probeStaleInterruption(token: 1)])
         h.send(.interruptionEnded(shouldResume: false))
         #expect(h.send(.interruptionResolved(token: 1, resumeAllowed: true)).contains(.obtainFile(songs[0], attempt: 1)))
+    }
+
+    @Test func staleInterruptionRecoversOnPlay() {
+        var h = Harness()
+        h.startPlaying(songs)
+        h.engine.currentTime = 44
+        h.send(.interruptionBegan)
+        #expect(h.send(.setIntent(.play)) == [.persist, .probeStaleInterruption(token: 1)])
+        let effects = h.send(.interruptionRecovered(token: 1))
+        #expect(effects.contains(.obtainFile(songs[0], attempt: 2)))
+        #expect(h.state.interruption == .none)
+        #expect(h.state.intent == .play)
+        #expect(h.state.loading?.startAt == 44)
+        #expect(!h.snapshot.isInterrupted)
+    }
+
+    @Test func toggleDuringInterruptionRequestsPlay() {
+        var h = Harness()
+        h.startPlaying(songs)
+        h.send(.interruptionBegan)
+        #expect(h.state.intent == .play)
+        #expect(h.send(.togglePlayPause) == [.persist, .probeStaleInterruption(token: 1)])
+        #expect(h.state.intent == .play)
+    }
+
+    @Test func staleInterruptionProbeResultIsIgnoredAfterANewInterruption() {
+        var h = Harness()
+        h.startPlaying(songs)
+        h.send(.interruptionBegan)
+        h.send(.interruptionEnded(shouldResume: true))
+        h.send(.interruptionBegan)
+        #expect(h.state.interruption == .active)
+        #expect(h.send(.interruptionRecovered(token: 1)).isEmpty)
+        #expect(h.state.interruption == .active)
+    }
+
+    @Test func choosingASongWhileInterruptedProbesRecovery() {
+        var h = Harness()
+        h.startPlaying(songs)
+        h.send(.interruptionBegan)
+        let effects = h.send(.playQueue(songs, startIndex: 2, intent: .play))
+        #expect(effects.contains(.probeStaleInterruption(token: 1)))
+        #expect(h.state.currentSong == songs[2])
     }
 
     @Test func secondInterruptionWhileResolvingInvalidatesTheFirst() {
@@ -511,6 +579,18 @@ private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", t
         #expect(h.send(.appDidEnterBackground) == [.persist])
         #expect(h.state.position == 55)
     }
+
+    @Test func becomingActiveReconcilesStalePlaying() {
+        var h = Harness()
+        h.startPlaying(songs)
+        h.engine.currentTime = 33
+        h.engine.isRendering = false
+        #expect(h.send(.appDidBecomeActive) == [.stopEngine])
+        #expect(h.state.phase == .ready)
+        #expect(!h.state.isEngineLoaded)
+        #expect(h.state.position == 33)
+        #expect(!h.snapshot.isPlaying)
+    }
 }
 
 @Suite struct PlaybackCarPlayTests {
@@ -535,6 +615,18 @@ private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", t
         h.startPlaying(songs)
         #expect(h.send(.carPlayConnected) == [.activateSession])
         #expect(h.state.intent == .play)
+    }
+
+    @Test func connectingWhenStateStalePlayingRebuildsPaused() {
+        var h = Harness()
+        h.startPlaying(songs)
+        h.engine.currentTime = 12
+        h.engine.isRendering = false
+        let effects = h.send(.carPlayConnected)
+        #expect(effects == [.activateSession, .stopEngine, .obtainFile(songs[0], attempt: 2)])
+        #expect(h.state.intent == .pause)
+        #expect(h.state.keepsEngineWarm)
+        #expect(!h.snapshot.isPlaying)
     }
 
     @Test func connectingWhileLoadingKeepsTheLoad() {

@@ -11,6 +11,9 @@ struct ServerSetupView: View {
     }
 
     var mode: Mode = .firstAccount
+    /// Called after a sheet-hosted sign-in when the signed-in account should
+    /// be activated once the sheet has dismissed.
+    var onSignedIn: ((Account) -> Void)?
 
     @Environment(AppSession.self) private var session
     @Environment(MusicService.self) private var musicService
@@ -209,21 +212,37 @@ struct ServerSetupView: View {
         Task {
             do {
                 // A first sign-in on this device syncs the library (AppSession).
-                try await session.signIn(
+                let account = try await session.signIn(
                     sourceType: sourceType,
                     serverAddress: serverUrl,
                     username: username,
                     password: password,
-                    activation: mode == .addAccount ? .activateIfNoneActive : .activate
+                    activation: mode == .firstAccount ? .activate : .doNotActivate
                 )
                 isLoggingIn = false
                 if mode != .firstAccount {
+                    if shouldActivateAfterDismiss {
+                        onSignedIn?(account)
+                    }
                     dismiss()
                 }
             } catch {
                 isLoggingIn = false
                 errorMessage = Self.message(for: error)
             }
+        }
+    }
+
+    /// Sheet-hosted sign-ins activate after dismissal so the root reset never
+    /// interrupts the sheet's dismissal animation.
+    private var shouldActivateAfterDismiss: Bool {
+        switch mode {
+        case .firstAccount:
+            return false
+        case .signIn:
+            return true
+        case .addAccount:
+            return musicService.activeAccount == nil
         }
     }
 

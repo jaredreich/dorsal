@@ -49,6 +49,7 @@ final class PlaybackCoordinator {
     @ObservationIgnored private var pendingLoadTask: Task<Void, Never>?
     @ObservationIgnored private var startTask: Task<Void, Never>?
     @ObservationIgnored private var resolutionTask: Task<Void, Never>?
+    @ObservationIgnored private var interruptionProbeTask: Task<Void, Never>?
     @ObservationIgnored private var listenerTasks: [Task<Void, Never>] = []
     /// Open latency intervals, keyed by load attempt.
     @ObservationIgnored private var signposts: [Int: (kind: SignpostKind, state: OSSignpostIntervalState)] = [:]
@@ -228,6 +229,7 @@ final class PlaybackCoordinator {
         loadTask?.cancel()
         pendingLoadTask?.cancel()
         startTask?.cancel()
+        interruptionProbeTask?.cancel()
         send(.reset)
     }
 
@@ -337,6 +339,7 @@ final class PlaybackCoordinator {
             session.configure()
         case .resolveInterruptionEnd(let shouldResume, let wantsPlayback, let token):
             resolutionTask?.cancel()
+            interruptionProbeTask?.cancel()
             resolutionTask = Task { [weak self, session] in
                 let allowed = await session.resolveInterruptionEnd(shouldResume: shouldResume, wantsPlayback: wantsPlayback)
                 guard !Task.isCancelled else { return }
@@ -345,6 +348,15 @@ final class PlaybackCoordinator {
         case .cancelInterruptionResolution:
             resolutionTask?.cancel()
             resolutionTask = nil
+            interruptionProbeTask?.cancel()
+            interruptionProbeTask = nil
+        case .probeStaleInterruption(let token):
+            interruptionProbeTask?.cancel()
+            interruptionProbeTask = Task { [weak self, session] in
+                let canRecover = await session.canRecoverStaleInterruption()
+                guard !Task.isCancelled, canRecover else { return }
+                self?.send(.interruptionRecovered(token: token))
+            }
         case .addToRecentlyPlayed(let albumID):
             media.addToRecentlyPlayed(albumID: albumID)
         case .persist:

@@ -154,6 +154,28 @@ extension RealEngineTests {
         #expect((stack.engine.currentTime ?? 0) > start, "the new song is actually rendering")
     }
 
+    @Test func scenarioUncachedNextKeepsTheCurrentSongPlaying() async throws {
+        let settings = TestEnvironment.settings()
+        settings.prefetchNextSong = false
+        let stack = try await makeStack(host: "scenario-next-pending.test", settings: settings, cached: ["old1"])
+        defer { stack.tearDown() }
+
+        stack.player.play(queue: oldSongs, startIndex: 0)
+        #expect(await Self.waitUntil { stack.engine.isRendering })
+
+        stack.player.playNext()
+        for _ in 0..<5 {
+            try await Task.sleep(for: .milliseconds(100))
+            #expect(stack.engine.isRendering)
+            #expect(stack.player.currentSong?.id == "old1")
+            #expect(RealPlaybackStack.nowPlayingTitle == oldSongs[0].name)
+        }
+        #expect(await Self.waitUntil(timeout: .seconds(5)) {
+            stack.player.currentSong?.id == "old2" && stack.engine.isRendering && stack.player.isPlaying
+        })
+        #expect(RealPlaybackStack.nowPlayingTitle == oldSongs[1].name)
+    }
+
     /// The car turns off (its audio route disappears; the app goes to the
     /// background), then comes back and CarPlay connects again.
     @Test func scenarioCarOffThenReconnectPreparesThenResumes() async throws {
@@ -183,6 +205,32 @@ extension RealEngineTests {
         #expect(await Self.waitUntil { stack.engine.isRendering })
         #expect(abs(stack.player.currentTime - pausedAt) < 0.5, "resumes where it paused")
         #expect(CarPlaySongTap.evaluate(songID: "old1", snapshot: stack.player.snapshot) == .showNowPlaying)
+    }
+
+    /// The app was suspended before the interruption's ended notification
+    /// arrived. Connecting CarPlay and asking to play must not stay blocked.
+    @Test func scenarioCarOffMissedInterruptionEndRecoversOnPlay() async throws {
+        let stack = try await makeStack(host: "scenario-stale-interruption.test")
+        defer { stack.tearDown() }
+
+        stack.player.play(queue: oldSongs, startIndex: 0)
+        #expect(await Self.waitUntil { (stack.engine.currentTime ?? 0) > 1 })
+
+        RealPlaybackStack.postRouteChange(.oldDeviceUnavailable)
+        #expect(await Self.waitUntil { !stack.player.isPlaying })
+        let pausedAt = stack.player.currentTime
+        RealPlaybackStack.postEnterBackground()
+        #expect(await Self.waitUntil { !stack.engine.isLoaded })
+        RealPlaybackStack.postInterruptionBegan()
+        #expect(await Self.waitUntil { stack.player.snapshot.isInterrupted })
+
+        stack.player.carPlayConnected()
+        #expect(await Self.waitUntil { stack.engine.isLoaded && stack.player.snapshot.isPrepared })
+        #expect(!stack.engine.isRendering, "connecting doesn't autoplay")
+
+        stack.player.resume()
+        #expect(await Self.waitUntil { stack.engine.isRendering && stack.player.isPlaying })
+        #expect(abs(stack.player.currentTime - pausedAt) < 0.5)
     }
 
     /// The app was killed while the car was off; CarPlay launches it.
@@ -281,10 +329,12 @@ extension RealEngineTests {
         stack.player.play(queue: oldSongs, startIndex: 0)
         #expect(await Self.waitUntil { stack.engine.isRendering })
         stack.player.playNext()
-        #expect(stack.player.currentSong?.id == "old2")
-        #expect(await Self.waitUntil(timeout: .seconds(5)) { stack.engine.isRendering && stack.player.isPlaying })
+        #expect(stack.player.currentSong?.id == "old1")
+        #expect(await Self.waitUntil(timeout: .seconds(5)) {
+            stack.player.currentSong?.id == "old2" && stack.engine.isRendering && stack.player.isPlaying
+        })
         stack.player.playPrevious()
-        #expect(await Self.waitUntil { stack.player.currentSong?.id == "old2" || stack.player.currentSong?.id == "old1" })
-        #expect(await Self.waitUntil { stack.engine.isRendering })
+        #expect(await Self.waitUntil { stack.player.currentSong?.id == "old1" && stack.player.isPlaying })
+        #expect(stack.engine.isRendering)
     }
 }

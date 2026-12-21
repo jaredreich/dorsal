@@ -249,6 +249,22 @@ struct CarPlayRendererTests {
         #expect(!after[0].isPlaying)
     }
 
+    @Test func playingRowsUsePausePlaybackConfiguration() {
+        let renderer = makeRenderer()
+        let template = renderer.makeTemplate(model(playingID: "s1")) { _, completion in completion() }
+        let rows = items(template)
+        #expect(rows[0].isPlaying)
+        #expect(!rows[1].isPlaying)
+        if #available(iOS 26.4, *) {
+            let configuration = rows[0].playbackConfiguration
+            #expect(configuration?.preferredPresentation == CPPlaybackConfiguration.Presentation.none)
+            #expect(configuration?.playbackAction == .pause)
+            #expect(configuration?.elapsedTime == .zero)
+            #expect(configuration?.duration == .zero)
+            #expect(rows[1].playbackConfiguration == nil)
+        }
+    }
+
     @Test func identicalModelChangesNothing() {
         let renderer = makeRenderer()
         let template = renderer.makeTemplate(model()) { _, completion in completion() }

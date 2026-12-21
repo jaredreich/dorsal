@@ -4,7 +4,9 @@ struct LibraryView: View {
     @Environment(LibraryStore.self) private var library
     @Environment(PlaybackCoordinator.self) private var player
     @Environment(AppSettings.self) private var settings
+    @Environment(AppSession.self) private var session
     @State private var showSettings = false
+    @State private var pendingAccountAction: AccountSessionAction?
 
     private var selectedFilter: FilterOption {
         get { settings.selectedFilter }
@@ -164,8 +166,8 @@ struct LibraryView: View {
                     .accessibilityLabel(Text("settings.title"))
                 }
             }
-            .sheet(isPresented: $showSettings) {
-                SettingsView()
+            .sheet(isPresented: $showSettings, onDismiss: completePendingAccountAction) {
+                SettingsView(onAccountSessionAction: requestAccountAction)
             }
         }
         .onAppear {
@@ -194,6 +196,19 @@ struct LibraryView: View {
         guard !Task.isCancelled else { return }
         albumIDsWithMatchingSongs = matches
         activeQuery = query
+    }
+
+    /// Lets the sheet finish dismissing before resetting the root, so a
+    /// session-boundary transition isn't interrupted by the sheet dismissal.
+    private func requestAccountAction(_ action: AccountSessionAction) {
+        pendingAccountAction = action
+        showSettings = false
+    }
+
+    private func completePendingAccountAction() {
+        guard let action = pendingAccountAction else { return }
+        pendingAccountAction = nil
+        Task { await session.perform(action) }
     }
 
     private func removeFromRecentlyPlayed(_ album: Album) {

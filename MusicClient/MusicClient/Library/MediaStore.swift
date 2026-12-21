@@ -49,12 +49,31 @@ final class MediaStore {
         cachedFiles = Self.scanSongs(in: songsDirectory)
     }
 
-    /// Points the store at another account's folder and re-indexes it.
-    func setRoot(_ rootDirectory: URL) {
-        guard rootDirectory != self.rootDirectory else { return }
-        paths.withLock { $0 = Paths(root: rootDirectory) }
-        prepareDirectories()
-        cachedFiles = Self.scanSongs(in: songsDirectory)
+    /// Disk work needed before the store can switch to `rootDirectory`.
+    /// Prepared off the main actor because scanning a large song cache stalls
+    /// the switch transition.
+    struct PreparedRoot: Sendable {
+        fileprivate let rootDirectory: URL
+        fileprivate let cachedFiles: [String: URL]
+    }
+
+    nonisolated static func prepareRoot(_ rootDirectory: URL) async -> PreparedRoot {
+        await Task.detached(priority: .userInitiated) {
+            let fileManager = FileManager.default
+            let paths = Paths(root: rootDirectory)
+            for directory in [rootDirectory, paths.albums, paths.songs] {
+                try? fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+            }
+            return PreparedRoot(rootDirectory: rootDirectory, cachedFiles: scanSongs(in: paths.songs))
+        }.value
+    }
+
+    /// Points the store at a prepared account folder and installs its cache
+    /// index without doing file work on the main actor.
+    func applyPreparedRoot(_ prepared: PreparedRoot) {
+        guard prepared.rootDirectory != rootDirectory else { return }
+        paths.withLock { $0 = Paths(root: prepared.rootDirectory) }
+        cachedFiles = prepared.cachedFiles
         noteCachedContentChanged()
     }
 
@@ -116,7 +135,7 @@ final class MediaStore {
         cachedContentChanges.send(())
     }
 
-    private static func scanSongs(in directory: URL) -> [String: URL] {
+    private nonisolated static func scanSongs(in directory: URL) -> [String: URL] {
         let urls = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
         var files: [String: URL] = [:]
         for url in urls {

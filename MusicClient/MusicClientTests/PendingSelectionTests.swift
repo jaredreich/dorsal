@@ -45,6 +45,47 @@ struct PendingSelectionTests {
         #expect(published.allSatisfy { ($0.song?.id == "c1" || $0.song?.id == "n2") && $0.isPlaying })
     }
 
+    @Test func nextToUncachedSongKeepsCurrentPlayingUntilReady() async {
+        let rig = playingRig()
+        let stopsBefore = rig.engine.stopCount
+        let updatesBefore = rig.nowPlaying.updates.count
+
+        rig.coordinator.playNext()
+        await settle()
+        #expect(rig.media.pendingSongIDs.contains("c2"))
+        #expect(rig.engine.isRendering, "the current song keeps playing")
+        #expect(rig.engine.stopCount == stopsBefore)
+        #expect(rig.coordinator.currentSong?.id == "c1")
+        #expect(rig.coordinator.isPlaying)
+        #expect(!rig.coordinator.isLoading)
+        #expect(rig.coordinator.snapshot.pendingSong?.id == "c2")
+
+        rig.media.completeDownload("c2")
+        #expect(await waitUntil { rig.coordinator.currentSong?.id == "c2" && rig.coordinator.isPlaying })
+        #expect(rig.engine.playedSongIDs == ["c1", "c2"])
+        #expect(rig.coordinator.snapshot.pendingSong == nil)
+
+        let published = rig.nowPlaying.updates.dropFirst(updatesBefore)
+        #expect(published.allSatisfy { ($0.song?.id == "c1" || $0.song?.id == "c2") && $0.isPlaying })
+    }
+
+    @Test func previousToUncachedSongKeepsCurrentPlayingUntilReady() async {
+        let rig = Rig()
+        rig.media.cache("c2")
+        rig.coordinator.play(queue: current, startIndex: 1)
+        rig.engine.currentTime = 1
+        rig.coordinator.playPrevious()
+        await settle()
+        #expect(rig.media.pendingSongIDs.contains("c1"))
+        #expect(rig.engine.isRendering)
+        #expect(rig.coordinator.currentSong?.id == "c2")
+        #expect(rig.coordinator.snapshot.pendingSong?.id == "c1")
+
+        rig.media.completeDownload("c1")
+        #expect(await waitUntil { rig.coordinator.currentSong?.id == "c1" && rig.coordinator.isPlaying })
+        #expect(rig.engine.playedSongIDs == ["c2", "c1"])
+    }
+
     @Test func pausingWhileItDownloadsLoadsTheSelectionPaused() async {
         let rig = playingRig()
         rig.coordinator.play(queue: chosen, startIndex: 0)

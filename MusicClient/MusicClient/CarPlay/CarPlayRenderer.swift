@@ -118,12 +118,6 @@ final class CarPlayRenderer {
 
     private func makeItem(_ row: CarPlayRow, onSelect: @escaping SelectionHandler) -> CPListItem {
         let item = CPListItem(text: row.title, detailText: row.detail)
-        switch row.indicator {
-        case .none: break
-        case .leading: item.playingIndicatorLocation = .leading
-        case .trailing: item.playingIndicatorLocation = .trailing
-        }
-        item.isPlaying = row.isPlaying
         setAccessory(row.accessory, on: item)
         setImage(for: row, on: item)
         if row.kind != .message {
@@ -133,7 +127,31 @@ final class CarPlayRenderer {
                 }
             }
         }
+        // Set the indicator last: accessory and artwork updates reload the
+        // item, and the system reads the indicator placement when it's turned
+        // on.
+        switch row.indicator {
+        case .none: break
+        case .leading: item.playingIndicatorLocation = .leading
+        case .trailing: item.playingIndicatorLocation = .trailing
+        }
+        setPlaying(row.isPlaying, on: item)
         return item
+    }
+
+    private func setPlaying(_ isPlaying: Bool, on item: CPListItem) {
+        if #available(iOS 26.4, *) {
+            // CarPlay derives a row's playing indicator from its playback
+            // configuration; the legacy `isPlaying` flag no longer suffices.
+            // The playing state is exposed only through a pause action, which
+            // also draws CarPlay's subtitle pause glyph. Public API cannot
+            // separate them, so the glyph stays to keep the native indicator.
+            item.playbackConfiguration = isPlaying
+                ? CPPlaybackConfiguration(preferredPresentation: .none, playbackAction: .pause,
+                                          elapsedTime: .zero, duration: .zero)
+                : nil
+        }
+        item.isPlaying = isPlaying
     }
 
     private func applyInPlace(_ row: CarPlayRow, from old: CarPlayRow, to item: CPListItem) {

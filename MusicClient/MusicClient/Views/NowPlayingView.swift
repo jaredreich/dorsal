@@ -69,7 +69,7 @@ struct NowPlayingView: View {
                                     .opacity(player.isLoading ? 0 : 1)
 
                                 if player.isLoading {
-                                    SongDownloadIndicator(songID: player.currentSong?.id, diameter: 40)
+                                    SongDownloadIndicator(diameter: 40)
                                 }
                             }
                         }

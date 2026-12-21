@@ -10,11 +10,13 @@ struct AccountsView: View {
     }
 
     let mode: Mode
+    var onAccountSessionAction: ((AccountSessionAction) -> Void)?
 
     @Environment(AppSession.self) private var session
     @Environment(AccountStore.self) private var accounts
     @State private var signInAccount: Account?
     @State private var isAddingAccount = false
+    @State private var pendingAccountActivation: UUID?
 
     var body: some View {
         List {
@@ -23,7 +25,7 @@ struct AccountsView: View {
                     switch mode {
                     case .manage:
                         NavigationLink {
-                            AccountDetailView(accountID: account.id)
+                            AccountDetailView(accountID: account.id, onAccountSessionAction: onAccountSessionAction)
                         } label: {
                             AccountRow(account: account)
                         }
@@ -46,20 +48,30 @@ struct AccountsView: View {
         }
         .navigationTitle(mode == .picker ? LocalizedStringKey("accounts.choose") : LocalizedStringKey("accounts.title"))
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $signInAccount) { account in
-            ServerSetupView(mode: .signIn(account))
+        .sheet(item: $signInAccount, onDismiss: activatePendingAccount) { account in
+            ServerSetupView(mode: .signIn(account)) { signedIn in
+                pendingAccountActivation = signedIn.id
+            }
         }
-        .sheet(isPresented: $isAddingAccount) {
-            ServerSetupView(mode: .addAccount)
+        .sheet(isPresented: $isAddingAccount, onDismiss: activatePendingAccount) {
+            ServerSetupView(mode: .addAccount) { signedIn in
+                pendingAccountActivation = signedIn.id
+            }
         }
     }
 
     private func select(_ account: Account) {
         if accounts.isSignedIn(account.id) {
-            session.switchTo(account.id)
+            Task { await session.perform(.switchTo(account.id)) }
         } else {
             signInAccount = account
         }
+    }
+
+    private func activatePendingAccount() {
+        guard let accountID = pendingAccountActivation else { return }
+        pendingAccountActivation = nil
+        Task { await session.perform(.switchTo(accountID)) }
     }
 }
 
@@ -97,6 +109,7 @@ struct AccountRow: View {
 /// One account: its details, offline storage, and account actions.
 struct AccountDetailView: View {
     let accountID: UUID
+    var onAccountSessionAction: ((AccountSessionAction) -> Void)?
 
     @Environment(AppSession.self) private var session
     @Environment(AccountStore.self) private var accounts
@@ -105,6 +118,7 @@ struct AccountDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var storageBytes: Int?
     @State private var signInAccount: Account?
+    @State private var pendingAccountActivation: UUID?
     @State private var showClearAlert = false
     @State private var showSignOutAlert = false
     @State private var showRemoveAlert = false
@@ -142,7 +156,7 @@ struct AccountDetailView: View {
             Section {
                 if isSignedIn && !isActive {
                     Button("accounts.switch") {
-                        session.switchTo(account.id)
+                        performAccountAction(.switchTo(account.id))
                     }
                 }
                 if !isSignedIn {
@@ -170,8 +184,10 @@ struct AccountDetailView: View {
         .task(id: accountID) {
             storageBytes = await session.storageUsage(of: accountID)
         }
-        .sheet(item: $signInAccount) { account in
-            ServerSetupView(mode: .signIn(account))
+        .sheet(item: $signInAccount, onDismiss: activatePendingAccount) { account in
+            ServerSetupView(mode: .signIn(account)) { signedIn in
+                pendingAccountActivation = signedIn.id
+            }
         }
         .alert("accounts.clear_offline", isPresented: $showClearAlert) {
             Button("common.cancel", role: .cancel) {}
@@ -185,7 +201,11 @@ struct AccountDetailView: View {
         .alert("settings.account.sign_out", isPresented: $showSignOutAlert) {
             Button("common.cancel", role: .cancel) {}
             Button("settings.account.sign_out", role: .destructive) {
-                session.signOut(account.id)
+                if isActive {
+                    performAccountAction(.signOut(account.id))
+                } else {
+                    Task { await session.signOut(account.id) }
+                }
             }
         } message: {
             Text("settings.account.sign_out_alert.message")
@@ -193,11 +213,31 @@ struct AccountDetailView: View {
         .alert("accounts.remove", isPresented: $showRemoveAlert) {
             Button("common.cancel", role: .cancel) {}
             Button("accounts.remove", role: .destructive) {
-                session.remove(account.id)
-                dismiss()
+                if isActive {
+                    performAccountAction(.remove(account.id))
+                } else {
+                    Task {
+                        dismiss()
+                        await session.remove(account.id)
+                    }
+                }
             }
         } message: {
             Text("accounts.remove_alert.message")
+        }
+    }
+
+    private func activatePendingAccount() {
+        guard let accountID = pendingAccountActivation else { return }
+        pendingAccountActivation = nil
+        performAccountAction(.switchTo(accountID))
+    }
+
+    private func performAccountAction(_ action: AccountSessionAction) {
+        if let onAccountSessionAction {
+            onAccountSessionAction(action)
+        } else {
+            Task { await session.perform(action) }
         }
     }
 }

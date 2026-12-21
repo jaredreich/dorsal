@@ -36,7 +36,10 @@ enum PlaybackReducer {
 
         case .togglePlayPause:
             if state.interruption != .none {
-                return state.intent == .play ? pause(&state, context) : play(&state, context)
+                // Nothing is rendering while interrupted, so every surface shows
+                // the play control. Pressing it requests playback; an explicit
+                // pause is still available as `setIntent(.pause)`.
+                return play(&state, context)
             }
             let isPlayingOrStarting: Bool
             switch state.stage {
@@ -47,14 +50,14 @@ enum PlaybackReducer {
             return isPlayingOrStarting ? pause(&state, context) : play(&state, context)
 
         case .next:
-            guard state.queue.next() != nil else { return [] }
-            return cancelPendingSelection(&state) + startLoading(&state, intent: state.intent, startAt: nil, context)
+            guard state.queue.hasNext else { return [] }
+            return chooseQueueIndex(&state, state.queue.index + 1, context)
 
         case .previous:
             // Within the first two seconds, go to the previous song; otherwise
             // restart this one.
-            if livePosition(state, context) < 2, state.queue.previous() != nil {
-                return cancelPendingSelection(&state) + startLoading(&state, intent: state.intent, startAt: nil, context)
+            if livePosition(state, context) < 2, state.queue.hasPrevious {
+                return chooseQueueIndex(&state, state.queue.index - 1, context)
             }
             return seek(&state, to: 0, context)
 
@@ -183,6 +186,7 @@ enum PlaybackReducer {
                let time = context.engine.currentTime, time.isFinite, time > 0 {
                 state.position = time
             }
+            state.interruptionToken += 1
             state.interruption = .active
             // Clear the decoder now so a system auto-resume can't render stale audio.
             unloadIfHeld(&state)
@@ -190,13 +194,24 @@ enum PlaybackReducer {
 
         case .interruptionEnded(let shouldResume):
             guard state.interruption == .active else { return [] }
-            state.interruptionToken += 1
             state.interruption = .resolving(token: state.interruptionToken)
             return [
                 .stopEngine,
                 .persist,
                 .resolveInterruptionEnd(shouldResume: shouldResume, wantsPlayback: state.intent == .play, token: state.interruptionToken),
             ]
+
+        case .interruptionRecovered(let token):
+            guard state.interruption == .active, token == state.interruptionToken else { return [] }
+            state.interruption = .none
+            var effects: Effects = [.stopEngine, .persist]
+            if state.intent == .play, state.currentSong != nil, state.loading == nil {
+                effects += startLoading(&state, intent: .play, startAt: resumePosition(state), context, keepsSelection: true)
+            } else if state.isCarPlayConnected, state.currentSong != nil, state.loading == nil {
+                effects += startLoading(&state, intent: .pause, startAt: resumePosition(state), context,
+                                        keepsSelection: true, warm: true)
+            }
+            return effects
 
         case .interruptionResolved(let token, let resumeAllowed):
             guard case .resolving(let current) = state.interruption, current == token else { return [] }
@@ -247,10 +262,25 @@ enum PlaybackReducer {
 
         case .appDidEnterBackground, .appDidBecomeActive:
             var effects: Effects = []
-            if case .playing = state.stage, let time = context.engine.currentTime, time.isFinite {
-                state.position = time
+            var reconciledStalePlaying = false
+            if case .playing = state.stage {
+                if let time = context.engine.currentTime, time.isFinite {
+                    state.position = time
+                }
+                if !context.engine.isRendering {
+                    // The engine stopped while the process was suspended and
+                    // the event was missed; don't keep claiming to play.
+                    state.stage = .ready(.unloaded)
+                    reconciledStalePlaying = true
+                }
             }
-            effects += suspendIfPaused(&state, context)
+            if reconciledStalePlaying {
+                if context.engine.isLoaded {
+                    effects.append(.stopEngine)
+                }
+            } else {
+                effects += suspendIfPaused(&state, context)
+            }
             if event == .appDidEnterBackground {
                 effects.append(.persist)
             }
@@ -265,18 +295,44 @@ enum PlaybackReducer {
         guard songs.indices.contains(startIndex) else { return [] }
         var effects = cancelPendingSelection(&state)
         state.selectionID += 1
-        let target = songs[startIndex]
-        if intent == .play, case .playing = state.stage, state.interruption == .none,
-           target.id != state.currentSong?.id, !context.isCached(target.id) {
+        if shouldPendSelection(state, songs: songs, startIndex: startIndex, intent: intent, context) {
             // Keep playing the current song while the new one downloads.
-            state.attempt += 1
-            state.pendingSelection = PendingSelection(songs: songs, startIndex: startIndex, attempt: state.attempt)
-            return effects + [.obtainPendingFile(target, attempt: state.attempt)]
+            return effects + pendSelection(&state, songs: songs, startIndex: startIndex)
         }
         state.queue.set(songs, startIndex: startIndex)
         effects += intent == .play ? [.activateSession] : []
         effects += startLoading(&state, intent: intent, startAt: nil, context, keepsSelection: true)
         return effects
+    }
+
+    private static func chooseQueueIndex(_ state: inout PlaybackState, _ index: Int, _ context: PlaybackContext) -> Effects {
+        let songs = state.queue.songs
+        guard songs.indices.contains(index) else { return [] }
+        var effects = cancelPendingSelection(&state)
+        state.selectionID += 1
+        if shouldPendSelection(state, songs: songs, startIndex: index, intent: state.intent, context) {
+            return effects + pendSelection(&state, songs: songs, startIndex: index)
+        }
+        state.queue.jump(to: index)
+        effects += startLoading(&state, intent: state.intent, startAt: nil, context, keepsSelection: true)
+        return effects
+    }
+
+    /// A song that has to download while another is playing waits in
+    /// `pendingSelection` so the current song keeps playing until it's ready.
+    private static func shouldPendSelection(_ state: PlaybackState, songs: [Song], startIndex: Int,
+                                            intent: PlaybackIntent, _ context: PlaybackContext) -> Bool {
+        let target = songs[startIndex]
+        guard intent == .play, case .playing = state.stage,
+              state.interruption == .none, target.id != state.currentSong?.id else { return false }
+        return !context.isCached(target.id)
+    }
+
+    private static func pendSelection(_ state: inout PlaybackState, songs: [Song], startIndex: Int) -> Effects {
+        let target = songs[startIndex]
+        state.attempt += 1
+        state.pendingSelection = PendingSelection(songs: songs, startIndex: startIndex, attempt: state.attempt)
+        return [.obtainPendingFile(target, attempt: state.attempt)]
     }
 
     private static func play(_ state: inout PlaybackState, _ context: PlaybackContext) -> Effects {
@@ -288,7 +344,14 @@ enum PlaybackReducer {
                 loading.warm = false
                 state.stage = .loading(loading)
             }
-            return [.persist]
+            var effects: Effects = [.persist]
+            if case .active = state.interruption {
+                // An interrupted app may be suspended before "interruption
+                // ended" arrives, leaving playback waiting forever. An
+                // explicit play is a safe point to ask whether audio is free.
+                effects.append(.probeStaleInterruption(token: state.interruptionToken))
+            }
+            return effects
         }
         switch state.stage {
         case .loading(var loading):
@@ -367,15 +430,34 @@ enum PlaybackReducer {
     // MARK: - CarPlay
 
     private static func carPlayConnected(_ state: inout PlaybackState, _ context: PlaybackContext) -> Effects {
+        state.isCarPlayConnected = true
         // CarPlay expects this app's audio session to be active.
         var effects: Effects = [.activateSession]
         switch state.stage {
         case .playing:
+            guard context.engine.isRendering else {
+                // The process was suspended before playback could update: it
+                // still says playing, but the engine stopped. Rebuild paused.
+                if let time = context.engine.currentTime, time.isFinite, time > 0 {
+                    state.position = time
+                }
+                state.stage = .ready(.unloaded)
+                state.intent = .pause
+                effects += startLoading(&state, intent: .pause, startAt: resumePosition(state), context,
+                                        keepsSelection: true, warm: true)
+                return effects
+            }
             return effects
         case .loading(var loading):
             // Whatever is loading continues; if it ends paused, stay warm.
             loading.warm = true
             state.stage = .loading(loading)
+            return effects
+        case .ready(.loaded(_, _)) where !context.engine.isLoaded:
+            state.stage = .ready(.unloaded)
+            state.intent = .pause
+            effects += startLoading(&state, intent: .pause, startAt: resumePosition(state), context,
+                                    keepsSelection: true, warm: true)
             return effects
         case .ready(.loaded(_, let gapless)):
             // Already loaded: keep it, paused and warm. Connecting must not
@@ -394,6 +476,7 @@ enum PlaybackReducer {
     }
 
     private static func carPlayDisconnected(_ state: inout PlaybackState, _ context: PlaybackContext) -> Effects {
+        state.isCarPlayConnected = false
         switch state.stage {
         case .loading(var loading):
             loading.warm = false
@@ -452,6 +535,9 @@ enum PlaybackReducer {
             effects.append(.cancelInterruptionResolution)
         }
         effects += [.stopEngine, .obtainFile(song, attempt: state.attempt)]
+        if case .active = state.interruption {
+            effects.append(.probeStaleInterruption(token: state.interruptionToken))
+        }
         return effects
     }
 

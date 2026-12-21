@@ -170,7 +170,10 @@ final class ArtworkLoader {
     }
 
     nonisolated static func decodeImage(at url: URL) -> UIImage? {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        // CGImageSource logs a noisy IIOImageSource error for missing files.
+        // Albums without cached artwork are normal, so check first.
+        guard FileManager.default.fileExists(atPath: url.path),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         return decodeImage(source: source)
     }
 

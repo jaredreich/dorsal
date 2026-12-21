@@ -6,6 +6,8 @@ struct SettingsView: View {
         case full
     }
 
+    var onAccountSessionAction: ((AccountSessionAction) -> Void)?
+
     @Environment(MusicService.self) private var musicService
     @Environment(AppSession.self) private var session
     @Environment(\.appAccentColor) private var appAccent
@@ -133,7 +135,7 @@ struct SettingsView: View {
                 Section("settings.account.header") {
                     if let account = musicService.activeAccount {
                         NavigationLink {
-                            AccountDetailView(accountID: account.id)
+                            AccountDetailView(accountID: account.id, onAccountSessionAction: onAccountSessionAction)
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(account.username)
@@ -148,7 +150,7 @@ struct SettingsView: View {
                     }
 
                     NavigationLink {
-                        AccountsView(mode: .manage)
+                        AccountsView(mode: .manage, onAccountSessionAction: onAccountSessionAction)
                     } label: {
                         Text("settings.account.manage")
                     }
@@ -186,7 +188,7 @@ struct SettingsView: View {
                 Button("common.cancel", role: .cancel) {}
                 Button("settings.account.sign_out", role: .destructive) {
                     if let accountID = musicService.activeAccount?.id {
-                        session.signOut(accountID)
+                        performAccountAction(.signOut(accountID))
                     }
                 }
             } message: {
@@ -208,6 +210,14 @@ struct SettingsView: View {
             } message: {
                 Text("settings.sync.full_sync_alert.message")
             }
+        }
+    }
+
+    private func performAccountAction(_ action: AccountSessionAction) {
+        if let onAccountSessionAction {
+            onAccountSessionAction(action)
+        } else {
+            Task { await session.perform(action) }
         }
     }
 

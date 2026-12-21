@@ -66,6 +66,54 @@ final class LibraryIndex: Sendable {
 
     // MARK: - Location
 
+    /// Disk work needed before the index can switch to `directory`.
+    /// Prepared off the main actor so decoding a large library doesn't stall
+    /// the account transition. Damaged files are reported when the prepared
+    /// state is applied.
+    struct PreparedStorage: Sendable {
+        fileprivate let directory: URL?
+        fileprivate let albums: [Album]
+        fileprivate let songEntries: [SongSearchEntry]
+        fileprivate let corruptURLs: [URL]
+    }
+
+    func prepareStorageDirectory(_ directory: URL?) async -> PreparedStorage {
+        await Task.detached(priority: .userInitiated) {
+            guard let directory else {
+                return PreparedStorage(directory: nil, albums: [], songEntries: [], corruptURLs: [])
+            }
+            var corruptURLs: [URL] = []
+            func load<Value: Decodable>(_ type: Value.Type, from url: URL) -> Value? {
+                switch JSONFile.load(type, from: url) {
+                case .missing:
+                    return nil
+                case .loaded(let value):
+                    return value
+                case .corrupt:
+                    corruptURLs.append(url)
+                    return nil
+                }
+            }
+            let albums = load([Album].self, from: Self.albumsIndexURL(directory)) ?? []
+            let entries = load([SongSearchEntry].self, from: Self.songsIndexURL(directory)) ?? []
+            return PreparedStorage(directory: directory, albums: albums, songEntries: entries,
+                                   corruptURLs: corruptURLs)
+        }.value
+    }
+
+    /// Installs a prepared account index, replacing the previous account's
+    /// state and reporting any damaged files after the switch has committed.
+    func applyPreparedStorage(_ prepared: PreparedStorage) {
+        state.withLock { state in
+            state = State(storageDirectory: prepared.directory, albums: prepared.albums,
+                          songEntries: prepared.songEntries)
+        }
+        for url in prepared.corruptURLs {
+            JSONFile.quarantine(url)
+            corruptFiles?.report()
+        }
+    }
+
     /// Switches to another account's library and reloads the index.
     func setStorageDirectory(_ directory: URL?) {
         state.withLock { $0 = State(storageDirectory: directory) }
