@@ -4,12 +4,9 @@ import UIKit
 
 @MainActor
 protocol NowPlayingPublishing: AnyObject {
-    /// Publishes `snapshot` with the live `elapsed` position; nil song clears it.
     func update(_ snapshot: PlaybackSnapshot, elapsed: TimeInterval)
 }
 
-/// Publishes the system Now Playing info (Lock Screen, Control Center,
-/// CarPlay) from the playback snapshot.
 @MainActor
 final class NowPlayingController: NowPlayingPublishing {
     private let artworkLoader: ArtworkLoader
@@ -44,16 +41,14 @@ final class NowPlayingController: NowPlayingPublishing {
             MPNowPlayingInfoPropertyIsLiveStream: false,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: elapsed.isFinite ? max(0, elapsed) : 0,
             MPNowPlayingInfoPropertyPlaybackRate: snapshot.isPlaying ? 1.0 : 0.0,
-            // The resume rate, not the current rate. Leaving it at 1.0 keeps a
-            // paused item playable from system media controls.
+            // Keep default rate 1.0 so a paused item stays playable from system controls.
             MPNowPlayingInfoPropertyDefaultPlaybackRate: 1.0,
         ]
         if duration > 0 {
             info[MPMediaItemPropertyPlaybackDuration] = duration
         }
         if artwork?.albumID != song.albumID, let image = artworkLoader.cachedOrStoredImage(for: song.albumID) {
-            // Stored artwork is shown with the song's first update, so the
-            // Lock Screen and CarPlay never flash an empty artwork slot.
+            // Include stored artwork in the first update to avoid an empty artwork flash.
             artwork = (song.albumID, Self.makeArtwork(image))
         }
         if let artwork, artwork.albumID == song.albumID {
@@ -73,18 +68,14 @@ final class NowPlayingController: NowPlayingPublishing {
             let image = await artworkLoader.image(for: albumID)
             guard loadingArtworkForAlbumID == albumID else { return }
             loadingArtworkForAlbumID = nil
-            // Drop it if the song changed while loading.
             guard let image, let snapshot = lastSnapshot, snapshot.currentSong?.albumID == albumID else { return }
             artwork = (albumID, Self.makeArtwork(image))
             update(snapshot, elapsed: lastElapsed)
         }
     }
 
-    /// MediaPlayer calls the request handler on its own background queue, so
-    /// the handler must not be main-actor isolated: in Swift 6 a closure
-    /// written in this (main-actor) class would be, and the runtime's
-    /// isolation check would abort the app. Building it in a nonisolated
-    /// function keeps it isolation-free.
+    /// MediaPlayer invokes this on a background queue; keep it nonisolated so
+    /// Swift 6 doesn't enforce main-actor isolation and abort at runtime.
     nonisolated static func makeArtwork(_ image: UIImage) -> MPMediaItemArtwork {
         MPMediaItemArtwork(boundsSize: image.size) { _ in image }
     }

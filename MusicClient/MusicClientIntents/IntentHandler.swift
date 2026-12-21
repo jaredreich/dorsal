@@ -1,4 +1,3 @@
-//  Routes Siri intents to appropriate handlers
 
 import Intents
 

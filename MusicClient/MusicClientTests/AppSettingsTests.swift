@@ -29,7 +29,6 @@ struct AppSettingsTests {
         #expect(settings.savedPlayback == nil)
     }
 
-    /// Values written the way earlier versions wrote them must still load.
     @Test func readsExistingKeysAndEncodings() throws {
         let defaults = makeDefaults()
         let encoder = JSONEncoder()
@@ -50,7 +49,6 @@ struct AppSettingsTests {
         defaults.set(try NSKeyedArchiver.archivedData(withRootObject: color, requiringSecureCoding: false), forKey: "accentColor")
 
         let settings = makeSettings(defaults)
-        // Library state saved before accounts existed is adopted by the first account.
         let accountID = UUID()
         settings.setActiveAccount(accountID)
         #expect(settings.pinnedAlbumIDs.isEmpty)

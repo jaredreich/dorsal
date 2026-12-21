@@ -1,13 +1,8 @@
 import Foundation
 
-/// Navidrome (Subsonic API) implementation of `MusicSource`.
-///
-/// Sign in with a username and password (token + salt auth), or leave the
-/// username empty and enter an API key as the password.
 @MainActor
 final class NavidromeSource: MusicSource {
     let displayName = "Navidrome"
-    /// Subsonic has no reliable "changed since" listing, so no Quick Sync.
     let capabilities = SourceCapabilities(supportsIncrementalSync: false, supportsAPIKeySignIn: true)
 
     private let urlSession: URLSession
@@ -20,7 +15,6 @@ final class NavidromeSource: MusicSource {
         let api = NavidromeAPI(serverURL: serverURL, credentials: nil, urlSession: urlSession)
         let trimmedUsername = username.trimmingCharacters(in: .whitespaces)
         if trimmedUsername.isEmpty {
-            // API key login: the key names its user.
             let resolvedUsername = try await api.username(forAPIKey: password)
             try await api.ping(credentials: .apiKey(password))
             return SourceSession(serverURL: serverURL, username: resolvedUsername, userID: nil, credential: password)
@@ -65,12 +59,10 @@ final class NavidromeSource: MusicSource {
     }
 
     func artworkRequest(albumID: String, revision: String?, session: SourceSession) -> URLRequest? {
-        // Artwork is addressed by the album's exact coverArt value.
         guard let coverArt = revision else { return nil }
         return api(session).coverArtRequest(coverArtID: coverArt, size: 500)
     }
 
-    // MARK: - Helpers
 
     private func api(_ session: SourceSession) -> NavidromeAPI {
         NavidromeAPI(serverURL: session.serverURL, credentials: Self.credentials(session), urlSession: urlSession)

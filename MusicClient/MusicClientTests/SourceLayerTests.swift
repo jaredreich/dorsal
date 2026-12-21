@@ -60,7 +60,7 @@ struct MusicServiceTests {
         let session = try await service.authenticate(sourceType: .jellyfin, serverAddress: " 10.0.0.2:8096/ ", username: "me", password: "pw")
         #expect(source.lastAuthenticatedURL == "http://10.0.0.2:8096")
         #expect(session.serverURL == "http://10.0.0.2:8096")
-        #expect(!service.isAuthenticated) // authenticating doesn't activate
+        #expect(!service.isAuthenticated)
     }
 
     @Test func invalidAddressFailsWithoutContactingSource() async {

@@ -83,7 +83,6 @@ struct NavidromeDecodingTests {
 
 struct NavidromeAPITests {
     @Test func tokenMatchesSubsonicReferenceVector() {
-        // From the Subsonic API documentation.
         #expect(NavidromeAPI.token(password: "sesame", salt: "c19b2d") == "26719a1196d2a940705a59634eb18eab")
     }
 

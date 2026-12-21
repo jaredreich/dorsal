@@ -1,7 +1,6 @@
 import Foundation
 import UIKit
 
-/// Jellyfin implementation of `MusicSource`.
 @MainActor
 final class JellyfinSource: MusicSource {
     let displayName = "Jellyfin"
@@ -26,7 +25,6 @@ final class JellyfinSource: MusicSource {
     }
 
     func canRestore(_ session: SourceSession) -> Bool {
-        // Every Jellyfin library request is scoped to the user ID.
         session.userID != nil && !session.credential.isEmpty && !session.serverURL.isEmpty
     }
 
@@ -88,7 +86,6 @@ final class JellyfinSource: MusicSource {
         makeAPI(session).artworkRequest(itemID: albumID)
     }
 
-    // MARK: - Helpers
 
     private func makeAPI(_ session: SourceSession) -> JellyfinAPI {
         makeAPI(serverURL: session.serverURL, userID: session.userID, token: session.credential)

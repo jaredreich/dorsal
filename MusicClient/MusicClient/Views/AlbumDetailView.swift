@@ -25,8 +25,6 @@ struct AlbumDetailView: View {
         }
     }
 
-    /// The album's cached files; measuring them happens off the main thread
-    /// whenever this changes.
     private var cachedFileURLs: [URL] {
         songs.compactMap { mediaStore.cachedFileURL(for: $0.id) }
     }

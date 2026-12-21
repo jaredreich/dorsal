@@ -1,7 +1,5 @@
 import Foundation
 
-/// Serves canned HTTP responses to a URLSession, keyed by request host so
-/// parallel tests don't collide. Each test should use its own host.
 final class StubURLProtocol: URLProtocol, @unchecked Sendable {
     struct Response: Sendable {
         var statusCode: Int = 200
@@ -65,8 +63,6 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
 }
 
 extension URLRequest {
-    /// The body of a request as seen by a URLProtocol (URLSession moves the body
-    /// into a stream).
     var bodyData: Data? {
         if let httpBody { return httpBody }
         guard let stream = httpBodyStream else { return nil }

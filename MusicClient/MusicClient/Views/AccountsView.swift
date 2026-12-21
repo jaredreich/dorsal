@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// Remembered accounts. As a picker (no account signed in), tapping an account
-/// switches to it or asks for its password; when managing (from Settings),
-/// tapping opens its details.
 struct AccountsView: View {
     enum Mode {
         case picker
@@ -106,7 +103,6 @@ struct AccountRow: View {
     }
 }
 
-/// One account: its details, offline storage, and account actions.
 struct AccountDetailView: View {
     let accountID: UUID
     var onAccountSessionAction: ((AccountSessionAction) -> Void)?

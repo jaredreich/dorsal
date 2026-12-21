@@ -7,8 +7,6 @@ protocol PlaybackPersisting: AnyObject {
     func clear()
 }
 
-/// Saves the current song and position so playback can be restored after
-/// relaunch and when CarPlay connects.
 @MainActor
 final class PlaybackPersistence: PlaybackPersisting {
     private let settings: AppSettings

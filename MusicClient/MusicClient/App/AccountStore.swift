@@ -1,17 +1,10 @@
 import Foundation
 import Observation
 
-/// Remembered accounts and their credentials.
-///
-/// Accounts are keyed by an opaque UUID generated when first added. Signing in
-/// again to the same server and user reuses that UUID (and so its downloads);
-/// a different user or server gets a new one.
 @MainActor
 @Observable
 final class AccountStore {
-    /// Most recently used first.
     private(set) var accounts: [Account] = []
-    /// Accounts with stored credentials.
     private(set) var signedInAccountIDs: Set<UUID> = []
 
     @ObservationIgnored private let settings: AppSettings
@@ -37,8 +30,6 @@ final class AccountStore {
         signedInAccountIDs.contains(accountID)
     }
 
-    /// Records a successful sign-in: updates the matching account (or creates
-    /// one) and stores its credentials.
     @discardableResult
     func recordSignIn(sourceType: SourceType, session: SourceSession) -> Account {
         let username = session.username ?? ""
@@ -48,8 +39,6 @@ final class AccountStore {
             $0.matches(sourceType: sourceType, serverURL: session.serverURL, serverID: session.serverID,
                        userID: session.userID, username: username)
         }) {
-            // Same account: keep its UUID, refresh what may have changed (a new
-            // server address with the same server ID, for example).
             list[index].serverURL = session.serverURL
             list[index].serverID = session.serverID ?? list[index].serverID
             list[index].userID = session.userID ?? list[index].userID
@@ -74,14 +63,11 @@ final class AccountStore {
         reload()
     }
 
-    /// Forgets the credentials; the account and its offline content stay.
     func signOut(_ accountID: UUID) {
         credentials.clear(accountID: accountID)
         reload()
     }
 
-    /// Forgets the account entirely (credentials and library state). Deleting
-    /// its files is the caller's job.
     func remove(_ accountID: UUID) {
         credentials.clear(accountID: accountID)
         settings.removeAccountScopedValues(accountID)
@@ -89,8 +75,6 @@ final class AccountStore {
         reload()
     }
 
-    /// Turns the sign-in saved by versions before accounts existed into the
-    /// first account. Returns it, or nil when there's nothing to adopt.
     func adoptLegacySignInIfNeeded() -> Account? {
         guard settings.accounts.isEmpty, let legacy = credentials.loadLegacySession() else { return nil }
         let account = recordSignIn(sourceType: .jellyfin, session: legacy)

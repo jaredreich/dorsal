@@ -7,13 +7,6 @@ enum SongsIndexState: Equatable, Sendable {
     case indexed
 }
 
-/// Syncing the library with the server: the full sync (every album, then the
-/// song index in the background), the quick sync (only what changed), and
-/// their progress.
-///
-/// Results go into the library through `LibraryStore`'s sync operations.
-/// Every network call is followed by a generation check, so a sync started
-/// for one account never writes into another.
 @MainActor
 @Observable
 final class LibrarySync {
@@ -27,7 +20,6 @@ final class LibrarySync {
     @ObservationIgnored private let musicService: MusicService
     @ObservationIgnored private let libraryIndex: LibraryIndex
     @ObservationIgnored private let settings: AppSettings
-    /// Incremented when the account changes.
     @ObservationIgnored private var generation = 0
 
     init(musicService: MusicService, libraryIndex: LibraryIndex, settings: AppSettings) {
@@ -39,7 +31,6 @@ final class LibrarySync {
         lastIndexedDate = settings.lastIndexedDate
     }
 
-    /// Abandons any running sync and loads the active account's sync state.
     func reset() {
         generation += 1
         isSyncing = false
@@ -49,14 +40,11 @@ final class LibrarySync {
         lastIndexedDate = settings.lastIndexedDate
     }
 
-    /// Makes the next sync a full rebuild (a stored file was damaged), and
-    /// runs it now when signed in. Signed out, it runs on the next sign-in.
     func rebuildAfterDamage() {
         lastSyncDate = nil
         settings.lastSyncDate = nil
         guard musicService.isAuthenticated else { return }
         Task { [weak self] in
-            // A sync already running rewrites the files too.
             guard let self, !self.isSyncing else { return }
             Log.library.info("Rebuilding the library after a damaged file")
             try? await self.sync()
@@ -69,10 +57,7 @@ final class LibrarySync {
         }
     }
 
-    // MARK: - Full sync
 
-    /// Rechecks the whole library and removes albums deleted on the server,
-    /// then rebuilds the song index in the background.
     func sync() async throws {
         let startGeneration = generation
         isSyncing = true
@@ -127,11 +112,7 @@ final class LibrarySync {
         }
     }
 
-    // MARK: - Quick sync
 
-    /// Fetches only what changed since the last sync. Falls back to a full sync
-    /// when there hasn't been one. Only adds and updates: the source reports
-    /// what changed, not what was deleted (a full sync removes those).
     func quickSync() async throws {
         guard let lastSync = lastSyncDate else {
             try await sync()

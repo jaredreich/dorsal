@@ -2,39 +2,21 @@ import Foundation
 import Intents
 import Observation
 
-/// What changed in the library; delivered to non-view observers (CarPlay).
 enum LibraryChange: Equatable, Sendable {
-    /// The album list changed.
     case albums
-    /// The set of albums available offline changed.
     case offlineAlbums
     case recentlyPlayed
-    /// Cached songs or in-flight downloads changed.
     case downloads
-    /// A sync rewrote this album's metadata (songs, artwork, revisions).
     case albumMetadata(String)
 }
 
-/// The library as the app sees it: albums, offline availability, and the
-/// parts that change it (syncing, album downloads, Recently Played).
-///
-/// Source-neutral: talks to the backend only through `MusicService`, and to
-/// the disk only through `MediaStore` and `LibraryIndex`. Views and CarPlay
-/// use this type; the parts it's built from are:
-/// - `LibrarySync`: full and quick sync, the song index;
-/// - `AlbumDownloads`: downloaded (pinned) albums and the album download queue;
-/// - `RecentlyPlayedList`;
-/// - `SiriVocabulary`.
 @MainActor
 @Observable
 final class LibraryStore {
     private(set) var albums: [Album] = []
-    /// Albums available offline (downloaded, or with at least one cached song).
     private(set) var offlineAlbums: [Album] = []
-    /// Albums that aren't downloaded but have at least one cached song.
     private(set) var albumsWithCachedSongs: Set<String> = []
 
-    /// Changes for non-view observers.
     @ObservationIgnored let changes = ChangeBroadcaster<LibraryChange>()
 
     @ObservationIgnored let syncing: LibrarySync
@@ -49,13 +31,10 @@ final class LibraryStore {
     @ObservationIgnored let libraryIndex: LibraryIndex
     @ObservationIgnored let settings: AppSettings
 
-    /// The album list from the most recent full sync, merged over cached
-    /// metadata by `loadCachedAlbums()`. Cleared on sign-out.
     @ObservationIgnored private var serverAlbums: [Album] = []
     @ObservationIgnored private var offlineRefreshTask: Task<Void, Never>?
     @ObservationIgnored private var observationTasks: [Task<Void, Never>] = []
-    /// Incremented when the library switches accounts; background refreshes
-    /// of cached songs stop.
+    /// Incremented on account switch so old background refreshes stop.
     @ObservationIgnored private var generation = 0
 
     init(musicService: MusicService,
@@ -93,7 +72,6 @@ final class LibraryStore {
         let downloadActivity = downloader.activityChanges.stream()
 
         observationTasks = [
-            // Signing out drops the server album list.
             Task { [weak self] in
                 for await isAuthenticated in authenticationChanges where !isAuthenticated {
                     self?.serverAlbums = []
@@ -116,11 +94,7 @@ final class LibraryStore {
         ]
     }
 
-    // MARK: - Accounts
 
-    /// Drops everything belonging to the previous account and loads the active
-    /// account's library. Called after the storage roots and settings have
-    /// switched.
     func reloadForActiveAccount() {
         generation += 1
         offlineRefreshTask?.cancel()
@@ -139,7 +113,6 @@ final class LibraryStore {
         changes.send(.downloads)
     }
 
-    // MARK: - Sync status (from `syncing`)
 
     var isSyncing: Bool { syncing.isSyncing }
     var albumSyncProgress: Double { syncing.albumProgress }
@@ -150,10 +123,7 @@ final class LibraryStore {
     func sync() async throws { try await syncing.sync() }
     func quickSync() async throws { try await syncing.quickSync() }
 
-    // MARK: - Sync results
 
-    /// A full sync's album list: replaces the albums and removes what the
-    /// server no longer has.
     func applyFullAlbumList(_ fetchedAlbums: [Album]) {
         serverAlbums = fetchedAlbums
         setAlbums(fetchedAlbums)
@@ -161,7 +131,6 @@ final class LibraryStore {
         removeStaleAlbums(serverAlbumIDs: Set(fetchedAlbums.map(\.id)))
     }
 
-    /// A quick sync's changed albums: adds and updates.
     func applyChangedAlbums(_ changedAlbums: [Album]) {
         var albumsByID = Dictionary(albums.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for album in changedAlbums {
@@ -171,7 +140,6 @@ final class LibraryStore {
         libraryIndex.replaceAlbums(albums)
     }
 
-    /// Every song on the server: rewrites each album's song list.
     func applyAllSongs(_ allSongs: [Song]) {
         let songsByAlbum = Dictionary(grouping: allSongs) { $0.albumID }
         for album in albums {
@@ -182,7 +150,6 @@ final class LibraryStore {
         siriVocabulary.donateArtists(of: albums)
     }
 
-    /// Removes everything on disk for albums that are no longer on the server.
     private func removeStaleAlbums(serverAlbumIDs: Set<String>) {
         guard !serverAlbumIDs.isEmpty else { return }
         let staleAlbumIDs = mediaStore.albumIDsWithMetadata().subtracting(serverAlbumIDs)
@@ -203,15 +170,12 @@ final class LibraryStore {
         }
     }
 
-    // MARK: - Albums
 
-    /// Reloads albums from cached metadata, with the last server list on top.
     func loadCachedAlbums() {
         var albumsByID: [String: Album] = [:]
         for album in libraryIndex.albums {
             albumsByID[album.id] = album
         }
-        // Server albums take precedence.
         for album in serverAlbums {
             albumsByID[album.id] = album
         }
@@ -227,13 +191,11 @@ final class LibraryStore {
         scheduleOfflineRefresh()
     }
 
-    /// Albums for a filter, in the order that filter shows them.
     func filteredAlbums(for filter: FilterOption) -> [Album] {
         switch filter {
         case .library:
             return albums.sorted(by: Album.standardSort)
         case .latestAdded:
-            // Most recent first; albums without a date go last.
             return albums.sorted { album1, album2 in
                 guard let date1 = album1.dateAdded, let date2 = album2.dateAdded else {
                     if album1.dateAdded == nil && album2.dateAdded == nil {
@@ -244,7 +206,6 @@ final class LibraryStore {
                 return date1 > date2
             }
         case .recentlyPlayed:
-            // Recency order.
             let albumsByID = Dictionary(albums.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             return recentlyPlayed.albumIDs.compactMap { albumsByID[$0] }
         case .offline:
@@ -260,10 +221,7 @@ final class LibraryStore {
         libraryIndex.songs(inAlbum: albumID)
     }
 
-    // MARK: - Search
 
-    /// IDs of albums that match `query` only through one of their songs.
-    /// Searches the index off the main thread.
     func albumIDsMatchingSongs(query: String) async -> Set<String> {
         guard !query.isEmpty else { return [] }
         let libraryIndex = libraryIndex
@@ -290,9 +248,7 @@ final class LibraryStore {
         )
     }
 
-    // MARK: - Offline availability
 
-    /// Recomputes offline albums off the main actor. Coalesces bursts of changes.
     func scheduleOfflineRefresh() {
         offlineRefreshTask?.cancel()
         let albums = albums
@@ -320,14 +276,7 @@ final class LibraryStore {
         }
     }
 
-    // MARK: - Album metadata
 
-    /// Saves an album's metadata and reacts to what changed: replaces artwork
-    /// whose revision changed and, with `refreshCachedMedia`, re-downloads
-    /// cached songs whose media changed.
-    ///
-    /// Pass `updateIndex: false` during batch syncs and rebuild the album index
-    /// once afterwards.
     func saveAlbumMetadata(album: Album, songs: [Song], updateIndex: Bool, refreshCachedMedia: Bool) {
         let existing = mediaStore.loadAlbumMetadata(albumID: album.id)
         let artworkChanged = Self.artworkChanged(
@@ -370,9 +319,7 @@ final class LibraryStore {
         }
     }
 
-    /// Whether stored artwork must be replaced. With no previous metadata the
-    /// stored file's revision is unknown, so any stored artwork is replaced when
-    /// the album has artwork.
+    /// Whether stored artwork matches the album revision; unknown revisions replace it.
     nonisolated static func artworkChanged(from old: Album?, to new: Album, hasStoredArtwork: Bool) -> Bool {
         guard let old else {
             return hasStoredArtwork && new.artworkRevision != nil
@@ -393,8 +340,7 @@ final class LibraryStore {
         Task {
             for song in songs where generation == startGeneration {
                 do {
-                    // The old file stays until the new one arrives, so an
-                    // enqueued decoder never loses its source.
+                    // Keep the old file until its replacement arrives for active decoders.
                     _ = try await downloader.download(song, force: true)
                 } catch {
                     mediaStore.removeCachedSongs([song.id])
@@ -403,10 +349,7 @@ final class LibraryStore {
         }
     }
 
-    // MARK: - Playback
 
-    /// Makes sure the song's album metadata and artwork exist, then returns the
-    /// song's local file, downloading it first if needed.
     func prepareForPlayback(_ song: Song) async throws -> URL {
         let album: Album
         var songs: [Song]
@@ -428,7 +371,6 @@ final class LibraryStore {
         return url
     }
 
-    // MARK: - Recently played (from `recentlyPlayed`)
 
     var recentlyPlayedAlbumIDs: [String] { recentlyPlayed.albumIDs }
 
@@ -437,7 +379,6 @@ final class LibraryStore {
     func reorderRecentlyPlayed(_ albumIDs: [String]) { recentlyPlayed.reorder(albumIDs) }
     func clearRecentlyPlayed() { recentlyPlayed.clear() }
 
-    // MARK: - Downloads (from `albumDownloads`)
 
     var pinnedAlbumIDs: Set<String> { albumDownloads.pinnedAlbumIDs }
     var downloadingAlbumIDs: Set<String> { albumDownloads.downloadingAlbumIDs }
@@ -450,12 +391,10 @@ final class LibraryStore {
         mediaStore.isCached(songID: songID)
     }
 
-    /// Whether the song is downloading or waiting in an album download.
     func isDownloading(songID: String) -> Bool {
         albumDownloads.isDownloading(songID: songID)
     }
 
-    /// Fraction of the album's songs that are cached.
     func downloadProgress(albumID: String) -> Double {
         let songs = songs(forAlbumID: albumID)
         guard !songs.isEmpty else { return 0 }
@@ -463,7 +402,6 @@ final class LibraryStore {
         return Double(cached) / Double(songs.count)
     }
 
-    /// Downloads every song of the album and pins it once all are cached.
     func downloadAlbum(_ album: Album, songs: [Song]) {
         saveAlbumMetadata(album: album, songs: songs, updateIndex: true, refreshCachedMedia: false)
         artworkLoader.prefetch(albumID: album.id)
@@ -474,7 +412,6 @@ final class LibraryStore {
         albumDownloads.cancel(albumID: albumID)
     }
 
-    /// Un-downloads the album: its songs become ordinary cache.
     func removeDownload(albumID: String) {
         albumDownloads.remove(albumID: albumID)
     }
@@ -483,9 +420,7 @@ final class LibraryStore {
         albumDownloads.removeAll()
     }
 
-    // MARK: - Cache
 
-    /// Songs that belong to downloaded or downloading albums.
     private func protectedSongIDs() -> Set<String> {
         songIDs(inAlbums: albumDownloads.pinnedAlbumIDs.union(albumDownloads.downloadingAlbumIDs))
     }
@@ -500,18 +435,15 @@ final class LibraryStore {
         }
     }
 
-    /// Deletes a cached song unless it belongs to a downloaded album.
     func deleteCachedSong(songID: String) {
         guard !protectedSongIDs().contains(songID) else { return }
         mediaStore.removeCachedSongs([songID])
     }
 
-    /// Deletes every cached song that isn't part of a downloaded album.
     func clearCache() {
         mediaStore.removeCachedSongs(mediaStore.cachedSongIDs.subtracting(pinnedSongIDs()))
     }
 
-    /// Deletes artwork of albums that aren't downloaded.
     func clearArtworkCache() {
         mediaStore.deleteArtwork(exceptAlbumIDs: albumDownloads.pinnedAlbumIDs)
         artworkLoader.clearMemory()

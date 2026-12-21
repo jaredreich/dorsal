@@ -1,6 +1,5 @@
 import Observation
 
-/// The albums played most recently, newest first, saved per account.
 @MainActor
 @Observable
 final class RecentlyPlayedList {
@@ -8,7 +7,6 @@ final class RecentlyPlayedList {
 
     private(set) var albumIDs: [String]
 
-    /// Called after every change.
     @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored private let settings: AppSettings
 
@@ -17,12 +15,10 @@ final class RecentlyPlayedList {
         albumIDs = settings.recentlyPlayedAlbumIDs
     }
 
-    /// Loads the active account's list.
     func reload() {
         albumIDs = settings.recentlyPlayedAlbumIDs
     }
 
-    /// Moves the album to the front (adding it if new), keeping `limit` albums.
     func add(_ albumID: String) {
         var updated = albumIDs.filter { $0 != albumID }
         updated.insert(albumID, at: 0)

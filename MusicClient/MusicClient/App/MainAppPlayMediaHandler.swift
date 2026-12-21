@@ -1,7 +1,6 @@
 import Foundation
 import Intents
 
-/// Handles Siri play requests that iOS routes into the app.
 final class MainAppPlayMediaHandler: NSObject, INPlayMediaIntentHandling {
     private let libraryIndex: LibraryIndex
     private let player: PlaybackCoordinator
@@ -25,15 +24,11 @@ final class MainAppPlayMediaHandler: NSObject, INPlayMediaIntentHandling {
     }
 
     func handle(intent: INPlayMediaIntent, completion: @escaping (INPlayMediaIntentResponse) -> Void) {
-        // When the extension uses .continueInApp, iOS resolves mediaItems via
-        // resolveMediaItems() before reaching here.
-        // Play the pre-chosen item directly.
         if let mediaItems = intent.mediaItems, !mediaItems.isEmpty {
             handleResolvedMedia(mediaItems: mediaItems, completion: completion)
             return
         }
 
-        // No resolved items, resolution must have failed
         completion(INPlayMediaIntentResponse(code: .failure, userActivity: nil))
     }
 

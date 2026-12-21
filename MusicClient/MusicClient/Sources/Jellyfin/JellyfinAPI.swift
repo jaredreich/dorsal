@@ -1,8 +1,5 @@
 import Foundation
 
-/// Jellyfin HTTP API: request construction, authorization headers, paging and
-/// decoding. Value type with no main-actor state, so network and JSON work
-/// runs off the main thread.
 struct JellyfinAPI: Sendable {
     let serverURL: String
     let userID: String?
@@ -13,7 +10,6 @@ struct JellyfinAPI: Sendable {
 
     static let pageSize = 500
 
-    // MARK: - Requests
 
     func authorizationHeader(includeToken: Bool) -> String {
         var header = "MediaBrowser Client=\"MusicClient\", Device=\"iOS\", DeviceId=\"\(deviceID)\", Version=\"\(clientVersion)\""
@@ -36,7 +32,6 @@ struct JellyfinAPI: Sendable {
         return request
     }
 
-    /// The album's primary image, resized by the server.
     func artworkRequest(itemID: String) -> URLRequest? {
         guard var request = try? request("\(serverURL)/Items/\(itemID)/Images/Primary?maxHeight=500&quality=90&format=Jpg") else {
             return nil
@@ -56,7 +51,6 @@ struct JellyfinAPI: Sendable {
         return try? request(urlString)
     }
 
-    // MARK: - Calls
 
     func authenticate(username: String, password: String) async throws -> JellyfinAuthenticationResponse {
         struct Body: Encodable {
@@ -71,8 +65,6 @@ struct JellyfinAPI: Sendable {
         return try decode(JellyfinAuthenticationResponse.self, from: data)
     }
 
-    /// Pages through `/Users/{id}/Items` with the given query (without paging
-    /// parameters). `progress` receives the fraction of TotalRecordCount fetched.
     func pagedItems(query: String, progress: (@MainActor @Sendable (Double) -> Void)?) async throws -> [JellyfinItem?] {
         let userID = try requireUserID()
         let pageSize = Self.pageSize
@@ -118,7 +110,6 @@ struct JellyfinAPI: Sendable {
         return try decode(JellyfinItemsResponse.self, from: data).items
     }
 
-    // MARK: - Helpers
 
     private func requireUserID() throws -> String {
         guard let userID, token != nil else { throw SourceError.notSignedIn }
@@ -133,7 +124,6 @@ struct JellyfinAPI: Sendable {
         }
     }
 
-    /// Jellyfin's `MinDateLastSaved` filter value.
     static func dateParameter(_ date: Date) -> String {
         ISO8601DateFormatter().string(from: date)
     }

@@ -29,13 +29,11 @@ enum FilterOption: String, CaseIterable {
         case .library:
             return "music.note.list"
         case .latestAdded:
-            // NOTE: device-specific logic
             if #available(iOS 18.0, *) {
                 return "square.and.arrow.down.badge.clock"
             }
             return "text.line.first.and.arrowtriangle.forward"
         case .recentlyPlayed:
-            // NOTE: device-specific logic
             if #available(iOS 18.0, *) {
                 return "clock.arrow.trianglehead.counterclockwise.rotate.90"
             }

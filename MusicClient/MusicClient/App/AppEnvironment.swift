@@ -1,15 +1,7 @@
 import Foundation
 
-/// The composition root: builds every service exactly once and wires their
-/// dependencies explicitly. Nothing else constructs services.
-///
-/// `AppDelegate` creates the environment at launch, before any scene connects,
-/// so a CarPlay cold launch (no phone UI) gets the same fully built graph.
 @MainActor
 final class AppEnvironment {
-    /// The environment for this process. UIKit instantiates scene delegates
-    /// (CarPlay) itself, so they read it here; everything else receives its
-    /// dependencies through initializers or the SwiftUI environment.
     private(set) static var current: AppEnvironment?
 
     let settings: AppSettings
@@ -36,14 +28,11 @@ final class AppEnvironment {
         accounts = AccountStore(settings: settings, credentials: credentials)
         musicService = MusicService(sources: sources, settings: settings)
 
-        // The sign-in saved before accounts existed becomes the first account,
-        // and its library moves into that account's folder.
         if let adopted = accounts.adoptLegacySignInIfNeeded() {
             SharedStorage.moveLegacyLibrary(from: storageRoot, into: SharedStorage.accountRoot(adopted.id, storageRoot: storageRoot))
             settings.setActiveAccount(adopted.id)
         }
 
-        // The active account, if it's still signed in.
         var initial: (account: Account, session: SourceSession)?
         if let id = settings.activeAccountID,
            let account = accounts.account(id: id),
@@ -94,7 +83,6 @@ final class AppEnvironment {
         )
     }
 
-    /// Builds the process-wide environment. Called once by `AppDelegate`.
     static func bootstrap() -> AppEnvironment {
         if let current { return current }
         let environment = AppEnvironment()

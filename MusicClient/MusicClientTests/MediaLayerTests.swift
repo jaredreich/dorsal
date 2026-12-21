@@ -3,7 +3,6 @@ import Testing
 import UIKit
 @testable import MusicClient
 
-// MARK: - Helpers
 
 enum TestEnvironment {
     static func temporaryDirectory() -> URL {
@@ -17,7 +16,6 @@ enum TestEnvironment {
         AppSettings(defaults: UserDefaults(suiteName: "MediaLayerTests-\(UUID().uuidString)")!, groupDefaults: nil)
     }
 
-    /// A MusicService signed in to `http://<host>` through a FakeSource.
     @MainActor
     static func signedInService(host: String) async throws -> MusicService {
         let service = MusicService(sources: [.jellyfin: FakeSource()], settings: settings())
@@ -47,10 +45,8 @@ enum TestEnvironment {
     }
 }
 
-// MARK: - Models
 
 struct LegacyMetadataTests {
-    /// Metadata written by earlier versions (with raw image URLs) still decodes.
     @Test func decodesMetadataWithImageURLs() throws {
         let json = """
         {"album": {"id": "a1", "name": "Album", "artistName": "Artist", "year": 2001,
@@ -73,7 +69,6 @@ struct LegacyMetadataTests {
     }
 }
 
-// MARK: - MediaStore
 
 @MainActor
 struct MediaStoreTests {
@@ -133,7 +128,6 @@ struct MediaStoreTests {
     }
 }
 
-// MARK: - Downloader
 
 @MainActor
 struct DownloaderTests {
@@ -154,7 +148,6 @@ struct DownloaderTests {
         #expect(store.cachedFileURL(for: "s1") == url)
         #expect(downloader.activeSongIDs.isEmpty)
 
-        // Cached: no second request.
         _ = try await downloader.download(TestData.song("s1"))
         #expect(StubURLProtocol.recordedRequests(host: host).count == 1)
     }
@@ -247,7 +240,6 @@ struct DownloaderTests {
     }
 }
 
-// MARK: - ArtworkLoader
 
 @MainActor
 struct ArtworkLoaderTests {
@@ -292,7 +284,6 @@ struct ArtworkLoaderTests {
         #expect(loader.generation(for: "a1") == 1)
         #expect(loader.cachedImage(for: "a1") == nil)
         #expect(!store.hasArtwork(albumID: "a1"))
-        // Signed out with no stored file: nothing to load.
         #expect(await loader.image(for: "a1") == nil)
     }
 
@@ -346,7 +337,6 @@ actor ConcurrencyCounter {
     func exit() { current -= 1 }
 }
 
-// MARK: - LibraryStore rules
 
 struct LibraryRulesTests {
     @Test func offlineAvailability() {
@@ -367,9 +357,7 @@ struct LibraryRulesTests {
         let noRevision = Album(id: "a", name: "n", artistName: "x")
         #expect(LibraryStore.artworkChanged(from: oldRevision, to: withRevision, hasStoredArtwork: true))
         #expect(!LibraryStore.artworkChanged(from: withRevision, to: withRevision, hasStoredArtwork: true))
-        // A source that stops reporting a revision doesn't throw away artwork.
         #expect(!LibraryStore.artworkChanged(from: oldRevision, to: noRevision, hasStoredArtwork: true))
-        // No previous metadata: stored artwork of unknown revision is replaced.
         #expect(LibraryStore.artworkChanged(from: nil, to: withRevision, hasStoredArtwork: true))
         #expect(!LibraryStore.artworkChanged(from: nil, to: withRevision, hasStoredArtwork: false))
         #expect(!LibraryStore.artworkChanged(from: nil, to: noRevision, hasStoredArtwork: true))
@@ -387,7 +375,6 @@ struct LibraryRulesTests {
     }
 }
 
-// MARK: - LibraryStore behavior
 
 @MainActor
 struct LibraryStoreTests {
@@ -439,7 +426,6 @@ struct LibraryStoreTests {
         library.saveAlbumMetadata(album: album, songs: [changedSong], updateIndex: false, refreshCachedMedia: true)
         #expect(await changes.next() == .albumMetadata("a1"))
 
-        // Signed out, so the re-download fails and the stale file is removed.
         for _ in 0..<50 where library.isCached(songID: "s1") {
             try await Task.sleep(for: .milliseconds(20))
         }

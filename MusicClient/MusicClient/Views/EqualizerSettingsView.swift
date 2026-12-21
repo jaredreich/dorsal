@@ -34,7 +34,6 @@ struct EqualizerSettingsView: View {
                     isEnabled: equalizer.selectedPreset == .custom
                 )
                 .listRowInsets(EdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0))
-                // .transaction { $0.animation = nil }
 
                 Button("settings.equalizer.reset") {
                     equalizer.resetCustom()

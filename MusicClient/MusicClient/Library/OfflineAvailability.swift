@@ -1,8 +1,5 @@
-/// Which albums are available offline: downloaded albums, and albums with at
-/// least one cached song.
 struct OfflineAvailability: Equatable, Sendable {
     var albums: [Album] = []
-    /// Albums that aren't downloaded but have at least one cached song.
     var albumsWithCachedSongs: Set<String> = []
 
     static func compute(

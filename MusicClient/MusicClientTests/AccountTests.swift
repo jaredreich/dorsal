@@ -95,7 +95,6 @@ struct AccountSessionTests {
         let first = try await env.session.signIn(sourceType: .jellyfin, serverAddress: "http://music.test", username: "alice",
                                                  password: "pw", activation: .activate)
         await env.session.signOut(first.id)
-        // Same server ID and user ID, new address.
         let again = try await env.session.signIn(sourceType: .jellyfin, serverAddress: "https://music.example.com", username: "alice",
                                                  password: "pw", activation: .activate)
         #expect(again.id == first.id)
@@ -214,7 +213,6 @@ struct AccountSessionTests {
 
         let sync = Task { try await env.library.sync() }
         try await Task.sleep(for: .milliseconds(50))
-        // Bob has never synced, so switching starts his own first sync.
         await env.session.switchTo(bob.id)
         await #expect(throws: CancellationError.self) { try await sync.value }
 

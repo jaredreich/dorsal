@@ -9,11 +9,8 @@ struct Song: Identifiable, Codable, Hashable, Sendable {
     let duration: TimeInterval?
     let trackNumber: Int?
     let discNumber: Int?
-    /// Opaque, source-provided revision of the audio file. A change means a
-    /// cached copy is stale.
     let mediaTag: String?
 
-    /// Stored names predate the Swift naming; saved libraries use them.
     private enum CodingKeys: String, CodingKey {
         case id, name, artistName, albumName, duration, trackNumber, discNumber, mediaTag
         case albumID = "albumId"

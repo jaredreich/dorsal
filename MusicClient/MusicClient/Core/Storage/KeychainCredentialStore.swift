@@ -1,24 +1,19 @@
 import Foundation
 import Security
 
-/// Persists each account's `SourceSession`.
 @MainActor
 protocol CredentialStoring {
     func loadSession(for accountID: UUID) -> SourceSession?
     func save(_ session: SourceSession, for accountID: UUID)
     func clear(accountID: UUID)
-    /// The single sign-in saved by versions before accounts existed.
     func loadLegacySession() -> SourceSession?
     func clearLegacySession()
 }
 
-/// Keychain-backed credential storage: one item per account, under
-/// `account.<uuid>`.
 @MainActor
 final class KeychainCredentialStore: CredentialStoring {
     private let serviceName: String
 
-    /// Keys used before accounts existed.
     private enum LegacyKey: String, CaseIterable {
         case serverURL = "serverUrl"
         case credential = "accessToken"
@@ -65,7 +60,6 @@ final class KeychainCredentialStore: CredentialStoring {
         "account.\(accountID.uuidString)"
     }
 
-    // MARK: - Keychain
 
     private func store(_ account: String, _ data: Data) -> Bool {
         delete(account)
@@ -74,8 +68,7 @@ final class KeychainCredentialStore: CredentialStoring {
             kSecAttrService as String: serviceName,
             kSecAttrAccount as String: account,
             kSecValueData as String: data,
-            // Readable after first unlock (CarPlay and background playback need it
-            // while locked), never restored to another device from a backup.
+            // Readable after first unlock; never migrated to another device.
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
         ]
         return SecItemAdd(query as CFDictionary, nil) == errSecSuccess

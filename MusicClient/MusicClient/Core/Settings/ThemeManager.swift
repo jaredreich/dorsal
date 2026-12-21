@@ -1,11 +1,10 @@
 import Observation
 import SwiftUI
 
-/// The user's accent color, persisted in AppSettings.
 @MainActor
 @Observable
 final class ThemeManager {
-    nonisolated static let defaultAccentColor = Color(red: 170 / 255, green: 92 / 255, blue: 195 / 255) // #AA5CC3
+    nonisolated static let defaultAccentColor = Color(red: 170 / 255, green: 92 / 255, blue: 195 / 255)
 
     private(set) var accentColor: Color
 
@@ -27,7 +26,5 @@ final class ThemeManager {
 }
 
 extension EnvironmentValues {
-    /// The user's accent color. Provided at the root from ThemeManager so views
-    /// redraw when it changes.
     @Entry var appAccentColor: Color = ThemeManager.defaultAccentColor
 }

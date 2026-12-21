@@ -36,7 +36,6 @@ struct JSONFileTests {
         let url = directory.appendingPathComponent("file.json")
         try Data("garbage".utf8).write(to: url)
 
-        // Read-only readers leave the file alone.
         #expect(JSONFile.load([Int].self, from: url, corruptFiles: nil) == nil)
         #expect(FileManager.default.fileExists(atPath: url.path))
 
@@ -48,7 +47,6 @@ struct JSONFileTests {
         #expect(FileManager.default.fileExists(atPath: url.appendingPathExtension("corrupt").path))
         #expect(reports.count == 1)
 
-        // A missing file isn't a report.
         #expect(JSONFile.load([Int].self, from: url, corruptFiles: signal) == nil)
         #expect(reports.count == 1)
     }
@@ -118,7 +116,6 @@ struct CorruptLibraryRecoveryTests {
             settings: settings,
             corruptFiles: corruptFiles
         )
-        // The next sign-in sees no last sync and runs a full one.
         #expect(await eventually { settings.lastSyncDate == nil })
         #expect(library.lastSyncDate == nil)
         #expect(!library.isSyncing)

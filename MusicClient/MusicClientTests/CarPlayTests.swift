@@ -66,7 +66,7 @@ struct CarPlayBuilderTests {
         #expect(letters.first?.accessory == .disclosure)
 
         let aList = CarPlayModelBuilder.letterList("A", albums: many, playing: CarPlayPlaying(), limits: limits)
-        #expect(aList.rowCount == 385) // every 26th album
+        #expect(aList.rowCount == 385)
         #expect(aList.sections[0].rows.allSatisfy { $0.kind == .album(albumID: String($0.id.dropFirst(6))) })
         let capped = CarPlayModelBuilder.letterList("A", albums: many, playing: CarPlayPlaying(),
                                                     limits: CarPlayLimits(maximumItemCount: 100, maximumSectionCount: 50))
@@ -95,10 +95,10 @@ struct CarPlayBuilderTests {
         #expect(rows[0].detail == "1999 · 3 tracks · 6 min")
         #expect(rows[0].isPlaying && rows[0].indicator == .leading)
         #expect(rows[1].title == "1. Song s1")
-        #expect(rows[1].accessory == .none)   // cached
-        #expect(rows[2].accessory == .cloud)  // not cached
+        #expect(rows[1].accessory == .none)
+        #expect(rows[2].accessory == .cloud)
         #expect(rows[2].isPlaying && rows[2].indicator == .trailing)
-        #expect(rows[3].accessory == .none)   // fetching: CarPlay shows its spinner
+        #expect(rows[3].accessory == .none)
         #expect(!rows[1].isPlaying)
     }
 
@@ -152,9 +152,7 @@ struct CarPlayRequestOutcomeTests {
         #expect(CarPlayRequestOutcome.evaluate(requestSelection: 3, snapshot: snapshot(selection: 3, playing: true, prepared: true)) == .started)
         #expect(CarPlayRequestOutcome.evaluate(requestSelection: 3, snapshot: snapshot(selection: 3, failed: true)) == .ended)
         #expect(CarPlayRequestOutcome.evaluate(requestSelection: 3, snapshot: snapshot(selection: 3, prepared: true)) == .ended)
-        // The previous song still plays while the selection downloads.
         #expect(CarPlayRequestOutcome.evaluate(requestSelection: 3, snapshot: snapshot(selection: 3, playing: true, prepared: true, pending: true)) == .waiting)
-        // Another selection supersedes the request.
         #expect(CarPlayRequestOutcome.evaluate(requestSelection: 3, snapshot: snapshot(selection: 4, playing: true, prepared: true)) == .ended)
     }
 
@@ -309,7 +307,6 @@ struct CarPlaySongTapTests {
     @Test func tappingTheCurrentSongPlaysItUnlessItsAlreadyPlaying() {
         #expect(CarPlaySongTap.evaluate(songID: "s1", snapshot: snapshot(current: "s1", playing: true, intent: .play)) == .showNowPlaying)
         #expect(CarPlaySongTap.evaluate(songID: "s1", snapshot: snapshot(current: "s1", loading: true, intent: .play)) == .showNowPlaying)
-        // Restored after a reconnect, or paused: tapping it plays it.
         #expect(CarPlaySongTap.evaluate(songID: "s1", snapshot: snapshot(current: "s1")) == .resumeAndShowNowPlaying)
         #expect(CarPlaySongTap.evaluate(songID: "s1", snapshot: snapshot(current: "s1", loading: true)) == .resumeAndShowNowPlaying)
         #expect(CarPlaySongTap.evaluate(songID: "s2", snapshot: snapshot(current: "s1", playing: true, intent: .play)) == .play)

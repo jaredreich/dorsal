@@ -1,17 +1,13 @@
 import SwiftUI
 
-/// The floating player above the library: tap it to open Now Playing; play,
-/// pause and next work in place.
 struct MiniPlayerView: View {
     @Environment(PlaybackCoordinator.self) private var player
     @Binding var showNowPlaying: Bool
-    /// Space below the capsule (devices without a home indicator).
     var bottomPadding: CGFloat = 0
 
     @State private var touchLocation: CGPoint = .zero
     @State private var size: CGSize = .zero
 
-    /// Width kept free for the controls overlaid on the trailing edge.
     private static let controlsWidth: CGFloat = 88
 
     var body: some View {
@@ -48,7 +44,6 @@ struct MiniPlayerView: View {
             .contentShape(Capsule())
         }
         .buttonStyle(MiniPlayerCapsuleStyle(touchLocation: unitTouchLocation))
-        // The glow follows the finger; the button handles the tap.
         .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { touchLocation = $0.location })
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .accessibilityHint(Text("accessibility.show_now_playing"))
@@ -57,7 +52,6 @@ struct MiniPlayerView: View {
             controls
                 .padding(.trailing, 12)
         }
-        // The capsule has a fixed height; text grows up to what fits.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.horizontal, 20)
         .padding(.top, 10)
@@ -111,7 +105,6 @@ struct MiniPlayerView: View {
     }
 }
 
-/// The glass capsule, with a highlight under the finger while pressed.
 private struct MiniPlayerCapsuleStyle: ButtonStyle {
     var touchLocation: UnitPoint
 

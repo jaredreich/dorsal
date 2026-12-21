@@ -1,17 +1,11 @@
 import CryptoKit
 import Foundation
 
-/// The Subsonic API as served by Navidrome: authentication parameters,
-/// request construction, paging and error mapping. Value type; network work
-/// and decoding run off the main thread.
-///
-/// Authentication goes in the query string (Subsonic has no header auth), so
-/// request URLs carry credentials and must only be logged redacted.
+/// Navidrome's Subsonic API client. Authentication lives in query items, so
+/// request URLs contain credentials and must only be logged redacted.
 struct NavidromeAPI: Sendable {
     enum Credentials: Sendable, Equatable {
-        /// `u` + `t` (md5(password + salt)) + `s`.
         case token(username: String, token: String, salt: String)
-        /// OpenSubsonic API key.
         case apiKey(String)
     }
 
@@ -31,7 +25,6 @@ struct NavidromeAPI: Sendable {
         (0..<12).map { _ in String(format: "%x", Int.random(in: 0..<16)) }.joined()
     }
 
-    // MARK: - Requests
 
     func url(_ endpoint: String, _ parameters: [URLQueryItem] = [], credentials override: Credentials? = nil) throws -> URL {
         guard var components = URLComponents(string: "\(serverURL)/rest/\(endpoint)") else {
@@ -57,8 +50,7 @@ struct NavidromeAPI: Sendable {
     }
 
     func streamRequest(songID: String) -> URLRequest? {
-        // Original files in v1; transcoding would need an explicit format the
-        // audio engine supports (Navidrome's default downsampling is Opus).
+        // Request original files; default server transcoding is Opus, unsupported by the engine.
         guard let url = try? url("stream", [URLQueryItem(name: "id", value: songID), URLQueryItem(name: "format", value: "raw")]) else {
             return nil
         }
@@ -74,20 +66,17 @@ struct NavidromeAPI: Sendable {
         return request
     }
 
-    // MARK: - Calls
 
     func ping(credentials: Credentials) async throws {
         _ = try await call("ping", [], credentials: credentials, as: SubsonicEmpty.self, requirePayload: false)
     }
 
-    /// The username an API key belongs to.
     func username(forAPIKey key: String) async throws -> String {
         let info = try await call("tokenInfo", [], credentials: .apiKey(key), as: SubsonicTokenInfo.self)
         guard let username = info?.username, !username.isEmpty else { throw SourceError.unexpectedResponse }
         return username
     }
 
-    /// Every album, alphabetically, in pages of `pageSize`.
     func allAlbums(progress: (@MainActor @Sendable (Double) -> Void)?) async throws -> [SubsonicAlbum?] {
         var albums: [SubsonicAlbum?] = []
         var offset = 0
@@ -111,8 +100,6 @@ struct NavidromeAPI: Sendable {
         return albums
     }
 
-    /// Every song, via an empty `search3` query paged by `songOffset`. There's
-    /// no total, so progress is an estimate until the last page.
     func allSongs(progress: (@MainActor @Sendable (Double) -> Void)?) async throws -> [SubsonicSong?] {
         var songs: [SubsonicSong?] = []
         var offset = 0
@@ -142,15 +129,12 @@ struct NavidromeAPI: Sendable {
         try await call("getAlbum", [URLQueryItem(name: "id", value: id)], as: SubsonicAlbumDetail.self)
     }
 
-    /// Progress for paged listings: exact with a total; otherwise approaching 1
-    /// as pages arrive, and 1 after a short (last) page.
     static func fraction(done: Int, total: Int?, lastPageCount: Int) -> Double {
         if lastPageCount < pageSize { return 1 }
         if let total, total > 0 { return min(1, Double(done) / Double(total)) }
         return Double(done) / Double(done + pageSize)
     }
 
-    // MARK: - Transport
 
     private func call<P: Decodable & Sendable>(_ endpoint: String, _ parameters: [URLQueryItem], credentials override: Credentials? = nil,
                                                as type: P.Type, requirePayload: Bool = true) async throws -> P? {
@@ -170,8 +154,7 @@ struct NavidromeAPI: Sendable {
             throw SourceError.serverUnreachable
         }
         guard let httpResponse = response as? HTTPURLResponse else { throw SourceError.unexpectedResponse }
-        // Subsonic reports most failures in the body with HTTP 200, but some
-        // servers and proxies use HTTP statuses.
+        // Subsonic reports most errors in HTTP 200 bodies; some proxies use HTTP status.
         let envelope = try? JSONDecoder().decode(SubsonicEnvelope<P>.self, from: data)
         if let envelope, !envelope.response.isOK {
             throw Self.error(for: envelope.response.error)
@@ -185,9 +168,7 @@ struct NavidromeAPI: Sendable {
         return (envelope.response.payload, total)
     }
 
-    /// Subsonic error codes: 40 wrong credentials, 41 token auth unsupported
-    /// (LDAP users), 42–44 API key problems, 50 not authorized; others are
-    /// server-side failures.
+    /// Subsonic errors: 40 credentials, 41 token auth unsupported, 42–44 API key, 50 unauthorized.
     static func error(for dto: SubsonicErrorDTO?) -> SourceError {
         switch dto?.code {
         case 40, 41, 42, 43, 44, 50: return .invalidCredentials

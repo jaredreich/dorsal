@@ -2,27 +2,15 @@ import Foundation
 import Observation
 import os
 
-/// Downloads song audio into the MediaStore with a background URLSession.
-///
-/// - One URLSession task per song, however many callers wait for it.
-/// - Each caller's wait is cancelled by cancelling its own task; the download
-///   keeps going for any other caller (and is still cached when it finishes).
-/// - `cancel(songID:)` stops the download and fails every waiter.
-/// - Every terminal path (success, HTTP error, transport error, cancellation,
-///   file-move failure) resumes every waiter exactly once.
 @MainActor
 @Observable
 final class Downloader: NSObject {
     static let backgroundSessionIdentifier = "com.jaredreich.download"
 
-    /// Songs with a download task in flight.
     private(set) var activeSongIDs: Set<String> = []
 
-    /// Sends whenever `activeSongIDs` changes.
     @ObservationIgnored let activityChanges = ChangeBroadcaster<Void>()
 
-    /// Set by the app delegate when iOS relaunches the app for background
-    /// session events; called once they've all been delivered.
     @ObservationIgnored var backgroundSessionCompletionHandler: (() -> Void)?
 
     @ObservationIgnored private let musicService: MusicService
@@ -47,8 +35,6 @@ final class Downloader: NSObject {
         super.init()
     }
 
-    /// Creates the background session so iOS can deliver events for downloads
-    /// that finished while the app wasn't running.
     func resumeBackgroundSession() {
         _ = urlSession
     }
@@ -57,9 +43,6 @@ final class Downloader: NSObject {
         activeSongIDs.contains(songID)
     }
 
-    /// Returns the cached file, downloading it first if needed. With `force`,
-    /// downloads a fresh copy even when one is cached (the old file stays in
-    /// place until the new one has arrived).
     func download(_ song: Song, force: Bool = false) async throws -> URL {
         let songID = song.id
         if tasks[songID] == nil {
@@ -79,21 +62,18 @@ final class Downloader: NSObject {
         return try await wait(for: songID)
     }
 
-    /// Stops every download (account switch or sign-out).
     func cancelAll() {
         for songID in Array(tasks.keys) {
             cancel(songID: songID)
         }
     }
 
-    /// Stops the song's download and fails everyone waiting for it.
     func cancel(songID: String) {
         guard let task = tasks.removeValue(forKey: songID) else { return }
         task.cancel()
         finish(songID, with: .failure(CancellationError()))
     }
 
-    // MARK: - Waiting
 
     private func wait(for songID: String) async throws -> URL {
         let waiterID = UUID()
@@ -102,7 +82,6 @@ final class Downloader: NSObject {
                 if Task.isCancelled {
                     continuation.resume(throwing: CancellationError())
                 } else if tasks[songID] == nil, let cached = mediaStore.cachedFileURL(for: songID) {
-                    // Finished between the caller's check and now.
                     continuation.resume(returning: cached)
                 } else if tasks[songID] == nil {
                     continuation.resume(throwing: DownloadError.failed)
@@ -141,17 +120,13 @@ final class Downloader: NSObject {
         }
     }
 
-    // MARK: - Delegate results (main actor)
 
-    /// Whether `taskIdentifier` is the song's current task (not a cancelled or
-    /// replaced one).
     private func isCurrent(songID: String, taskIdentifier: Int) -> Bool {
         tasks[songID]?.taskIdentifier == taskIdentifier
     }
 
     fileprivate func didDownload(songID: String, taskIdentifier: Int, to url: URL) {
-        // Always index the file: after a background relaunch, finished downloads
-        // arrive for tasks this launch never started.
+        // Index after background relaunch too; finished tasks may predate this launch.
         mediaStore.registerCachedFile(url, songID: songID)
         guard isCurrent(songID: songID, taskIdentifier: taskIdentifier) else { return }
         finish(songID, with: .success(url))
@@ -169,23 +144,18 @@ final class Downloader: NSObject {
 }
 
 enum DownloadError: Error, Equatable {
-    /// Not signed in, or the source couldn't build a request.
     case noRequest
-    /// The server answered with a non-success status.
     case httpStatus(Int)
-    /// The download ended without a file.
     case failed
 }
 
-// MARK: - URLSessionDownloadDelegate
 
 extension Downloader: URLSessionDownloadDelegate {
     nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
         guard let songID = downloadTask.taskDescription else { return }
         let taskIdentifier = downloadTask.taskIdentifier
 
-        // URLSession reports HTTP error responses as successful downloads; the
-        // body is an error page, not audio. Fail instead of caching it.
+        // URLSession treats HTTP error bodies as successful downloads; reject them.
         if let httpResponse = downloadTask.response as? HTTPURLResponse,
            !(200..<300).contains(httpResponse.statusCode) {
             let statusCode = httpResponse.statusCode

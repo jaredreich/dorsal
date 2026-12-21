@@ -1,30 +1,19 @@
 import AVFoundation
 import Foundation
 import os
-// SFBAudioEngine predates Sendable annotations; this adapter is the only
-// place its types cross isolation boundaries.
 @preconcurrency import SFBAudioEngine
 
-/// `PlaybackEngine` backed by SFBAudioEngine. The only file that imports it.
-///
-/// SFBAudioEngine handles some audio session events itself: after an
-/// interruption that ends with "should resume", and after a configuration
-/// change, it restarts its AVAudioEngine and restores its own playing state.
-/// This adapter reports those as ordinary `renderingChanged` /
-/// `configurationChanged` events and lets the coordinator decide; the
-/// coordinator stops any rendering it didn't ask for. Delegate callbacks
-/// arrive on SFBAudioEngine's threads and are forwarded in order through one
-/// AsyncStream.
+/// `PlaybackEngine` backed by SFBAudioEngine. SFBAudioEngine restarts its
+/// AVAudioEngine after interruptions and configuration changes; report those
+/// as events and let the coordinator stop any rendering it didn't request.
+/// Delegate callbacks are serialized through one AsyncStream.
 @MainActor
 final class SFBPlaybackEngine: NSObject, PlaybackEngine {
     let events: AsyncStream<EngineEvent>
     private let continuation: AsyncStream<EngineEvent>.Continuation
 
     private let player = AudioPlayer()
-    /// Set once in init and only used to wire the processing graph, including
-    /// from SFBAudioEngine's graph-reconfiguration callback.
     nonisolated private let equalizerNode: UncheckedSendable<AVAudioUnitEQ>
-    /// Decoder → song ID, read from delegate callbacks.
     nonisolated private let songIDs = OSAllocatedUnfairLock(initialState: [ObjectIdentifier: String]())
 
     init(equalizerNode: AVAudioUnitEQ) {
@@ -48,8 +37,7 @@ final class SFBPlaybackEngine: NSObject, PlaybackEngine {
 
     func play(url: URL, songID: String, startAt: TimeInterval?) throws {
         let decoder = try makeDecoder(url: url, songID: songID)
-        // SFBAudioEngine starts an enqueued decoder from its current frame, so
-        // positioning it first avoids starting at 0 and then seeking.
+        // Position first; SFBAudioEngine otherwise starts an enqueued decoder from its frame.
         let positioned = startAt.map { position(decoder, at: $0) } ?? true
         try player.play(decoder)
         if !positioned, let startAt {
@@ -57,8 +45,6 @@ final class SFBPlaybackEngine: NSObject, PlaybackEngine {
         }
     }
 
-    /// Opens `decoder` and seeks it to `seconds`. Returns false if that isn't
-    /// possible (the caller seeks after starting instead).
     private func position(_ decoder: AudioDecoder, at seconds: TimeInterval) -> Bool {
         guard seconds > 0 else { return true }
         do {

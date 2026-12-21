@@ -30,8 +30,6 @@ struct ModelTests {
     }
 }
 
-/// Renamed properties keep their stored JSON names, so libraries, indexes and
-/// saved playback written by earlier versions still load.
 struct StoredKeyTests {
     private func keys<T: Encodable>(_ value: T) throws -> Set<String> {
         let object = try JSONSerialization.jsonObject(with: JSONEncoder().encode(value)) as? [String: Any]
@@ -56,7 +54,6 @@ struct LibraryFormatTests {
     @Test func unknownArtistIsADisplayFallback() {
         #expect(LibraryFormat.artist("Band") == "Band")
         #expect(LibraryFormat.artist("") == String(localized: "general.unknown_artist"))
-        // Libraries synced by earlier versions stored the English text.
         #expect(LibraryFormat.artist("Unknown Artist") == String(localized: "general.unknown_artist"))
     }
 

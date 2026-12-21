@@ -12,13 +12,10 @@ enum RemoteCommand: Equatable, Sendable {
 
 @MainActor
 protocol RemoteCommandHandling: AnyObject {
-    /// `handler` returns false when there's nothing to act on.
     func register(handler: @escaping @MainActor (RemoteCommand) -> Bool)
     func updateAvailability(_ snapshot: PlaybackSnapshot)
 }
 
-/// Lock Screen, Control Center, headphone and CarPlay transport controls.
-/// Forwards commands to the coordinator; never touches the engine or session.
 @MainActor
 final class RemoteCommandController: RemoteCommandHandling {
     private let center = MPRemoteCommandCenter.shared()
@@ -28,7 +25,6 @@ final class RemoteCommandController: RemoteCommandHandling {
         guard !isRegistered else { return }
         isRegistered = true
 
-        // MPRemoteCommandCenter calls handlers on the main thread.
         func add(_ command: MPRemoteCommand, _ makeCommand: @escaping @MainActor (MPRemoteCommandEvent) -> RemoteCommand?) {
             command.addTarget { event in
                 MainActor.assumeIsolated {

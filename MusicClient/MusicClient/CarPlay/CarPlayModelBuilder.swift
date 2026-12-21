@@ -1,7 +1,5 @@
 import Foundation
 
-/// Builds CarPlay list models from library and playback state. Pure, so every
-/// rule about what CarPlay shows is testable.
 enum CarPlayModelBuilder {
     struct Strings {
         var title: (FilterOption) -> String = { $0.localizedString }
@@ -14,11 +12,7 @@ enum CarPlayModelBuilder {
         var appName = String(localized: "general.app_name")
     }
 
-    // MARK: - Tabs
 
-    /// A library tab. Library and Offline group albums by artist initial; if
-    /// that won't fit CarPlay's limits, they show an A–Z index instead, each
-    /// letter opening its albums.
     static func tab(_ filter: FilterOption, albums: [Album], playing: CarPlayPlaying,
                     limits: CarPlayLimits, strings: Strings = Strings()) -> CarPlayListModel {
         let title = strings.title(filter)
@@ -50,7 +44,6 @@ enum CarPlayModelBuilder {
         }
     }
 
-    /// Albums whose artist starts with `letter` (from the A–Z index).
     static func letterList(_ letter: String, albums: [Album], playing: CarPlayPlaying,
                            limits: CarPlayLimits) -> CarPlayListModel {
         let matching = albums.filter { initial(of: $0) == letter }
@@ -66,10 +59,7 @@ enum CarPlayModelBuilder {
         ])
     }
 
-    // MARK: - Album detail
 
-    /// An album: a Play row, then its songs (one section per disc when there's
-    /// more than one).
     static func albumDetail(_ album: Album, songs: [Song], playing: CarPlayPlaying, isCached: (String) -> Bool,
                             pendingSongID: String?, limits: CarPlayLimits, strings: Strings = Strings()) -> CarPlayListModel {
 
@@ -84,8 +74,7 @@ enum CarPlayModelBuilder {
         )
 
         func songRow(_ song: Song, number: Int) -> CarPlayRow {
-            // A selected song that's downloading shows CarPlay's spinner, so no
-            // accessory competes with it.
+            // Downloading rows show the native spinner; no accessory competes with it.
             let accessory: CarPlayRow.Accessory = song.id == pendingSongID || isCached(song.id) ? .none : .cloud
             return CarPlayRow(
                 id: "song:\(song.id)",
@@ -119,7 +108,6 @@ enum CarPlayModelBuilder {
         return CarPlayListModel(title: album.name, sections: sections)
     }
 
-    // MARK: - Rows
 
     static func albumRow(_ album: Album, playing: CarPlayPlaying) -> CarPlayRow {
         CarPlayRow(
@@ -137,16 +125,12 @@ enum CarPlayModelBuilder {
         CarPlayRow(id: "random", kind: .randomAlbum, title: strings.randomAlbum, placeholderSymbol: "dice")
     }
 
-    // MARK: - Grouping
 
-    /// The section letter for an album: its artist's first letter, or "#".
     static func initial(of album: Album) -> String {
         let first = album.artistName.prefix(1).uppercased()
         return first.rangeOfCharacter(from: .letters) != nil ? first : "#"
     }
 
-    /// Albums grouped by initial, groups in order with "#" (unknown artists,
-    /// and names not starting with a letter) last, albums in their given order.
     static func groupedByInitial(_ albums: [Album]) -> [(letter: String, albums: [Album])] {
         Dictionary(grouping: albums, by: initial(of:))
             .sorted { first, second in

@@ -2,7 +2,6 @@ import Foundation
 import Testing
 @testable import MusicClient
 
-/// Drives the pure reducer the way the coordinator does.
 private struct Harness {
     var state = PlaybackState()
     var cached: Set<String> = []
@@ -24,7 +23,6 @@ private struct Harness {
     var attempt: Int { state.attempt }
     var snapshot: PlaybackSnapshot { PlaybackSnapshot(state) }
 
-    /// Plays `songs` from `index` and completes the load and engine start.
     mutating func startPlaying(_ songs: [Song], at index: Int = 0) {
         send(.playQueue(songs, startIndex: index, intent: .play))
         send(.fileReady(attempt: attempt, url))
@@ -122,7 +120,6 @@ private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", t
         #expect(h.state.phase == .failed)
         #expect(h.state.intent == .pause)
         #expect(h.snapshot.preparationFailed)
-        // Playing again retries.
         let effects = h.send(.setIntent(.play))
         #expect(effects.contains(.obtainFile(songs[0], attempt: 2)))
     }
@@ -265,7 +262,6 @@ private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", t
         h.engine.currentTime = 5
         #expect(h.send(.seek(-3)) == [.seekEngine(0), .persist])
         h.engine.currentTime = 0
-        // Already there: nothing to do.
         #expect(h.send(.seek(0.05)).isEmpty)
     }
 
@@ -289,7 +285,6 @@ private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", t
         #expect(h.state.phase == .ready)
         #expect(h.state.intent == .pause)
         #expect(h.state.position == 61)
-        // Never replaces a current song.
         h.send(.restore(songs, index: 0, position: 0))
         #expect(h.state.currentSong == songs[2])
     }
@@ -321,7 +316,6 @@ private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", t
         #expect(h.state.phase == .ready)
         #expect(h.state.position == 33)
         #expect(h.state.intent == .play)
-        // Play rebuilds.
         #expect(h.send(.setIntent(.play)).contains(.obtainFile(songs[0], attempt: 2)))
     }
 
@@ -403,7 +397,6 @@ private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", t
         let effects = h.send(.interruptionResolved(token: 1, resumeAllowed: false))
         #expect(effects == [.stopEngine, .persist])
         #expect(h.state.intent == .pause)
-        // The next explicit play works immediately.
         #expect(h.send(.setIntent(.play)).contains(.obtainFile(songs[0], attempt: 2)))
     }
 
@@ -607,7 +600,6 @@ private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", t
         #expect(h.send(.engineStarted(attempt: 1)) == [.persist])
         #expect(h.state.phase == .ready)
         #expect(h.state.isEngineLoaded)
-        // Recently Played isn't touched by a paused prepare.
     }
 
     @Test func connectingWhilePlayingOnlyActivates() {
@@ -677,10 +669,7 @@ struct PlaybackQueueTests {
     }
 }
 
-/// A warm engine (loaded and paused for CarPlay) stays loaded until CarPlay
-/// disconnects or the user plays or pauses.
 @Suite struct PlaybackWarmEngineTests {
-    /// Restored, connected, started paused and warm.
     private func warmHarness() -> Harness {
         var h = Harness()
         h.cached = ["s1"]
@@ -704,10 +693,8 @@ struct PlaybackQueueTests {
 
     @Test func survivesEngineReconfiguration() {
         var h = warmHarness()
-        // The car's route comes up: the engine reconfigures, still paused.
         #expect(h.send(.engineConfigurationChanged) == [])
         #expect(h.state.keepsEngineWarm)
-        // If it restarted rendering by itself, only the rendering stops.
         h.engine.isRendering = true
         #expect(h.send(.engineConfigurationChanged) == [.pauseEngine])
         #expect(h.send(.engineRenderingChanged) == [.pauseEngine])
@@ -729,7 +716,6 @@ struct PlaybackQueueTests {
         var h = warmHarness()
         #expect(h.send(.carPlayDisconnected) == [.stopEngine, .persist])
         #expect(h.state.stage == .ready(.unloaded))
-        // Without CarPlay, a paused loaded engine is suspended as before.
         #expect(h.send(.carPlayDisconnected) == [])
     }
 

@@ -2,7 +2,6 @@ import Foundation
 import Testing
 @testable import MusicClient
 
-// MARK: - Fakes
 
 @MainActor
 final class FakeEngine: PlaybackEngine {
@@ -97,7 +96,6 @@ final class FakeMedia: PlaybackMediaProviding {
     func addToRecentlyPlayed(albumID: String) { recentlyPlayed.append(albumID) }
     func songs(forAlbumID albumID: String) -> [Song] { albums[albumID] ?? [] }
 
-    /// Finishes a pending download.
     func completeDownload(_ songID: String) {
         cache(songID)
         for continuation in pending.removeValue(forKey: songID) ?? [] {
@@ -107,7 +105,6 @@ final class FakeMedia: PlaybackMediaProviding {
 
     var pendingSongIDs: Set<String> { Set(pending.keys) }
 
-    /// Fails a pending download.
     func failDownload(_ songID: String) {
         for continuation in pending.removeValue(forKey: songID) ?? [] {
             continuation.resume(throwing: URLError(.notConnectedToInternet))
@@ -156,7 +153,6 @@ struct Rig {
     }
 }
 
-/// Lets queued tasks (stream listeners, download completions) run.
 @MainActor
 func settle(_ iterations: Int = 20) async {
     for _ in 0..<iterations {
@@ -176,7 +172,6 @@ func waitUntil(timeout: Duration = .seconds(2), _ condition: () -> Bool) async -
 
 private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", track: number) }
 
-// MARK: - Tests
 
 @MainActor
 struct PlaybackCoordinatorTests {
@@ -246,7 +241,6 @@ struct PlaybackCoordinatorTests {
         rig.session.activationFailuresRemaining = 3
         rig.coordinator.play(queue: songs, startIndex: 0)
         #expect(!rig.coordinator.isPlaying)
-        // Retries back off 120, 240, 360 ms.
         #expect(await waitUntil(timeout: .seconds(3)) { rig.coordinator.isPlaying })
         #expect(rig.engine.playedSongIDs == ["s1"])
     }
@@ -257,7 +251,7 @@ struct PlaybackCoordinatorTests {
         rig.session.activationFailuresRemaining = 99
         rig.coordinator.play(queue: songs, startIndex: 0)
         #expect(await waitUntil(timeout: .seconds(3)) { rig.coordinator.snapshot.preparationFailed })
-        #expect(rig.session.activateCount == 6) // one up-front activation + five tries
+        #expect(rig.session.activateCount == 6)
         #expect(rig.coordinator.currentSong == songs[0])
     }
 
@@ -326,7 +320,6 @@ struct PlaybackCoordinatorTests {
         rig.coordinator.play(queue: songs, startIndex: 0)
         rig.coordinator.pause()
         let stops = rig.engine.stopCount
-        // SFBAudioEngine restarting itself after an interruption.
         rig.engine.isLoaded = true
         rig.engine.isRendering = true
         rig.engine.emit(.renderingChanged)

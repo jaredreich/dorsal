@@ -2,17 +2,12 @@ import SwiftUI
 
 struct ServerSetupView: View {
     enum Mode: Equatable {
-        /// No accounts yet; the new account becomes active.
         case firstAccount
-        /// Adding another account (from Settings); the active account stays.
         case addAccount
-        /// Signing back in to a remembered, signed-out account.
         case signIn(Account)
     }
 
     var mode: Mode = .firstAccount
-    /// Called after a sheet-hosted sign-in when the signed-in account should
-    /// be activated once the sheet has dismissed.
     var onSignedIn: ((Account) -> Void)?
 
     @Environment(AppSession.self) private var session
@@ -61,7 +56,6 @@ struct ServerSetupView: View {
                             }
                         }
                         .pickerStyle(.segmented)
-                        // Signing back in keeps the account's source.
                         .disabled(isLoggingIn || isSigningInToExistingAccount)
                     }
                     .padding(.horizontal, 40)
@@ -174,7 +168,6 @@ struct ServerSetupView: View {
         }
     }
 
-    /// Sources this build can sign in to, in a stable order.
     private var availableSourceTypes: [SourceType] {
         SourceType.allCases.filter { musicService.source(for: $0) != nil }
     }
@@ -188,7 +181,6 @@ struct ServerSetupView: View {
         return false
     }
 
-    /// Some sources accept an API key in place of username and password.
     private var allowsAPIKeySignIn: Bool {
         musicService.source(for: sourceType)?.capabilities.supportsAPIKeySignIn ?? false
     }
@@ -211,7 +203,6 @@ struct ServerSetupView: View {
 
         Task {
             do {
-                // A first sign-in on this device syncs the library (AppSession).
                 let account = try await session.signIn(
                     sourceType: sourceType,
                     serverAddress: serverUrl,
@@ -233,8 +224,7 @@ struct ServerSetupView: View {
         }
     }
 
-    /// Sheet-hosted sign-ins activate after dismissal so the root reset never
-    /// interrupts the sheet's dismissal animation.
+    /// Activate sheet-hosted sign-ins after dismissal so the root reset doesn't interrupt it.
     private var shouldActivateAfterDismiss: Bool {
         switch mode {
         case .firstAccount:

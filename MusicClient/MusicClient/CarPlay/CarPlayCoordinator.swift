@@ -1,28 +1,13 @@
 import CarPlay
 import Foundation
 
-/// Runs the CarPlay interface: connection lifecycle, the tab bar, pushed album
-/// and letter lists, navigation to Now Playing, and playback requests made
-/// from CarPlay.
-///
-/// CarPlay is a presentation layer: it reads the library and the playback
-/// snapshot and sends playback commands; it never decides playback policy.
 @MainActor
 final class CarPlayCoordinator: NSObject {
-    /// A playback request made by tapping a row.
     private struct PendingRequest {
-        /// The playback selection this request made. A different selection
-        /// means the request was superseded.
         let selection: Int
-        /// Releases the row's spinner. Nil once called, or when the song was
-        /// cached and no spinner was shown.
         var completion: (() -> Void)?
-        /// The song whose row shows the spinner (song rows only).
         let spinnerSongID: String?
-        /// The template the request was made from.
         weak var origin: CPTemplate?
-        /// Open Now Playing when playback starts, if the user is still on
-        /// `origin`.
         var opensNowPlaying: Bool
     }
 
@@ -58,8 +43,6 @@ final class CarPlayCoordinator: NSObject {
     private var hasReceivedInitialTabSelection = false
     private var isObservingNowPlaying = false
     private var pendingRequest: PendingRequest?
-    /// Open Now Playing when playback starts after connecting, unless the user
-    /// navigates first.
     private var opensNowPlayingAfterConnect = false
 
     init(musicService: MusicService, library: LibraryStore, player: PlaybackCoordinator, artworkLoader: ArtworkLoader) {
@@ -70,7 +53,6 @@ final class CarPlayCoordinator: NSObject {
         super.init()
     }
 
-    // MARK: - Lifecycle
 
     func connect(_ interfaceController: CPInterfaceController) {
         let state = UIApplication.shared.applicationState.rawValue
@@ -79,17 +61,14 @@ final class CarPlayCoordinator: NSObject {
         interfaceController.delegate = self
         opensNowPlayingAfterConnect = true
 
-        // Build from current state before subscribing, so no initial update
-        // can reset the root.
+        // Build before observing so the first update cannot reset the root.
         setUpRoot(animated: true)
         startObserving()
 
-        // Registered once per connection; removed on disconnect.
         CPNowPlayingTemplate.shared.add(self)
         isObservingNowPlaying = true
 
-        // Activates the session and prepares the last song paused, unless the
-        // phone is already playing. Never autoplays.
+        // Prepare the last song paused and warm; connecting never autoplays.
         player.carPlayConnected()
     }
 
@@ -131,7 +110,6 @@ final class CarPlayCoordinator: NSObject {
     private func handle(_ change: Change) {
         switch change {
         case .authentication:
-            // Signing in or out on the phone is a session change: rebuild the root.
             setUpRoot(animated: true)
         case .playback:
             resolvePendingRequest()
@@ -142,7 +120,6 @@ final class CarPlayCoordinator: NSObject {
         }
     }
 
-    // MARK: - Root
 
     private var limits: CarPlayLimits {
         CarPlayLimits(maximumItemCount: Int(CPListTemplate.maximumItemCount),
@@ -189,7 +166,6 @@ final class CarPlayCoordinator: NSObject {
         interfaceController?.setRootTemplate(tabBar, animated: animated, completion: nil)
     }
 
-    // MARK: - Models
 
     private func tabModel(_ filter: FilterOption, playing: CarPlayPlaying) -> CarPlayListModel {
         CarPlayModelBuilder.tab(filter, albums: library.filteredAlbums(for: filter), playing: playing, limits: limits)
@@ -212,9 +188,7 @@ final class CarPlayCoordinator: NSObject {
         }
     }
 
-    // MARK: - Refreshing
 
-    /// Coalesces changes delivered together into one refresh.
     private func scheduleRefresh() {
         guard !isRefreshScheduled else { return }
         isRefreshScheduled = true
@@ -240,9 +214,7 @@ final class CarPlayCoordinator: NSObject {
         }
     }
 
-    /// Section replacement only works on templates CarPlay is displaying.
-    /// Hidden templates keep their old rows (and any in-place changes are held
-    /// for the next visible refresh).
+    /// Replace sections only while visible; hidden templates retain rows until refreshed.
     private func refreshTab(_ filter: FilterOption, _ template: CPListTemplate,
                             playing: CarPlayPlaying, forceVisible: Bool = false) {
         let isVisible = forceVisible
@@ -251,9 +223,7 @@ final class CarPlayCoordinator: NSObject {
                         allowReplacingSections: isVisible, onSelect: selectionHandler)
     }
 
-    /// Pushed lists replace their sections only while on top and not showing
-    /// a spinner; otherwise that waits until they're visible again (in-place
-    /// changes still apply).
+    /// Defer pushed-list replacement while covered or showing a spinner.
     private func refreshPushed(_ template: CPListTemplate, playing: CarPlayPlaying, forceVisible: Bool = false) {
         guard let entry = pushed[ObjectIdentifier(template)] else { return }
         let isVisible = forceVisible || interfaceController?.topTemplate === template
@@ -272,7 +242,6 @@ final class CarPlayCoordinator: NSObject {
         { [weak self] row, completion in self?.select(row, completion: completion) }
     }
 
-    // MARK: - Selection
 
     private func select(_ row: CarPlayRow, completion: @escaping () -> Void) {
         switch row.kind {
@@ -336,7 +305,6 @@ final class CarPlayCoordinator: NSObject {
         interfaceController?.pushTemplate(template, animated: true, completion: nil)
     }
 
-    // MARK: - Playback requests
 
     private func beginPlayback(_ songs: [Song], startIndex: Int, spinnerSongID: String?, completion: @escaping () -> Void) {
         finishPendingRequest()
@@ -346,8 +314,7 @@ final class CarPlayCoordinator: NSObject {
         let origin = interfaceController?.topTemplate
         player.play(queue: songs, startIndex: startIndex)
 
-        // Keep the row's completion pending while the song downloads so CarPlay
-        // shows its native spinner on that row.
+        // Keep the row pending while downloading so CarPlay shows its spinner.
         pendingRequest = PendingRequest(
             selection: player.snapshot.selectionID,
             completion: needsDownload ? completion : nil,
@@ -362,8 +329,6 @@ final class CarPlayCoordinator: NSObject {
         scheduleRefresh()
     }
 
-    /// Resolves the pending request from the playback snapshot: started,
-    /// failed, ended paused, or superseded by a newer load.
     private func resolvePendingRequest() {
         guard let request = pendingRequest else { return }
         let outcome = CarPlayRequestOutcome.evaluate(requestSelection: request.selection, snapshot: player.snapshot)
@@ -379,7 +344,6 @@ final class CarPlayCoordinator: NSObject {
         scheduleRefresh()
     }
 
-    /// Releases any spinner without navigating.
     private func finishPendingRequest() {
         guard let request = pendingRequest else { return }
         pendingRequest = nil
@@ -409,7 +373,6 @@ final class CarPlayCoordinator: NSObject {
     }
 }
 
-// MARK: - CarPlay delegates
 
 extension CarPlayCoordinator: CPTabBarTemplateDelegate {
     func tabBarTemplate(_ tabBarTemplate: CPTabBarTemplate, didSelect selectedTemplate: CPTemplate) {
@@ -445,7 +408,6 @@ extension CarPlayCoordinator: CPInterfaceControllerDelegate {
             let key = ObjectIdentifier(template)
             if self.pushed[key] != nil,
                self.interfaceController?.templates.contains(where: { $0 === template }) != true {
-                // Popped.
                 self.pushed[key] = nil
                 self.renderer.forget(template)
             }
@@ -458,7 +420,6 @@ extension CarPlayCoordinator: CPInterfaceControllerDelegate {
 extension CarPlayCoordinator: CPNowPlayingTemplateObserver {
     nonisolated func nowPlayingTemplateUpNextButtonTapped(_ nowPlayingTemplate: CPNowPlayingTemplate) {
         Task { @MainActor in
-            // "View Album": open the current song's album.
             guard let albumID = self.player.currentSong?.albumID, let album = self.library.album(id: albumID) else { return }
             self.push(.album(album))
         }

@@ -1,14 +1,9 @@
 import Network
 import Observation
 
-/// Whether the device currently has a usable network path. One monitor for
-/// the app, owned by AppEnvironment; views read `isOffline` from the
-/// environment.
 @MainActor
 @Observable
 final class NetworkMonitor {
-    /// False until the first path update says otherwise, so nothing is
-    /// disabled before the monitor has reported.
     private(set) var isOffline = false
 
     @ObservationIgnored private let monitor = NWPathMonitor()

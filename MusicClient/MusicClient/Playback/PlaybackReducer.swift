@@ -1,25 +1,10 @@
 import Foundation
 
-/// All playback decisions. A pure function of the current state, an event and
-/// facts sampled from the engine, returning the work to do.
-///
-/// Rules worth knowing:
-/// - Results carry the load `attempt` that requested them; anything from an
-///   older attempt is ignored. That's what makes superseded loads, late
-///   downloads and interrupted starts harmless.
-/// - The engine is only started for a paused song when it must stay warm
-///   (CarPlay). Otherwise a paused song stays unloaded, so preparing it never
-///   activates the audio session or interrupts other apps.
-/// - A warm engine stays loaded until CarPlay disconnects or the user plays or
-///   pauses: app lifecycle events and engine reconfiguration don't unload it,
-///   because CarPlay shows Now Playing only for the app holding audio.
-/// - Pausing stops the engine rather than leaving it paused: a paused
-///   AVAudioEngine still makes iOS treat the app as playing. The session stays
-///   active so Now Playing and remote commands stay with this app.
-/// - Any rendering the reducer didn't ask for (SFBAudioEngine restarts its
-///   engine after interruptions and configuration changes) is stopped.
-/// - Choosing a song that must be downloaded while another plays keeps the
-///   current song playing until the file is ready (`pendingSelection`).
+/// Pure playback reducer: state, event and engine facts -> effects.
+/// Results carry an attempt; stale attempts are ignored. Pausing stops the
+/// engine because a paused AVAudioEngine still counts as playing. Only a warm
+/// CarPlay engine stays loaded; unexpected SFBAudioEngine restarts are stopped.
+/// A song chosen while another plays keeps playing until its download is ready.
 enum PlaybackReducer {
     typealias Effects = [PlaybackEffect]
 
@@ -36,9 +21,7 @@ enum PlaybackReducer {
 
         case .togglePlayPause:
             if state.interruption != .none {
-                // Nothing is rendering while interrupted, so every surface shows
-                // the play control. Pressing it requests playback; an explicit
-                // pause is still available as `setIntent(.pause)`.
+                // While interrupted, the play control requests playback; explicit pause still cancels.
                 return play(&state, context)
             }
             let isPlayingOrStarting: Bool
@@ -54,8 +37,6 @@ enum PlaybackReducer {
             return chooseQueueIndex(&state, state.queue.index + 1, context)
 
         case .previous:
-            // Within the first two seconds, go to the previous song; otherwise
-            // restart this one.
             if livePosition(state, context) < 2, state.queue.hasPrevious {
                 return chooseQueueIndex(&state, state.queue.index - 1, context)
             }
@@ -107,7 +88,6 @@ enum PlaybackReducer {
             }
             guard let loading = state.loading, loading.attempt == attempt, let song = state.currentSong else { return [] }
             if state.interruption != .none || (state.intent == .pause && !loading.warm) {
-                // Nothing to start yet; the song is current and ready to play.
                 state.stage = .ready(.unloaded)
                 state.position = loading.startAt ?? 0
                 return [.persist]
@@ -116,8 +96,6 @@ enum PlaybackReducer {
 
         case .fileFailed(let attempt), .engineStartFailed(let attempt):
             if let pending = state.pendingSelection, pending.attempt == attempt {
-                // The selection still becomes current, showing the failure
-                // (playing it retries), as if it had been chosen directly.
                 state.pendingSelection = nil
                 state.queue.set(pending.songs, startIndex: pending.startIndex)
                 state.attempt += 1
@@ -170,14 +148,11 @@ enum PlaybackReducer {
             guard state.interruption == .none, state.loading == nil, state.currentSong != nil else { return [] }
             state.stage = .ready(.unloaded)
             if state.pendingSelection != nil {
-                // The current song ended before the selection's download: move
-                // to the selection now and wait for it there.
                 return applyPendingSelection(&state, context)
             }
             if state.queue.next() != nil {
                 return startLoading(&state, intent: state.intent, startAt: nil, context)
             }
-            // End of the queue: stop on the first song, paused.
             state.queue.jump(to: 0)
             return startLoading(&state, intent: .pause, startAt: nil, context)
 
@@ -238,8 +213,7 @@ enum PlaybackReducer {
                 return [.activateSession]
             }
             if oldDeviceUnavailable && state.intent == .play {
-                // Headphones unplugged or the car disconnected: pause, like
-                // the system apps do.
+                // Unplugged or car disconnected: pause, matching system apps.
                 return pause(&state, context)
             }
             return suspendIfPaused(&state, context)
@@ -268,8 +242,7 @@ enum PlaybackReducer {
                     state.position = time
                 }
                 if !context.engine.isRendering {
-                    // The engine stopped while the process was suspended and
-                    // the event was missed; don't keep claiming to play.
+                    // Suspension stopped the engine without an event; don't claim playing.
                     state.stage = .ready(.unloaded)
                     reconciledStalePlaying = true
                 }
@@ -288,7 +261,6 @@ enum PlaybackReducer {
         }
     }
 
-    // MARK: - Commands
 
     private static func playQueue(_ state: inout PlaybackState, _ songs: [Song], startIndex: Int,
                                   intent: PlaybackIntent, _ context: PlaybackContext) -> Effects {
@@ -296,7 +268,6 @@ enum PlaybackReducer {
         var effects = cancelPendingSelection(&state)
         state.selectionID += 1
         if shouldPendSelection(state, songs: songs, startIndex: startIndex, intent: intent, context) {
-            // Keep playing the current song while the new one downloads.
             return effects + pendSelection(&state, songs: songs, startIndex: startIndex)
         }
         state.queue.set(songs, startIndex: startIndex)
@@ -318,8 +289,6 @@ enum PlaybackReducer {
         return effects
     }
 
-    /// A song that has to download while another is playing waits in
-    /// `pendingSelection` so the current song keeps playing until it's ready.
     private static func shouldPendSelection(_ state: PlaybackState, songs: [Song], startIndex: Int,
                                             intent: PlaybackIntent, _ context: PlaybackContext) -> Bool {
         let target = songs[startIndex]
@@ -338,7 +307,6 @@ enum PlaybackReducer {
     private static func play(_ state: inout PlaybackState, _ context: PlaybackContext) -> Effects {
         guard state.currentSong != nil else { return [] }
         if state.interruption != .none {
-            // Resume as soon as the interruption ends.
             state.intent = .play
             if case .loading(var loading) = state.stage {
                 loading.warm = false
@@ -346,9 +314,7 @@ enum PlaybackReducer {
             }
             var effects: Effects = [.persist]
             if case .active = state.interruption {
-                // An interrupted app may be suspended before "interruption
-                // ended" arrives, leaving playback waiting forever. An
-                // explicit play is a safe point to ask whether audio is free.
+                // A missed interruption end can leave playback waiting; probe on explicit play.
                 effects.append(.probeStaleInterruption(token: state.interruptionToken))
             }
             return effects
@@ -363,9 +329,8 @@ enum PlaybackReducer {
             state.intent = .play
             return []
         case .idle, .ready, .failed:
-            // Rebuild rather than resuming a paused engine in place: a warm
-            // paused engine can report running without rendering after a
-            // route change.
+            // Rebuild instead of resuming: a warm paused engine can report running
+            // without rendering after a route change.
             return [.activateSession] + startLoading(&state, intent: .play, startAt: resumePosition(state), context, keepsSelection: true)
         }
     }
@@ -409,12 +374,10 @@ enum PlaybackReducer {
         case .playing, .ready(.loaded):
             return [.seekEngine(target), .persist]
         case .loading(var loading):
-            // Applied when the engine starts.
             loading.startAt = target > 0 ? target : nil
             state.stage = .loading(loading)
             return [.persist]
         case .idle, .ready(.unloaded), .failed:
-            // The next start begins at `position`.
             return [.persist]
         }
     }
@@ -427,17 +390,14 @@ enum PlaybackReducer {
         return [.clearEnqueued] + prefetchIfNeeded(&state, context)
     }
 
-    // MARK: - CarPlay
 
     private static func carPlayConnected(_ state: inout PlaybackState, _ context: PlaybackContext) -> Effects {
         state.isCarPlayConnected = true
-        // CarPlay expects this app's audio session to be active.
         var effects: Effects = [.activateSession]
         switch state.stage {
         case .playing:
             guard context.engine.isRendering else {
-                // The process was suspended before playback could update: it
-                // still says playing, but the engine stopped. Rebuild paused.
+                // Suspended before state caught up: engine stopped despite playing stage; rebuild paused.
                 if let time = context.engine.currentTime, time.isFinite, time > 0 {
                     state.position = time
                 }
@@ -449,7 +409,6 @@ enum PlaybackReducer {
             }
             return effects
         case .loading(var loading):
-            // Whatever is loading continues; if it ends paused, stay warm.
             loading.warm = true
             state.stage = .loading(loading)
             return effects
@@ -460,15 +419,13 @@ enum PlaybackReducer {
                                     keepsSelection: true, warm: true)
             return effects
         case .ready(.loaded(_, let gapless)):
-            // Already loaded: keep it, paused and warm. Connecting must not
-            // autoplay.
+            // Already loaded: keep paused and warm; connecting never autoplays.
             state.intent = .pause
             state.stage = .ready(.loaded(warm: true, gapless: gapless))
             return effects + (context.engine.isRendering ? [.pauseEngine, .persist] : [.persist])
         case .idle, .ready(.unloaded), .failed:
             guard state.currentSong != nil else { return effects }
-            // Load the song paused and keep the engine warm so the car shows
-            // it as Now Playing. Connecting must not autoplay.
+            // Load paused and warm so the car shows Now Playing; connecting never autoplays.
             effects += startLoading(&state, intent: .pause, startAt: resumePosition(state), context,
                                     keepsSelection: true, warm: true)
             return effects
@@ -483,7 +440,6 @@ enum PlaybackReducer {
             state.stage = .loading(loading)
             return []
         case .ready(.loaded(warm: true, _)):
-            // Nothing needs the paused engine any more.
             state.stage = .ready(.unloaded)
             return [.stopEngine, .persist]
         case .idle, .ready, .playing, .failed:
@@ -491,10 +447,7 @@ enum PlaybackReducer {
         }
     }
 
-    // MARK: - Loading
 
-    /// Makes the pending selection the queue and loads it with the current
-    /// intent (a pause meanwhile is respected). Keeps the selection ID.
     private static func applyPendingSelection(_ state: inout PlaybackState, _ context: PlaybackContext) -> Effects {
         guard let pending = state.pendingSelection else { return [] }
         state.pendingSelection = nil
@@ -504,17 +457,12 @@ enum PlaybackReducer {
         return effects
     }
 
-    /// Drops a pending selection (another song was chosen, or playback
-    /// stopped). Its download continues in the background and is cached.
     private static func cancelPendingSelection(_ state: inout PlaybackState) -> Effects {
         guard state.pendingSelection != nil else { return [] }
         state.pendingSelection = nil
         return [.cancelPendingFile]
     }
 
-    /// Starts loading the current song. Unless `keepsSelection` (the load
-    /// belongs to a selection already counted), this is a new selection.
-    /// `warm`: end paused with the engine loaded (CarPlay).
     private static func startLoading(_ state: inout PlaybackState, intent: PlaybackIntent, startAt: TimeInterval?,
                                      _ context: PlaybackContext, keepsSelection: Bool = false, warm: Bool = false) -> Effects {
         guard let song = state.currentSong else { return [] }
@@ -530,7 +478,6 @@ enum PlaybackReducer {
         state.duration = song.duration ?? 0
         var effects: Effects = []
         if case .resolving = state.interruption {
-            // A new selection ends the wait for the interruption to settle.
             state.interruption = .none
             effects.append(.cancelInterruptionResolution)
         }
@@ -549,7 +496,6 @@ enum PlaybackReducer {
         state.position = loading.startAt ?? 0
 
         if state.interruption != .none {
-            // An interruption began while starting.
             state.stage = .ready(.unloaded)
             return [.stopEngine, .persist]
         }
@@ -565,13 +511,11 @@ enum PlaybackReducer {
             state.stage = .ready(.loaded(warm: true, gapless: GaplessState()))
             return context.engine.isRendering ? [.pauseEngine, .persist] : [.persist]
         case .pause:
-            // Paused while starting.
             state.stage = .ready(.unloaded)
             return [.pauseEngine, .stopEngine, .persist]
         }
     }
 
-    // MARK: - Engine events
 
     private static func engineRenderingChanged(_ state: inout PlaybackState, _ context: PlaybackContext) -> Effects {
         if context.engine.isRendering {
@@ -581,7 +525,7 @@ enum PlaybackReducer {
                 || state.currentSong == nil
             if unexpected {
                 if case .ready(.loaded(warm: true, let gapless)) = state.stage, state.interruption == .none {
-                    // A warm engine stays loaded; only the rendering stops.
+                    // Warm engine stays loaded; only rendering stops.
                     state.stage = .ready(.loaded(warm: true, gapless: gapless))
                     return [.pauseEngine]
                 }
@@ -598,7 +542,6 @@ enum PlaybackReducer {
             return [.persist] + prefetchIfNeeded(&state, context)
         }
 
-        // Stopped rendering on its own.
         if case .playing(let gapless) = state.stage {
             if let time = context.engine.currentTime, time.isFinite, time > 0 {
                 state.position = time
@@ -615,12 +558,10 @@ enum PlaybackReducer {
             return engineRenderingChanged(&state, context)
         }
         if case .ready(.loaded(warm: true, _)) = state.stage, state.interruption == .none {
-            // The car's audio route coming up reconfigures the engine. A warm
-            // paused engine stays loaded (only rendering is stopped).
+            // Route change keeps a warm paused engine loaded; only rendering stops.
             return context.engine.isRendering ? [.pauseEngine] : []
         }
-        // Only playback the reducer started may continue after the engine
-        // reconfigures itself.
+        // Stop playback the reducer didn't start if the engine restarts itself.
         unloadIfHeld(&state)
         return [.stopEngine]
     }
@@ -642,9 +583,6 @@ enum PlaybackReducer {
         return [.addToRecentlyPlayed(albumID: next.albumID), .persist] + prefetchIfNeeded(&state, context)
     }
 
-    /// Downloads or enqueues the next song once per current song. Cached songs
-    /// are always enqueued for gapless playback; the prefetch setting only
-    /// controls downloading.
     private static func prefetchIfNeeded(_ state: inout PlaybackState, _ context: PlaybackContext) -> Effects {
         guard case .playing(var gapless) = state.stage,
               let current = state.currentSong,
@@ -662,7 +600,6 @@ enum PlaybackReducer {
         return [.prefetch(next)]
     }
 
-    /// Stops a paused engine unless it's meant to stay warm.
     private static func suspendIfPaused(_ state: inout PlaybackState, _ context: PlaybackContext) -> Effects {
         guard state.currentSong != nil, context.engine.isLoaded else { return [] }
         switch state.stage {
@@ -676,10 +613,7 @@ enum PlaybackReducer {
         }
     }
 
-    // MARK: - Helpers
 
-    /// The engine no longer holds the song: playing and loaded-paused become
-    /// unloaded-ready. Loading, idle and failed are unchanged.
     private static func unloadIfHeld(_ state: inout PlaybackState) {
         switch state.stage {
         case .playing, .ready(.loaded):
@@ -702,10 +636,7 @@ enum PlaybackReducer {
         }
     }
 
-    // MARK: - Positions
 
-    /// The current position: the engine's while it holds the song, otherwise
-    /// the last captured one.
     static func livePosition(_ state: PlaybackState, _ context: PlaybackContext) -> TimeInterval {
         if state.isEngineLoaded, let time = context.engine.currentTime, time.isFinite {
             return max(0, time)

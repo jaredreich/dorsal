@@ -1,13 +1,9 @@
 import Foundation
 import Intents
 
-/// Chooses what to play for a Siri request ("play <album>", "play <song> by
-/// <artist>", "play some music") from the local library index. Used by the
-/// Siri extension and by the app when iOS routes the request there.
 struct SiriMediaResolver: Sendable {
     let index: LibraryIndex
 
-    /// What a request resolved to.
     enum Choice: Equatable, Sendable {
         case album(Album)
         case song(Song)
@@ -26,7 +22,6 @@ struct SiriMediaResolver: Sendable {
         }
     }
 
-    /// The album or song to play, or nil when nothing matches.
     func choose(_ mediaSearch: INMediaSearch) -> Choice? {
         let mediaType = mediaSearch.mediaType
         let mediaTypeIsOther = mediaType != .artist && mediaType != .album && mediaType != .song
@@ -82,24 +77,16 @@ struct SiriMediaResolver: Sendable {
         var songToPlay: Song?
 
         if !songQuery.isEmpty {
-            // A specific song.
             songToPlay = songs.first
         } else if !albumQuery.isEmpty {
-            // A specific album, no specific song.
             albumToPlay = albums.first
         } else if !artistQuery.isEmpty && otherQuery.isEmpty {
             if mediaType == .song {
-                // An artist, "any song".
                 songToPlay = songs.randomElement()
             } else {
-                // An artist, "any album" or nothing more specific.
                 albumToPlay = albums.randomElement()
             }
         } else if !otherQuery.isEmpty {
-            // Searchable but not specific: search everything, preferring
-            // artist, then album, then song. Artists can have self-titled
-            // albums (play a random album by the artist); albums can have
-            // self-titled songs (play the album).
             let songsMatch = index.songs(inAlbums: albums).filter { LibraryIndex.matches($0.name, otherQuery) }
             let albumsMatch = albums.filter { LibraryIndex.matches($0.name, otherQuery) }
             let albumsMatchByArtist = albums.filter { LibraryIndex.matches($0.artistName, otherQuery) }
@@ -112,12 +99,9 @@ struct SiriMediaResolver: Sendable {
                 songToPlay = songsMatch.first
             }
         } else {
-            // Nothing specific at all.
             if mediaType == .song {
-                // "Any song".
                 songToPlay = songs.randomElement()
             } else {
-                // "Any music", "any album" or "any artist".
                 albumToPlay = albums.randomElement()
             }
         }
@@ -128,7 +112,6 @@ struct SiriMediaResolver: Sendable {
     }
 
     private func mediaItem(type: INMediaItemType, id: String, name: String, artist: String, albumID: String) -> INMediaItem {
-        // Artwork the app has stored for the album (shared app group), if any.
         let artwork = index.storedArtworkData(albumID: albumID).map { INImage(imageData: $0) }
         return INMediaItem(identifier: id, title: name, type: type, artwork: artwork, artist: artist)
     }

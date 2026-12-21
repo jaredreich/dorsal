@@ -12,7 +12,6 @@ struct MusicClientApp: App {
     }
 }
 
-/// Injects the app's services into the SwiftUI environment.
 private struct RootView: View {
     let environment: AppEnvironment
 
@@ -31,9 +30,7 @@ private struct RootView: View {
             .environment(environment.networkMonitor)
             .environment(environment.themeManager)
             .environment(\.appAccentColor, environment.themeManager.accentColor)
-            // Handle manual Siri app selection via NSUserActivity handoff.
-            // When the user picks this app from Siri's app list, iOS delivers
-            // the intent as a user activity instead of through the extension.
+            // Siri app selection arrives as NSUserActivity, not through the extension.
             .onContinueUserActivity(NSStringFromClass(INPlayMediaIntent.self)) { userActivity in
                 guard let intent = userActivity.interaction?.intent as? INPlayMediaIntent else { return }
                 let handler = environment.makePlayMediaHandler()

@@ -1,14 +1,8 @@
 import Foundation
 
-// Response shapes for the Jellyfin API. Decoding is deliberately lenient: a
-// field with an unexpected type decodes as nil instead of failing the item, and
-// an item that can't be decoded is skipped instead of failing the page. Mapping
-// into app models (and deciding which fields are required) happens in
-// JellyfinMapper.
+// Lenient DTOs: bad fields decode as nil and undecodable items are skipped; mappers decide required fields.
 
 struct JellyfinItemsResponse: Decodable, Sendable {
-    /// Raw items; `nil` entries failed to decode. Kept so paging can count every
-    /// item the server returned.
     let items: [JellyfinItem?]
     let totalRecordCount: Int?
 

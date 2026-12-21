@@ -8,8 +8,7 @@ struct AlbumArtView: View {
     @State private var loadedImage: UIImage?
 
     var body: some View {
-        // Prefer what the last load produced; on first appearance, use the memory
-        // cache synchronously so known artwork never flashes a placeholder.
+        // Prefer the last loaded image and use cached artwork synchronously to avoid flashes.
         let image = loadedImage ?? artworkLoader.cachedImage(for: albumID)
         Group {
             if let image {
@@ -22,7 +21,6 @@ struct AlbumArtView: View {
         }
         .frame(width: size, height: size)
         .clipShape(.rect(cornerRadius: 8))
-        // Reloads when the album changes or its artwork is invalidated by a sync.
         .task(id: "\(albumID)#\(artworkLoader.generation(for: albumID))") {
             guard !albumID.isEmpty else {
                 loadedImage = nil

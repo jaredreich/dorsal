@@ -3,8 +3,6 @@ import Foundation
 import Testing
 @testable import MusicClient
 
-/// Exercises the real SFBAudioEngine adapter with generated audio files, in
-/// the simulator. Timings here are simulator timings, not device timings.
 @MainActor
 @Suite(.serialized)
 struct RealEngineTests {
@@ -88,9 +86,6 @@ struct RealEngineTests {
         engine.stop()
     }
 
-    /// The resume path rebuilds the engine (stop on pause, then open the file
-    /// positioned at the saved time). Measures it against the plan's targets.
-    /// Time is measured until the position advances, i.e. audio is rendering.
     @Test func startAndResumeLatency() async throws {
         try Self.activateSession()
         let engine = SFBPlaybackEngine(equalizerNode: AVAudioUnitEQ(numberOfBands: 10))
@@ -107,8 +102,6 @@ struct RealEngineTests {
         let firstStart = try await timeToAudio(seekTo: nil)
         var resumes: [Duration] = []
         for _ in 0..<5 {
-            // A user pause: the coordinator pauses and stops the engine, and
-            // play comes some time later.
             try? await Task.sleep(for: .milliseconds(200))
             engine.pause()
             engine.stop()
@@ -119,8 +112,6 @@ struct RealEngineTests {
         let worstResume = resumes.max()!
         let report = "simulator: first start \(firstStart), resume (rebuild, positioned decoder) worst of 5 \(worstResume), all \(resumes)\n"
         try? Data(report.utf8).write(to: URL(fileURLWithPath: "/tmp/musicclient-latency.txt"))
-        // The device target is 100 ms; the simulator measures 70–95 ms with
-        // noise, so this guards against regressions without flaking.
         #expect(worstResume < .milliseconds(200))
         #expect(firstStart < .milliseconds(200))
     }

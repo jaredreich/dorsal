@@ -1,10 +1,7 @@
 import Foundation
 
-// Response shapes for the Subsonic API as served by Navidrome. Decoding is
-// lenient like the other sources' DTOs: odd field types decode as nil, undecodable
-// items are skipped, and required fields are decided in NavidromeMapper.
+// Lenient Subsonic DTOs: odd fields decode as nil, bad items are skipped, mappers decide requirements.
 
-/// The `subsonic-response` envelope every endpoint returns.
 struct SubsonicEnvelope<Payload: Decodable & Sendable>: Decodable, Sendable {
     let response: SubsonicResponse<Payload>
 
@@ -29,8 +26,6 @@ struct SubsonicResponse<Payload: Decodable & Sendable>: Decodable, Sendable {
         let container = try decoder.container(keyedBy: Key.self)
         status = (try? container.decode(String.self, forKey: Key(stringValue: "status"))) ?? "failed"
         error = try? container.decodeIfPresent(SubsonicErrorDTO.self, forKey: Key(stringValue: "error"))
-        // Each endpoint nests its payload under its own key (albumList2,
-        // album, searchResult3, tokenInfo…); the payload type names it.
         if let payloadKey = (Payload.self as? SubsonicPayload.Type)?.payloadKey {
             payload = try? container.decodeIfPresent(Payload.self, forKey: Key(stringValue: payloadKey))
         } else {
@@ -41,12 +36,10 @@ struct SubsonicResponse<Payload: Decodable & Sendable>: Decodable, Sendable {
     var isOK: Bool { status == "ok" }
 }
 
-/// A payload type that knows the key it's nested under.
 protocol SubsonicPayload {
     static var payloadKey: String { get }
 }
 
-/// For endpoints without a payload (ping).
 struct SubsonicEmpty: Decodable, Sendable, SubsonicPayload {
     static let payloadKey = "__none__"
 }

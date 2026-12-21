@@ -2,7 +2,6 @@ import Foundation
 import Testing
 @testable import MusicClient
 
-/// Every string the app ships has a translation in every language it ships.
 struct LocalizationTests {
     private static let languages = ["de", "en", "es", "fi", "fr", "it", "ja", "nb", "nl", "pt-BR", "pt-PT", "sv"]
 
@@ -34,8 +33,6 @@ struct LocalizationTests {
         #expect(english.keys.contains("format.track_count %lld"))
         #expect(english.keys.contains("format.minute_count %lld"))
         for language in Self.languages where language != "en" {
-            // Languages with a single plural form (Japanese) compile to the
-            // plain table instead.
             let keys = Set(plurals(language)?.keys.map { $0 } ?? []).union(Self.table(language)?.keys.map { $0 } ?? [])
             let missing = Set(english.keys).subtracting(keys)
             #expect(missing.isEmpty, "\(language) is missing \(missing.sorted())")

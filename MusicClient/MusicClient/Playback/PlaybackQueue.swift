@@ -1,6 +1,5 @@
 import Foundation
 
-/// The play queue: an ordered list of songs and the current position in it.
 struct PlaybackQueue: Equatable, Sendable {
     private(set) var songs: [Song] = []
     private(set) var index = 0
@@ -44,8 +43,6 @@ struct PlaybackQueue: Equatable, Sendable {
         return currentSong
     }
 
-    /// Replaces the songs around the current song. Ignored when the current
-    /// song isn't in the new list, so the current song never changes silently.
     mutating func replace(with newSongs: [Song]) {
         guard let current = currentSong,
               let newIndex = newSongs.firstIndex(where: { $0.id == current.id }) else { return }

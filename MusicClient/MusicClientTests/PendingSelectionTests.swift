@@ -5,11 +5,8 @@ import Testing
 private let current = (1...3).map { (number: Int) in TestData.song("c\(number)", album: "current", track: number) }
 private let chosen = (1...3).map { (number: Int) in TestData.song("n\(number)", album: "chosen", track: number) }
 
-/// Choosing a song that must download while another plays: the current song
-/// keeps playing, unchanged on every surface, until the new file is ready.
 @MainActor
 struct PendingSelectionTests {
-    /// A rig playing `c1` (cached).
     private func playingRig() -> Rig {
         let rig = Rig()
         rig.media.cache("c1")
@@ -39,8 +36,6 @@ struct PendingSelectionTests {
         #expect(rig.coordinator.snapshot.pendingSong == nil)
         #expect(rig.coordinator.snapshot.queue.map(\.id) == chosen.map(\.id))
 
-        // Now Playing went straight from the old song playing to the new song
-        // playing: no blank, paused or loading state in between.
         let published = rig.nowPlaying.updates.dropFirst(updatesBefore)
         #expect(published.allSatisfy { ($0.song?.id == "c1" || $0.song?.id == "n2") && $0.isPlaying })
     }

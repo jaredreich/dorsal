@@ -3,20 +3,10 @@ import ImageIO
 import Observation
 import UIKit
 
-/// Loads album artwork: memory cache, then the MediaStore file, then the source.
-///
-/// - Keyed by album ID (all artwork in the app is album artwork).
-/// - Concurrent requests for the same album share one load.
-/// - Decoding happens off the main thread; network fetches are limited to a few
-///   at a time.
-/// - Images fetched from the source are persisted, so artwork works offline.
 @MainActor
 @Observable
 final class ArtworkLoader {
-    /// Incremented per album when its artwork is invalidated, so views showing
-    /// it reload. Read `generation(for:)` in a view's task identity.
     private(set) var generations: [String: Int] = [:]
-    /// Incremented when everything is invalidated (account switch).
     private(set) var epoch = 0
 
     @ObservationIgnored private let mediaStore: MediaStore
@@ -26,11 +16,8 @@ final class ArtworkLoader {
     @ObservationIgnored private var inFlight: [String: Task<UIImage?, Never>] = [:]
     @ObservationIgnored private let networkLimit = AsyncLimiter(limit: 4)
     @ObservationIgnored private var memoryWarningObserver: NSObjectProtocol?
-    /// Looks up an album's artwork revision (set by the composition root to
-    /// read from the library).
     @ObservationIgnored var artworkRevision: (String) -> String? = { _ in nil }
 
-    /// Longest edge images are decoded at. Artwork is requested at 500 px.
     nonisolated static let maximumPixelSize = 600
 
     init(mediaStore: MediaStore, musicService: MusicService, urlSession: URLSession? = nil) {
@@ -38,7 +25,6 @@ final class ArtworkLoader {
         self.musicService = musicService
         self.urlSession = urlSession ?? {
             let configuration = URLSessionConfiguration.default
-            // Artwork is persisted by the MediaStore; don't keep a second copy.
             configuration.urlCache = nil
             return URLSession(configuration: configuration)
         }()
@@ -56,8 +42,6 @@ final class ArtworkLoader {
         epoch &* 1_000_003 &+ generations[albumID, default: 0]
     }
 
-    /// Forgets everything in memory (another account's artwork lives in
-    /// another folder) and tells views to reload.
     func reset() {
         memoryCache.removeAllObjects()
         for task in inFlight.values {
@@ -68,13 +52,10 @@ final class ArtworkLoader {
         epoch += 1
     }
 
-    /// The image if it's already in memory. Never touches the disk.
     func cachedImage(for albumID: String) -> UIImage? {
         memoryCache.object(forKey: albumID as NSString)
     }
 
-    /// The image from memory or, failing that, decoded synchronously from disk.
-    /// For callers that can't wait (CarPlay list rows being built).
     func cachedOrStoredImage(for albumID: String) -> UIImage? {
         if let image = cachedImage(for: albumID) { return image }
         guard let image = Self.decodeImage(at: mediaStore.artworkURL(albumID: albumID)) else { return nil }
@@ -82,7 +63,6 @@ final class ArtworkLoader {
         return image
     }
 
-    /// Loads the album's artwork from memory, disk or the source.
     func image(for albumID: String) async -> UIImage? {
         guard !albumID.isEmpty else { return nil }
         if let image = cachedImage(for: albumID) { return image }
@@ -115,14 +95,11 @@ final class ArtworkLoader {
         return image
     }
 
-    /// Downloads and persists the album's artwork if it isn't stored yet.
     func prefetch(albumID: String) {
         guard !mediaStore.hasArtwork(albumID: albumID) else { return }
         Task { _ = await image(for: albumID) }
     }
 
-    /// Forgets the album's artwork (memory and disk) so the next load fetches
-    /// it again, and tells visible views to reload.
     func invalidate(albumID: String) {
         memoryCache.removeObject(forKey: albumID as NSString)
         inFlight[albumID]?.cancel()
@@ -140,7 +117,6 @@ final class ArtworkLoader {
         memoryCache.setObject(image, forKey: albumID as NSString, cost: cost)
     }
 
-    // MARK: - Decoding and fetching (off the main actor)
 
     private nonisolated static func decodeImageOffMain(at url: URL) async -> UIImage? {
         await Task.detached(priority: .userInitiated) { decodeImage(at: url) }.value
@@ -153,8 +129,7 @@ final class ArtworkLoader {
                 return nil
             }
             guard let image = decodeImage(data: data) else { return nil }
-            // A server's stand-in for missing artwork is marked no-store; show
-            // it but don't keep it as the album's artwork.
+            // Don't persist a server's placeholder for missing artwork.
             let cacheControl = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Cache-Control")?.lowercased() ?? ""
             if !cacheControl.contains("no-store") {
                 do {
@@ -170,8 +145,7 @@ final class ArtworkLoader {
     }
 
     nonisolated static func decodeImage(at url: URL) -> UIImage? {
-        // CGImageSource logs a noisy IIOImageSource error for missing files.
-        // Albums without cached artwork are normal, so check first.
+        // Check existence first; CGImageSource logs noisy errors for missing artwork.
         guard FileManager.default.fileExists(atPath: url.path),
               let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         return decodeImage(source: source)
@@ -182,8 +156,6 @@ final class ArtworkLoader {
         return decodeImage(source: source)
     }
 
-    /// Decodes (and if needed downsamples) the image now, so drawing it later
-    /// doesn't decode on the main thread.
     private nonisolated static func decodeImage(source: CGImageSource) -> UIImage? {
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -198,7 +170,6 @@ final class ArtworkLoader {
     }
 }
 
-/// Runs at most `limit` operations at once; the rest wait their turn.
 actor AsyncLimiter {
     private let limit: Int
     private var running = 0

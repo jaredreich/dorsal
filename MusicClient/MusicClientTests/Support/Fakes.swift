@@ -34,7 +34,6 @@ final class FakeSource: MusicSource {
     var albums: [Album] = []
     var songs: [Song] = []
     var authenticationError: Error?
-    /// User ID returned for each username (defaults to "user-<name>").
     var userIDs: [String: String] = [:]
     var serverID: String? = "server-1"
 
@@ -47,7 +46,6 @@ final class FakeSource: MusicSource {
 
     func canRestore(_ session: SourceSession) -> Bool { acceptsRestore }
 
-    /// Delays album listing (to test switching accounts mid-sync).
     var fetchDelay: Duration?
 
     func fetchAllAlbums(session: SourceSession, progress: (@MainActor @Sendable (Double) -> Void)?) async throws -> [Album] {
@@ -58,7 +56,6 @@ final class FakeSource: MusicSource {
         return albumsByUsername[session.username ?? ""] ?? albums
     }
 
-    /// Albums returned for a specific signed-in user.
     var albumsByUsername: [String: [Album]] = [:]
 
     func fetchAllSongs(session: SourceSession, progress: (@MainActor @Sendable (Double) -> Void)?) async throws -> [Song] {

@@ -2,8 +2,6 @@ import AVFoundation
 import Foundation
 import Observation
 
-/// The 10-band equalizer: settings, persistence and the audio unit the engine
-/// routes audio through.
 @MainActor
 @Observable
 final class Equalizer {
@@ -16,7 +14,6 @@ final class Equalizer {
     private(set) var selectedPreset: EqualizerPreset
     private(set) var gains: [Float]
 
-    /// Inserted between the player and the mixer by the engine.
     @ObservationIgnored let node: AVAudioUnitEQ
 
     @ObservationIgnored private let settings: AppSettings
@@ -27,8 +24,7 @@ final class Equalizer {
         self.settings = settings
         node = Self.makeNode()
 
-        // Preset and gains first: with @Observable, assigning isEnabled in
-        // init can run its didSet, which reads them.
+        // Set preset and gains before isEnabled; its didSet reads them under @Observable.
         if let presetID = settings.equalizerPresetID,
            let preset = EqualizerPreset.allPresets.first(where: { $0.id == presetID }) {
             selectedPreset = preset

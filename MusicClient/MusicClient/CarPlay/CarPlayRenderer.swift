@@ -1,14 +1,10 @@
 import CarPlay
 import UIKit
 
-/// Turns `CarPlayListModel`s into CarPlay templates and keeps them in sync with
-/// the fewest changes.
-///
-/// CarPlay quirk: a row's playing indicator only draws when the row is
-/// installed, so changing `isPlaying` (or the text) on an existing item has no
-/// visible effect. Such rows get a fresh `CPListItem` and the template's
-/// sections are replaced, reusing the existing items for every unchanged row.
-/// Accessory and artwork changes are applied to the existing item in place.
+/// Applies row changes with minimal template updates. CarPlay only draws a
+/// playing indicator on installed rows, so those rows are recreated and their
+/// sections replaced; unchanged items are reused and accessory/artwork changes
+/// apply in place.
 @MainActor
 final class CarPlayRenderer {
     typealias SelectionHandler = @MainActor (CarPlayRow, @escaping () -> Void) -> Void
@@ -34,9 +30,6 @@ final class CarPlayRenderer {
         return template
     }
 
-    /// Updates `template` to show `model`. When `allowReplacingSections` is
-    /// false, only in-place changes are applied, and the method returns false
-    /// if sections still need replacing (call again later).
     @discardableResult
     func update(_ template: CPListTemplate, to model: CarPlayListModel, allowReplacingSections: Bool = true,
                 onSelect: @escaping SelectionHandler) -> Bool {
@@ -68,8 +61,7 @@ final class CarPlayRenderer {
             return true
         }
         guard allowReplacingSections else {
-            // Keep what was applied in place, and record it, so the remaining
-            // changes are applied when replacing sections is allowed again.
+            // Apply in-place changes now and defer section replacement until allowed.
             let newRows = Dictionary(model.sections.flatMap(\.rows).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             for sectionIndex in state.model.sections.indices {
                 for rowIndex in state.model.sections[sectionIndex].rows.indices {
@@ -102,7 +94,6 @@ final class CarPlayRenderer {
         rendered.removeAll()
     }
 
-    // MARK: - Building
 
     private func makeSections(_ model: CarPlayListModel, reusing reusable: [String: CPListItem],
                               newItems: inout [String: CPListItem], onSelect: @escaping SelectionHandler) -> [CPListSection] {
@@ -127,9 +118,7 @@ final class CarPlayRenderer {
                 }
             }
         }
-        // Set the indicator last: accessory and artwork updates reload the
-        // item, and the system reads the indicator placement when it's turned
-        // on.
+        // Set the indicator last; accessory and artwork updates reload the item.
         switch row.indicator {
         case .none: break
         case .leading: item.playingIndicatorLocation = .leading
@@ -141,11 +130,9 @@ final class CarPlayRenderer {
 
     private func setPlaying(_ isPlaying: Bool, on item: CPListItem) {
         if #available(iOS 26.4, *) {
-            // CarPlay derives a row's playing indicator from its playback
-            // configuration; the legacy `isPlaying` flag no longer suffices.
-            // The playing state is exposed only through a pause action, which
-            // also draws CarPlay's subtitle pause glyph. Public API cannot
-            // separate them, so the glyph stays to keep the native indicator.
+            // iOS 26.4 draws the playing indicator only from playbackConfiguration.
+            // .pause also renders a subtitle pause glyph; public API cannot separate
+            // them, so the glyph stays to keep the native bars.
             item.playbackConfiguration = isPlaying
                 ? CPPlaybackConfiguration(preferredPresentation: .none, playbackAction: .pause,
                                           elapsedTime: .zero, duration: .zero)
@@ -172,8 +159,6 @@ final class CarPlayRenderer {
         }
     }
 
-    /// Artwork from memory immediately, otherwise a placeholder until it loads
-    /// (decoding happens off the main thread).
     private func setImage(for row: CarPlayRow, on item: CPListItem) {
         if let symbol = row.placeholderSymbol {
             item.setImage(placeholder(symbol))

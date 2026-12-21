@@ -9,7 +9,6 @@ struct MainTabView: View {
             LibraryView()
                 .safeAreaInset(edge: .bottom) {
                     if player.currentSong != nil {
-                        // Devices with a home indicator already leave room below.
                         MiniPlayerView(showNowPlaying: $showNowPlaying,
                                        bottomPadding: proxy.safeAreaInsets.bottom == 0 ? 20 : 0)
                             .transition(.move(edge: .bottom).combined(with: .opacity))

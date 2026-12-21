@@ -1,4 +1,3 @@
-// Handles INPlayMediaIntent from Siri
 
 import Intents
 

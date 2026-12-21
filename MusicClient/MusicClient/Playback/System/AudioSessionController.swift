@@ -11,21 +11,16 @@ enum AudioSessionEvent: Equatable, Sendable {
 
 @MainActor
 protocol AudioSessionControlling: AnyObject {
-    /// Session notifications, in the order they were posted.
     var events: AsyncStream<AudioSessionEvent> { get }
     var isCarAudioRoute: Bool { get }
     func configure()
     @discardableResult
     func activate() -> Bool
     func deactivate()
-    /// Decides whether playback may resume after an interruption ends.
     func resolveInterruptionEnd(shouldResume: Bool, wantsPlayback: Bool) async -> Bool
-    /// Checks whether an interruption whose ended notification was missed is
-    /// no longer in effect: another app isn't playing or silencing audio.
     func canRecoverStaleInterruption() async -> Bool
 }
 
-/// Owns the app's AVAudioSession: category, activation and notifications.
 @MainActor
 final class AudioSessionController: AudioSessionControlling {
     let events: AsyncStream<AudioSessionEvent>
@@ -44,8 +39,7 @@ final class AudioSessionController: AudioSessionControlling {
         session.currentRoute.outputs.contains { $0.portType == .carAudio }
     }
 
-    /// Sets the playback category. Doesn't activate: an idle active session
-    /// makes iOS treat the app as playing, and activation interrupts other apps.
+    /// Set the category without activating; an idle active session interrupts other audio.
     func configure() {
         do {
             try session.setCategory(.playback, mode: .default)
@@ -77,14 +71,9 @@ final class AudioSessionController: AudioSessionControlling {
         isActive = false
     }
 
-    /// Settle policy for the end of an interruption.
-    ///
-    /// iOS can deliver "interruption ended" while the interrupting audio is
-    /// still winding down (dictation, in particular, keeps the
-    /// "secondary audio" hint set briefly). So: wait 150 ms; if playback was
-    /// wanted but iOS didn't say "should resume", give the hint up to three more
-    /// 200 ms checks to clear. Resume when iOS said "should resume" or no other
-    /// app is playing.
+    /// iOS can report an interruption ended while other audio is still winding
+    /// down (notably dictation). Wait 150 ms, then allow three 200 ms checks for
+    /// the secondary-audio hint to clear before resuming.
     func resolveInterruptionEnd(shouldResume: Bool, wantsPlayback: Bool) async -> Bool {
         await waitForOtherAudioToClear(when: wantsPlayback && !shouldResume)
         let otherAudioIsPlaying = session.secondaryAudioShouldBeSilencedHint
@@ -99,9 +88,6 @@ final class AudioSessionController: AudioSessionControlling {
         return !Task.isCancelled && !otherAudioIsPlaying
     }
 
-    /// Gives iOS a moment to finish winding down interrupted audio. The
-    /// "secondary audio" hint can remain set briefly after an interruption
-    /// ends (dictation, in particular).
     private func waitForOtherAudioToClear(when shouldWait: Bool) async {
         try? await Task.sleep(for: .milliseconds(150))
         guard shouldWait else { return }
@@ -150,7 +136,6 @@ enum AppLifecycleEvent: Equatable, Sendable {
     case didBecomeActive
 }
 
-/// App foreground/background notifications as an ordered stream.
 @MainActor
 final class AppLifecycleMonitor {
     let events: AsyncStream<AppLifecycleEvent>

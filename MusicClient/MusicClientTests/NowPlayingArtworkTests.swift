@@ -3,8 +3,6 @@ import Testing
 import UIKit
 @testable import MusicClient
 
-/// MediaPlayer asks for Now Playing artwork on its own background queue. In
-/// Swift 6 mode a handler that is main-actor isolated aborts the app there.
 @MainActor
 struct NowPlayingArtworkTests {
     @Test func artworkCanBeRenderedOffTheMainThread() async throws {

@@ -2,32 +2,20 @@ import Foundation
 import Observation
 import os
 
-/// What playback needs from the library.
 @MainActor
 protocol PlaybackMediaProviding: AnyObject {
     func cachedFileURL(for songID: String) -> URL?
     func isCached(songID: String) -> Bool
-    /// The song's local file, downloading it first if needed.
     func prepareForPlayback(_ song: Song) async throws -> URL
     func addToRecentlyPlayed(albumID: String)
     func songs(forAlbumID albumID: String) -> [Song]
 }
 
-/// Runs playback: owns the state, feeds every input through
-/// `PlaybackReducer`, performs the effects it returns, and publishes one
-/// `PlaybackSnapshot` that every surface reads.
-///
-/// Inputs are processed one at a time on the main actor. Engine, session and
-/// app lifecycle events arrive through ordered streams; commands arrive from
-/// views, remote controls, CarPlay and Siri. Effects that finish later report
-/// back as events tagged with the load attempt they belong to.
 @MainActor
 @Observable
 final class PlaybackCoordinator {
-    /// Everything views need. Changes only when something visible changes.
     private(set) var snapshot = PlaybackSnapshot()
 
-    /// Sends every new snapshot, for non-view observers (CarPlay).
     @ObservationIgnored let snapshots = ChangeBroadcaster<PlaybackSnapshot>()
 
     @ObservationIgnored private(set) var state = PlaybackState()
@@ -44,14 +32,11 @@ final class PlaybackCoordinator {
     @ObservationIgnored private var pendingEvents: [PlaybackEvent] = []
     @ObservationIgnored private var isProcessing = false
     @ObservationIgnored private var loadTask: Task<Void, Never>?
-    /// The download for a pending selection; separate from `loadTask` so the
-    /// current song's loads never cancel it.
     @ObservationIgnored private var pendingLoadTask: Task<Void, Never>?
     @ObservationIgnored private var startTask: Task<Void, Never>?
     @ObservationIgnored private var resolutionTask: Task<Void, Never>?
     @ObservationIgnored private var interruptionProbeTask: Task<Void, Never>?
     @ObservationIgnored private var listenerTasks: [Task<Void, Never>] = []
-    /// Open latency intervals, keyed by load attempt.
     @ObservationIgnored private var signposts: [Int: (kind: SignpostKind, state: OSSignpostIntervalState)] = [:]
 
     private enum SignpostKind {
@@ -137,7 +122,6 @@ final class PlaybackCoordinator {
         }
     }
 
-    // MARK: - Reading
 
     var currentSong: Song? { snapshot.currentSong }
     var isPlaying: Bool { snapshot.isPlaying }
@@ -145,12 +129,10 @@ final class PlaybackCoordinator {
     var duration: TimeInterval { snapshot.duration }
     var hasNext: Bool { snapshot.hasNext }
 
-    /// The live position: the engine's while it holds the song.
     var currentTime: TimeInterval {
         PlaybackReducer.livePosition(state, makeContext())
     }
 
-    // MARK: - Commands
 
     func play(queue songs: [Song], startIndex: Int = 0) {
         send(.playQueue(songs, startIndex: startIndex, intent: .play))
@@ -184,14 +166,10 @@ final class PlaybackCoordinator {
         send(.stop)
     }
 
-    /// Replaces the queue around the current song (for example, to drop songs
-    /// that can't play offline).
     func updateQueue(_ songs: [Song]) {
         send(.updateQueue(songs))
     }
 
-    /// Makes the last saved song current, paused, without touching the audio
-    /// session (so opening the app never interrupts other audio).
     func restoreSavedPlayback() {
         guard state.currentSong == nil else { return }
         guard let saved = persistence.load() else {
@@ -206,14 +184,11 @@ final class PlaybackCoordinator {
         send(.restore(songs, index: index, position: saved.currentTime))
     }
 
-    /// CarPlay connected: activate the session and prepare the last song
-    /// paused (never autoplays).
     func carPlayConnected() {
         restoreSavedPlayback()
         send(.carPlayConnected)
     }
 
-    /// CarPlay disconnected: a paused engine kept loaded for it is released.
     func carPlayDisconnected() {
         send(.carPlayDisconnected)
     }
@@ -222,8 +197,6 @@ final class PlaybackCoordinator {
         persist()
     }
 
-    /// Stops and forgets the current queue, keeping its saved position (for an
-    /// account change: each account keeps its own).
     func resetForAccountChange() {
         persist()
         loadTask?.cancel()
@@ -249,10 +222,7 @@ final class PlaybackCoordinator {
         return true
     }
 
-    // MARK: - Processing
 
-    /// Reduces `event` and runs its effects. Events sent while processing
-    /// (including from effects) are queued and handled in order.
     func send(_ event: PlaybackEvent) {
         pendingEvents.append(event)
         guard !isProcessing else { return }
@@ -262,16 +232,14 @@ final class PlaybackCoordinator {
             let next = pendingEvents.removeFirst()
             let context = makeContext()
             let effects = PlaybackReducer.reduce(&state, next, context)
-            // Notice level so traces survive on device for diagnosis. Case
-            // names and flags only; no song metadata.
+            // Notice-level codes only; no song metadata.
             let names = effects.map(\.logName).joined(separator: ", ")
             Log.playback.notice("\(next.logName, privacy: .public) → [\(names, privacy: .public)] \(self.state.logSummary, privacy: .public) \(context.logSummary, privacy: .public)")
             for effect in effects {
                 run(effect)
             }
         }
-        // Once per batch: intermediate states (a cached song passes through
-        // loading on its way to playing) never reach the screens.
+        // Publish once per batch; intermediate states never reach the screens.
         publishIfChanged()
     }
 
@@ -298,7 +266,6 @@ final class PlaybackCoordinator {
         snapshots.send(newSnapshot)
     }
 
-    // MARK: - Effects
 
     private func run(_ effect: PlaybackEffect) {
         switch effect {
@@ -401,7 +368,6 @@ final class PlaybackCoordinator {
                 guard !Task.isCancelled else { return }
                 self?.send(.fileReady(attempt: attempt, url))
             } catch {
-                // Cancelled: superseded; nothing to report.
                 guard !Task.isCancelled, !(error is CancellationError) else { return }
                 Log.playback.error("Getting \(song.id, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
                 self?.send(.fileFailed(attempt: attempt))
@@ -409,9 +375,6 @@ final class PlaybackCoordinator {
         }
     }
 
-    /// Activates the session and starts the engine, retrying transient
-    /// failures per `StartRetryPolicy`. Stops as soon as a newer load
-    /// supersedes this one.
     private func startEngine(song: Song, url: URL, startAt: TimeInterval?, thenPause: Bool, attempt: Int) {
         startTask?.cancel()
         // The first try runs now, so a cached song starts without a hop.
@@ -462,8 +425,6 @@ final class PlaybackCoordinator {
         }
     }
 
-    /// Ends intervals of superseded attempts so Instruments doesn't show them
-    /// as still running.
     private func endSignposts(exceptAttempt attempt: Int) {
         for (key, interval) in signposts where key != attempt {
             interval.kind.end(interval.state)
@@ -484,9 +445,7 @@ final class PlaybackCoordinator {
         }
     }
 
-    /// Saves the current song and position. Without a current song there's
-    /// nothing to save; only an explicit stop clears what's saved (so a reset
-    /// or an early background event never wipes a position not yet restored).
+    /// Saves current song and position; only explicit stop clears them.
     private func persist() {
         guard let song = state.currentSong else { return }
         persistence.save(SavedPlaybackState(
@@ -505,7 +464,6 @@ extension LibraryStore: PlaybackMediaProviding {
 }
 
 extension PlaybackState {
-    /// Flags and counters for logs; no song metadata.
     var logSummary: String {
         let phaseName: String
         switch phase {
@@ -536,7 +494,7 @@ extension RemoteCommand {
     var logName: String { String(String(describing: self).prefix { $0 != "(" }) }
 }
 
-// Case names only: payloads can include song metadata, which stays out of logs.
+// Case names only; payloads can contain song metadata.
 extension PlaybackEvent {
     var logName: String { String(String(describing: self).prefix { $0 != "(" }) }
 }

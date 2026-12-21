@@ -6,8 +6,6 @@ struct NowPlayingView: View {
     @Binding var showNowPlaying: Bool
     @ScaledMetric(relativeTo: .title) private var skipIconSize: CGFloat = 32
     @ScaledMetric(relativeTo: .largeTitle) private var playIconSize: CGFloat = 64
-    /// Artwork size from the space available: about a third of the height,
-    /// never wider than the screen allows, at most 300 pt.
     @State private var artworkSize: CGFloat = 300
 
     private nonisolated static func artworkSize(for size: CGSize) -> CGFloat {
@@ -87,8 +85,6 @@ struct NowPlayingView: View {
                         .opacity(player.hasNext ? 1.0 : 0.3)
                         .accessibilityLabel(Text("accessibility.next"))
                     }
-                    // Grows with Dynamic Type, up to a size that still fits
-                    // three buttons across.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
 
                     Spacer()
@@ -125,8 +121,6 @@ private extension NowPlayingView {
     }
 }
 
-/// The scrubber and time labels. The only part of Now Playing that redraws
-/// continuously, and only while playing.
 private struct PlaybackProgressView: View {
     @Environment(PlaybackCoordinator.self) private var player
     @State private var isScrubbing = false
@@ -187,7 +181,6 @@ private struct PlaybackProgressView: View {
         }
     }
 
-    /// "1 minute, 5 seconds of 3 minutes, 20 seconds", localized.
     static func spokenPosition(_ time: TimeInterval, of total: TimeInterval) -> String {
         func spoken(_ seconds: TimeInterval) -> String {
             Duration.seconds(Int(max(0, seconds))).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide))

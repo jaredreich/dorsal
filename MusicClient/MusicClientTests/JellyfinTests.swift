@@ -165,7 +165,6 @@ struct JellyfinAPITests {
     }
 
     @Test func unreachableServerMapsToServerUnreachable() async throws {
-        // No handler registered for this host: the stub fails with cannotFindHost.
         let api = api(host: "nowhere.test", session: StubURLProtocol.makeSession())
         await #expect(throws: SourceError.serverUnreachable) {
             _ = try await api.item(id: "x")

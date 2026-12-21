@@ -3,8 +3,6 @@ import Intents
 import Testing
 @testable import MusicClient
 
-/// Siri's choice of what to play, from the local index. Behavior is pinned
-/// as it was before the index was rewritten.
 @MainActor
 struct SiriMediaResolverTests {
     private func resolver() throws -> SiriMediaResolver {
@@ -29,7 +27,6 @@ struct SiriMediaResolverTests {
                       genreNames: nil, moodNames: nil, releaseDate: nil, reference: .unknown, mediaIdentifier: nil)
     }
 
-    /// The chosen item's type and identifier.
     private func resolve(_ resolver: SiriMediaResolver, _ search: INMediaSearch) -> (type: INMediaItemType, id: String)? {
         switch resolver.choose(search) {
         case .album(let album): return (.album, album.id)
@@ -40,21 +37,13 @@ struct SiriMediaResolverTests {
 
     @Test func choosesWhatToPlay() throws {
         let siri = try resolver()
-        // "Play the song First Light"
         let firstLight = resolve(siri, search(.song, name: "first light"))
         #expect(firstLight?.type == .song && firstLight?.id == "s1")
-        // "Play the album Sunrise"
         #expect(resolve(siri, search(.album, name: "Sunrise"))?.id == "sunrise")
-        // "Play Dusk Trio" (artist)
         #expect(resolve(siri, search(.artist, name: "Dusk Trio"))?.id == "nightfall")
-        // "Play Stars from Nightfall": a song named within an album request
         #expect(resolve(siri, search(.album, name: "Stars", album: "Nightfall"))?.id == "n1")
-        // "Play Nightfall" (unspecified): the album wins over the song with
-        // the same title.
         #expect(resolve(siri, search(.unknown, name: "Nightfall"))?.id == "nightfall")
-        // "Play Aurora" (unspecified): the artist wins.
         #expect(resolve(siri, search(.unknown, name: "Aurora"))?.id == "sunrise")
-        // "Play First Light" (unspecified): only a song matches.
         #expect(resolve(siri, search(.unknown, name: "First Light"))?.id == "s1")
     }
 

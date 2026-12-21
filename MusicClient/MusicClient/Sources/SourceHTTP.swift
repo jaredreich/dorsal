@@ -1,9 +1,6 @@
 import Foundation
 
-/// Shared HTTP plumbing for sources: performs a request and maps transport and
-/// status failures into `SourceError`.
 enum SourceHTTP {
-    /// Performs `request` and returns the body of a 2xx response.
     static func data(for request: URLRequest, session: URLSession = .shared) async throws -> Data {
         let data: Data
         let response: URLResponse
@@ -27,7 +24,6 @@ enum SourceHTTP {
         return data
     }
 
-    /// The error for a non-success HTTP status, or nil for 2xx.
     static func error(forStatusCode statusCode: Int) -> SourceError? {
         switch statusCode {
         case 200..<300: return nil
@@ -37,12 +33,7 @@ enum SourceHTTP {
     }
 }
 
-/// Normalizes what a user types as a server address.
 enum ServerAddress {
-    /// Trims whitespace, assumes `http://` when no scheme is given (self-hosted
-    /// servers usually run on the LAN without TLS), drops trailing slashes, and
-    /// requires an http(s) URL with a host. Returns nil when the input can't be
-    /// a server address.
     static func normalize(_ input: String) -> String? {
         var text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return nil }
@@ -65,8 +56,6 @@ enum ServerAddress {
     }
 }
 
-/// Decodes `Value` or records nil, so one bad element can't fail a whole
-/// array. Shared by the sources' lenient DTOs.
 struct Lossy<Value: Decodable>: Decodable {
     let value: Value?
 

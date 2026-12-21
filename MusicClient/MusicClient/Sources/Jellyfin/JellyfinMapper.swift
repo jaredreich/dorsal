@@ -1,9 +1,6 @@
 import Foundation
 
-/// Maps Jellyfin DTOs into app models. Pure functions, so the rules about which
-/// fields are required stay testable.
 enum JellyfinMapper {
-    /// Albums need an ID, a name and an album artist; others are skipped.
     static func album(from item: JellyfinItem) -> Album? {
         guard let id = item.id,
               let name = item.name,
@@ -22,9 +19,6 @@ enum JellyfinMapper {
         )
     }
 
-    /// Songs from the library-wide listing used to build the search index.
-    /// They need an ID, name, album name and album ID. The artist prefers the
-    /// album artist so a compilation's tracks group under one name.
     static func librarySong(from item: JellyfinItem) -> Song? {
         guard let id = item.id,
               let title = item.name,
@@ -46,8 +40,6 @@ enum JellyfinMapper {
         )
     }
 
-    /// Songs listed for one album. They need an ID, name and album name; the
-    /// artist is the track artist.
     static func albumSong(from item: JellyfinItem, albumID: String) -> Song? {
         guard let id = item.id,
               let name = item.name,

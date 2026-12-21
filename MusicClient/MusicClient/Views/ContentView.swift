@@ -44,8 +44,7 @@ struct ContentView: View {
                         ServerSetupView(mode: .firstAccount)
                     }
                 }
-                // The account is part of the route, so no navigation, search or
-                // other view state carries over from the previous account.
+                // Account is part of route identity, so view state never leaks across accounts.
                 .id(route)
                 .transition(routeTransition)
             }
@@ -54,8 +53,6 @@ struct ContentView: View {
     }
 }
 
-/// Covers the root while a session boundary resets its stores and loads the
-/// next account's cached library.
 private struct AccountTransitionView: View {
     var body: some View {
         ZStack {

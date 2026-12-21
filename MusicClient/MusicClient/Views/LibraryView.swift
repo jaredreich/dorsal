@@ -13,12 +13,10 @@ struct LibraryView: View {
         nonmutating set { settings.selectedFilter = newValue }
     }
     @State private var searchText = ""
-    /// The query the list is filtered by: `searchText` once typing pauses.
     @State private var activeQuery = ""
     @State private var albumIDsWithMatchingSongs: Set<String> = []
     @State private var path: [Album] = []
 
-    /// How long typing must pause before the library is searched.
     static let searchDebounce: Duration = .milliseconds(200)
 
     private var filteredAlbums: [Album] {
@@ -71,7 +69,6 @@ struct LibraryView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            // Computed once per update; the filter runs over the whole library.
             let albums = filteredAlbums
             Group {
                 if albums.isEmpty {
@@ -182,8 +179,6 @@ struct LibraryView: View {
         }
     }
 
-    /// Searches once typing pauses; a newer keystroke cancels this one.
-    /// Clearing the field applies at once.
     private func search(_ query: String) async {
         if !query.isEmpty {
             do {
@@ -198,8 +193,7 @@ struct LibraryView: View {
         activeQuery = query
     }
 
-    /// Lets the sheet finish dismissing before resetting the root, so a
-    /// session-boundary transition isn't interrupted by the sheet dismissal.
+    /// Dismiss the sheet before resetting the root so the transition isn't interrupted.
     private func requestAccountAction(_ action: AccountSessionAction) {
         pendingAccountAction = action
         showSettings = false

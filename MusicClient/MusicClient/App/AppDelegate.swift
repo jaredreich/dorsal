@@ -3,7 +3,6 @@ import Intents
 
 @MainActor
 final class AppDelegate: NSObject, UIApplicationDelegate {
-    /// Built when SwiftUI creates the delegate, before the first scene connects.
     let environment: AppEnvironment
 
     override init() {
@@ -15,8 +14,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        // The audio session category is configured by AudioSessionController
-        // when the environment is built; it's activated only to play.
+        // AudioSessionController configures the category; playback activates it.
         let state = application.applicationState.rawValue
         let protectedData = application.isProtectedDataAvailable
         let signedIn = environment.musicService.isAuthenticated
@@ -58,9 +56,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         environment.downloader.resumeBackgroundSession()
     }
 
-    // MARK: - Siri
 
-    /// Nonisolated: Intents calls the completion on a background queue.
     private nonisolated func requestSiriAuthorization() {
         INPreferences.requestSiriAuthorization { status in
             switch status {
