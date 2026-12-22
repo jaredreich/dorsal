@@ -22,11 +22,6 @@ struct SongSearchEntry: Codable, Equatable, Sendable {
         self.init(id: song.id, name: song.name, artistName: song.artistName, albumName: song.albumName,
                   albumID: song.albumID, duration: song.duration)
     }
-
-    private enum CodingKeys: String, CodingKey {
-        case id, name, artistName, albumName, duration
-        case albumID = "albumId"
-    }
 }
 
 /// Thread-safe for the Siri extension's synchronous reads; files are written atomically.

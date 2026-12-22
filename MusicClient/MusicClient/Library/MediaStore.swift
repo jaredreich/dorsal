@@ -2,6 +2,28 @@ import Foundation
 import Observation
 import os
 
+private struct CachedFileSnapshot: Sendable {
+    let songID: String
+    let url: URL
+    let exists: Bool
+    let fileSize: Int?
+    let modificationDate: Date?
+
+    init(songID: String, url: URL, fileManager: FileManager = .default) {
+        self.songID = songID
+        self.url = url
+        exists = fileManager.fileExists(atPath: url.path)
+        var size: Int?
+        var modified: Date?
+        if exists, let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]) {
+            size = values.fileSize
+            modified = values.contentModificationDate
+        }
+        fileSize = size
+        modificationDate = modified
+    }
+}
+
 @MainActor
 @Observable
 final class MediaStore {
@@ -93,6 +115,47 @@ final class MediaStore {
             }
             cachedFiles[songID] = nil
             removed.insert(songID)
+        }
+        if !removed.isEmpty {
+            noteCachedContentChanged()
+        }
+        return removed
+    }
+
+    func removeCachedSongsOffMain(_ songIDs: some Sequence<String>, rootDirectory expectedRoot: URL? = nil) async -> Set<String> {
+        let root = expectedRoot ?? rootDirectory
+        guard rootDirectory.standardizedFileURL == root.standardizedFileURL else { return [] }
+        let fileManager = FileManager.default
+        let snapshots = songIDs.compactMap { songID -> CachedFileSnapshot? in
+            cachedFiles[songID].map { CachedFileSnapshot(songID: songID, url: $0, fileManager: fileManager) }
+        }
+        guard !snapshots.isEmpty else { return [] }
+        await Task.detached(priority: .utility) {
+            let fileManager = FileManager.default
+            for snapshot in snapshots {
+                let url = snapshot.url
+                if snapshot.exists {
+                    let current = CachedFileSnapshot(songID: snapshot.songID, url: url, fileManager: fileManager)
+                    guard current.exists,
+                          current.fileSize == snapshot.fileSize,
+                          current.modificationDate == snapshot.modificationDate else { continue }
+                } else if fileManager.fileExists(atPath: url.path) {
+                    continue
+                }
+                do {
+                    try fileManager.removeItem(at: url)
+                } catch let error as CocoaError where error.code == .fileNoSuchFile {
+                } catch {
+                    Log.downloads.error("Failed to delete cached song \(snapshot.songID, privacy: .public): \(error.localizedDescription, privacy: .public)")
+                }
+            }
+        }.value
+        guard rootDirectory.standardizedFileURL == root.standardizedFileURL else { return [] }
+        var removed = Set<String>()
+        for snapshot in snapshots where cachedFiles[snapshot.songID] == snapshot.url {
+            guard !fileManager.fileExists(atPath: snapshot.url.path) else { continue }
+            cachedFiles[snapshot.songID] = nil
+            removed.insert(snapshot.songID)
         }
         if !removed.isEmpty {
             noteCachedContentChanged()
@@ -215,6 +278,25 @@ final class MediaStore {
                 try? fileManager.removeItem(at: url)
             }
         }
+    }
+
+    func deleteArtworkOffMain(exceptAlbumIDs keep: Set<String>, rootDirectory expectedRoot: URL? = nil) async {
+        let root = (expectedRoot ?? rootDirectory).standardizedFileURL
+        let directory = root.appendingPathComponent("albums", isDirectory: true)
+        // Leave artwork saved after the clear began for newly started loads.
+        let cutoff = Date()
+        await Task.detached(priority: .utility) {
+            let fileManager = FileManager.default
+            let urls = (try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+            for url in urls where url.pathExtension == "jpg" {
+                guard !keep.contains(url.deletingPathExtension().lastPathComponent) else { continue }
+                if let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate,
+                   modified > cutoff {
+                    continue
+                }
+                try? fileManager.removeItem(at: url)
+            }
+        }.value
     }
 }
 

@@ -6,20 +6,11 @@ protocol CredentialStoring {
     func loadSession(for accountID: UUID) -> SourceSession?
     func save(_ session: SourceSession, for accountID: UUID)
     func clear(accountID: UUID)
-    func loadLegacySession() -> SourceSession?
-    func clearLegacySession()
 }
 
 @MainActor
 final class KeychainCredentialStore: CredentialStoring {
     private let serviceName: String
-
-    private enum LegacyKey: String, CaseIterable {
-        case serverURL = "serverUrl"
-        case credential = "accessToken"
-        case userID = "userId"
-        case username = "username"
-    }
 
     init(serviceName: String = "com.jaredreich.music") {
         self.serviceName = serviceName
@@ -39,21 +30,6 @@ final class KeychainCredentialStore: CredentialStoring {
 
     func clear(accountID: UUID) {
         delete(Self.itemName(accountID))
-    }
-
-    func loadLegacySession() -> SourceSession? {
-        func string(_ key: LegacyKey) -> String? {
-            retrieve(key.rawValue).flatMap { String(data: $0, encoding: .utf8) }
-        }
-        guard let serverURL = string(.serverURL), let credential = string(.credential) else { return nil }
-        return SourceSession(serverURL: serverURL, serverID: nil, username: string(.username),
-                             userID: string(.userID), credential: credential)
-    }
-
-    func clearLegacySession() {
-        for key in LegacyKey.allCases {
-            delete(key.rawValue)
-        }
     }
 
     private static func itemName(_ accountID: UUID) -> String {

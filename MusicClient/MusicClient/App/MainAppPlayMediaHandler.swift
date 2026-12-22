@@ -37,7 +37,7 @@ final class MainAppPlayMediaHandler: NSObject, INPlayMediaIntentHandling {
         completion: @escaping (INPlayMediaIntentResponse) -> Void
     ) {
         guard let identifier = mediaItems[0].identifier else {
-            completion(INPlayMediaIntentResponse(code: .success, userActivity: nil))
+            completion(INPlayMediaIntentResponse(code: .failure, userActivity: nil))
             return
         }
         let type = mediaItems[0].type
@@ -46,8 +46,8 @@ final class MainAppPlayMediaHandler: NSObject, INPlayMediaIntentHandling {
         let libraryIndex = libraryIndex
         let player = player
         Task { @MainActor in
-            Self.play(identifier: identifier, type: type, libraryIndex: libraryIndex, player: player)
-            completion.value(INPlayMediaIntentResponse(code: .success, userActivity: nil))
+            let handled = Self.play(identifier: identifier, type: type, libraryIndex: libraryIndex, player: player)
+            completion.value(INPlayMediaIntentResponse(code: handled ? .success : .failure, userActivity: nil))
         }
     }
 
@@ -57,20 +57,21 @@ final class MainAppPlayMediaHandler: NSObject, INPlayMediaIntentHandling {
         type: INMediaItemType,
         libraryIndex: LibraryIndex,
         player: PlaybackCoordinator
-    ) {
+    ) -> Bool {
         if type == .album {
             let songs = libraryIndex.songs(inAlbum: identifier)
-            guard !songs.isEmpty else { return }
+            guard !songs.isEmpty else { return false }
             player.play(queue: songs.sortedByTrack(), startIndex: 0)
+            return true
         } else if type == .song {
             let allAlbums = libraryIndex.albums
             let allSongs = libraryIndex.songs(inAlbums: allAlbums)
-            if let song = allSongs.first(where: { $0.id == identifier }) {
-                let sortedSongs = libraryIndex.songs(inAlbum: song.albumID).sortedByTrack()
-                if let songIndex = sortedSongs.firstIndex(where: { $0.id == identifier }) {
-                    player.play(queue: sortedSongs, startIndex: songIndex)
-                }
-            }
+            guard let song = allSongs.first(where: { $0.id == identifier }) else { return false }
+            let sortedSongs = libraryIndex.songs(inAlbum: song.albumID).sortedByTrack()
+            guard let songIndex = sortedSongs.firstIndex(where: { $0.id == identifier }) else { return false }
+            player.play(queue: sortedSongs, startIndex: songIndex)
+            return true
         }
+        return false
     }
 }

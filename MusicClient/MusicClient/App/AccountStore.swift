@@ -75,15 +75,6 @@ final class AccountStore {
         reload()
     }
 
-    func adoptLegacySignInIfNeeded() -> Account? {
-        guard settings.accounts.isEmpty, let legacy = credentials.loadLegacySession() else { return nil }
-        let account = recordSignIn(sourceType: .jellyfin, session: legacy)
-        credentials.clearLegacySession()
-        settings.adoptLegacyLibraryState(into: account.id)
-        Log.app.info("Adopted the existing sign-in as the first account")
-        return account
-    }
-
     private func reload() {
         accounts = settings.accounts.sorted { $0.lastUsedAt > $1.lastUsedAt }
         signedInAccountIDs = Set(accounts.map(\.id).filter { credentials.loadSession(for: $0) != nil })

@@ -151,7 +151,6 @@ final class CarPlayRenderer {
     }
 
     private func setAccessory(_ accessory: CarPlayRow.Accessory, on item: CPListItem) {
-        item.setAccessoryImage(nil)
         switch accessory {
         case .none: item.accessoryType = .none
         case .cloud: item.accessoryType = .cloud

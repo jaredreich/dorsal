@@ -127,20 +127,22 @@ final class AppSession {
         }
     }
 
-    func clearOfflineContent(_ accountID: UUID) {
+    func clearOfflineContent(_ accountID: UUID) async {
+        let root = storageRoot(for: accountID)
         if accountID == musicService.activeAccount?.id {
             library.removeAllDownloads()
-            library.clearCache()
-            library.clearArtworkCache()
+            await library.clearCache(rootDirectory: root)
+            await library.clearArtworkCache(rootDirectory: root)
             return
         }
-        let root = storageRoot(for: accountID)
-        let fileManager = FileManager.default
-        try? fileManager.removeItem(at: root.appendingPathComponent("songs", isDirectory: true))
-        let albums = root.appendingPathComponent("albums", isDirectory: true)
-        for file in (try? fileManager.contentsOfDirectory(at: albums, includingPropertiesForKeys: nil)) ?? [] where file.pathExtension == "jpg" {
-            try? fileManager.removeItem(at: file)
-        }
+        await Task.detached(priority: .utility) {
+            let fileManager = FileManager.default
+            try? fileManager.removeItem(at: root.appendingPathComponent("songs", isDirectory: true))
+            let albums = root.appendingPathComponent("albums", isDirectory: true)
+            for file in (try? fileManager.contentsOfDirectory(at: albums, includingPropertiesForKeys: nil)) ?? [] where file.pathExtension == "jpg" {
+                try? fileManager.removeItem(at: file)
+            }
+        }.value
         settings.clearPinnedAlbums(forAccount: accountID)
     }
 
@@ -203,23 +205,6 @@ final class AppSession {
             }
         } else {
             musicService.deactivate()
-        }
-    }
-}
-
-extension SharedStorage {
-    static func moveLegacyLibrary(from storageRoot: URL, into accountRoot: URL) {
-        let fileManager = FileManager.default
-        try? fileManager.createDirectory(at: accountRoot, withIntermediateDirectories: true)
-        for name in ["albums", "songs", "albums.json", "songs.json"] {
-            let source = storageRoot.appendingPathComponent(name)
-            let destination = accountRoot.appendingPathComponent(name)
-            guard fileManager.fileExists(atPath: source.path), !fileManager.fileExists(atPath: destination.path) else { continue }
-            do {
-                try fileManager.moveItem(at: source, to: destination)
-            } catch {
-                Log.app.error("Moving the existing library failed: \(error.localizedDescription, privacy: .public)")
-            }
         }
     }
 }

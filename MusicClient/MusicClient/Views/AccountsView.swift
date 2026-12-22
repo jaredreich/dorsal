@@ -188,8 +188,10 @@ struct AccountDetailView: View {
         .alert("accounts.clear_offline", isPresented: $showClearAlert) {
             Button("common.cancel", role: .cancel) {}
             Button("common.clear", role: .destructive) {
-                session.clearOfflineContent(account.id)
-                Task { storageBytes = await session.storageUsage(of: account.id) }
+                Task {
+                    await session.clearOfflineContent(account.id)
+                    storageBytes = await session.storageUsage(of: account.id)
+                }
             }
         } message: {
             Text("accounts.clear_offline_alert.message")

@@ -647,7 +647,6 @@ struct PlaybackQueueTests {
         #expect(queue.hasNext && !queue.hasPrevious)
         #expect(queue.next() == songs[1])
         #expect(queue.peekNext() == songs[2])
-        #expect(queue.previous() == songs[0])
         #expect(queue.jump(to: 5) == nil)
         #expect(queue.jump(to: 2) == songs[2])
         #expect(queue.next() == nil)

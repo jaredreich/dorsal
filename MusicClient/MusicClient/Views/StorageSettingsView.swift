@@ -114,8 +114,10 @@ struct StorageSettingsView: View {
         .alert("settings.storage.clear_cache", isPresented: $showClearCacheAlert) {
             Button("common.cancel", role: .cancel) {}
             Button("common.clear", role: .destructive) {
-                library.clearCache()
-                updateSizes()
+                Task {
+                    await library.clearCache()
+                    updateSizes()
+                }
             }
         } message: {
             Text("settings.storage.clear_cache.message")
@@ -123,8 +125,10 @@ struct StorageSettingsView: View {
         .alert("settings.storage.clear_album_art", isPresented: $showClearAlbumArtAlert) {
             Button("common.cancel", role: .cancel) {}
             Button("common.clear", role: .destructive) {
-                library.clearArtworkCache()
-                updateSizes()
+                Task {
+                    await library.clearArtworkCache()
+                    updateSizes()
+                }
             }
         } message: {
             Text("settings.storage.clear_album_art.message")

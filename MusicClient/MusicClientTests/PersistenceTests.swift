@@ -3,14 +3,6 @@ import os
 import Testing
 @testable import MusicClient
 
-@MainActor
-private func eventually(_ condition: () -> Bool) async -> Bool {
-    for _ in 0..<200 where !condition() {
-        try? await Task.sleep(for: .milliseconds(10))
-    }
-    return condition()
-}
-
 private final class Counter: Sendable {
     private let value = OSAllocatedUnfairLock(initialState: 0)
     func increment() { value.withLock { $0 += 1 } }
@@ -93,8 +85,8 @@ struct CorruptLibraryRecoveryTests {
             corruptFiles: corruptFiles
         )
 
-        #expect(await eventually { library.albums.count == 2 })
-        #expect(await eventually { settings.lastSyncDate.map { $0.timeIntervalSince1970 > 1_000 } ?? false })
+        #expect(await TestWait.until { library.albums.count == 2 })
+        #expect(await TestWait.until { settings.lastSyncDate.map { $0.timeIntervalSince1970 > 1_000 } ?? false })
         let rebuilt = try JSONDecoder().decode([Album].self, from: Data(contentsOf: root.appendingPathComponent("albums.json")))
         #expect(Set(rebuilt.map(\.id)) == ["a1", "a2"])
     }
@@ -116,7 +108,7 @@ struct CorruptLibraryRecoveryTests {
             settings: settings,
             corruptFiles: corruptFiles
         )
-        #expect(await eventually { settings.lastSyncDate == nil })
+        #expect(await TestWait.until { settings.lastSyncDate == nil })
         #expect(library.lastSyncDate == nil)
         #expect(!library.isSyncing)
     }

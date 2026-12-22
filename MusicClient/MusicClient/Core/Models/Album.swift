@@ -9,11 +9,6 @@ struct Album: Identifiable, Codable, Hashable, Sendable {
     let dateAdded: Date?
     let artworkRevision: String?
 
-    private enum CodingKeys: String, CodingKey {
-        case id, name, artistName, year, songCount, dateAdded
-        case artworkRevision = "imageTag"
-    }
-
     init(id: String, name: String, artistName: String, year: Int? = nil, songCount: Int? = nil, dateAdded: Date? = nil, artworkRevision: String? = nil) {
         self.id = id
         self.name = name
@@ -24,10 +19,8 @@ struct Album: Identifiable, Codable, Hashable, Sendable {
         self.artworkRevision = artworkRevision
     }
 
-    static let legacyUnknownArtistName = "Unknown Artist"
-
     static func isUnknownArtist(_ name: String) -> Bool {
-        name.isEmpty || name == legacyUnknownArtistName
+        name.isEmpty
     }
 
     static func standardSort(album1: Album, album2: Album) -> Bool {

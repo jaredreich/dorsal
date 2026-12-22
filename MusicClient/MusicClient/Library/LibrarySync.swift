@@ -21,6 +21,7 @@ final class LibrarySync {
     @ObservationIgnored private let libraryIndex: LibraryIndex
     @ObservationIgnored private let settings: AppSettings
     @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var latestSongIndexProgress = 0.0
 
     init(musicService: MusicService, libraryIndex: LibraryIndex, settings: AppSettings) {
         self.musicService = musicService
@@ -35,6 +36,7 @@ final class LibrarySync {
         generation += 1
         isSyncing = false
         albumProgress = 0
+        latestSongIndexProgress = 0
         songsIndexState = settings.isSongsIndexed ? .indexed : .notIndexed
         lastSyncDate = settings.lastSyncDate
         lastIndexedDate = settings.lastIndexedDate
@@ -61,7 +63,7 @@ final class LibrarySync {
     func sync() async throws {
         let startGeneration = generation
         isSyncing = true
-        songsIndexState = .notIndexed
+        songsIndexState = .indexing(0)
         settings.isSongsIndexed = false
         albumProgress = 0
         defer {
@@ -71,27 +73,49 @@ final class LibrarySync {
             }
         }
 
-        let fetchedAlbums = try await musicService.fetchAllAlbums { [weak self] progress in
-            self?.albumProgress = progress
-        }
-        try checkGeneration(startGeneration)
-        library?.applyFullAlbumList(fetchedAlbums)
+        do {
+            let fetchedAlbums = try await musicService.fetchAllAlbums { [weak self] progress in
+                self?.albumProgress = progress
+            }
+            try checkGeneration(startGeneration)
+            library?.applyFullAlbumList(fetchedAlbums)
 
-        let now = Date()
-        lastSyncDate = now
-        settings.lastSyncDate = now
+            let now = Date()
+            lastSyncDate = now
+            settings.lastSyncDate = now
 
-        Task {
-            await indexAllSongs(generation: startGeneration)
+            Task {
+                await indexAllSongs(generation: startGeneration)
+            }
+        } catch {
+            if generation == startGeneration {
+                songsIndexState = .notIndexed
+            }
+            throw error
         }
     }
 
     private func indexAllSongs(generation startGeneration: Int) async {
+        let start = Date()
+        latestSongIndexProgress = 0
         songsIndexState = .indexing(0)
+        let progressTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self, self.generation == startGeneration else { return }
+                let elapsed = Date().timeIntervalSince(start)
+                // Ease toward completion without reaching it until indexing actually finishes.
+                let fakeProgress = min(0.95, elapsed / (elapsed + 1.0))
+                let actualProgress = min(self.latestSongIndexProgress, 0.95)
+                self.songsIndexState = .indexing(max(fakeProgress, actualProgress))
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
+        }
+        defer { progressTask.cancel() }
+
         do {
             let allSongs = try await musicService.fetchAllSongs { [weak self] progress in
                 guard let self, self.generation == startGeneration else { return }
-                self.songsIndexState = .indexing(progress)
+                self.latestSongIndexProgress = progress
             }
             try checkGeneration(startGeneration)
             library?.applyAllSongs(allSongs)
@@ -101,6 +125,17 @@ final class LibrarySync {
             lastIndexedDate = now
             settings.lastIndexedDate = now
             settings.isSongsIndexed = true
+
+            // Keep the spinner visible long enough to read even when indexing finishes instantly.
+            let remaining = max(0, 1.0 - Date().timeIntervalSince(start))
+            if remaining > 0 {
+                try await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))
+            }
+            try checkGeneration(startGeneration)
+            progressTask.cancel()
+            songsIndexState = .indexing(1)
+            try await Task.sleep(nanoseconds: 300_000_000)
+            try checkGeneration(startGeneration)
             songsIndexState = .indexed
         } catch {
             // Another account is active now; its state isn't ours to touch.

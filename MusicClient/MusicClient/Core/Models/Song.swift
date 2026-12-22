@@ -10,11 +10,6 @@ struct Song: Identifiable, Codable, Hashable, Sendable {
     let trackNumber: Int?
     let discNumber: Int?
     let mediaTag: String?
-
-    private enum CodingKeys: String, CodingKey {
-        case id, name, artistName, albumName, duration, trackNumber, discNumber, mediaTag
-        case albumID = "albumId"
-    }
 }
 
 extension Array where Element == Song {

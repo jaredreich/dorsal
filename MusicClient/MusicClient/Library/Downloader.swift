@@ -54,7 +54,14 @@ final class Downloader: NSObject {
                 throw DownloadError.noRequest
             }
             let task = urlSession.downloadTask(with: request)
-            task.taskDescription = songID
+            let descriptor = DownloadTaskDescriptor(
+                songID: songID,
+                rootPath: canonicalRootPath(mediaStore.rootDirectory)
+            )
+            guard let description = String(data: try JSONEncoder().encode(descriptor), encoding: .utf8) else {
+                throw DownloadError.failed
+            }
+            task.taskDescription = description
             tasks[songID] = task
             setActive(songID, true)
             task.resume()
@@ -125,7 +132,12 @@ final class Downloader: NSObject {
         tasks[songID]?.taskIdentifier == taskIdentifier
     }
 
-    fileprivate func didDownload(songID: String, taskIdentifier: Int, to url: URL) {
+    fileprivate func didDownload(songID: String, taskIdentifier: Int, rootPath: String, to url: URL) {
+        guard rootPath == canonicalRootPath(mediaStore.rootDirectory) else {
+            guard isCurrent(songID: songID, taskIdentifier: taskIdentifier) else { return }
+            finish(songID, with: .failure(DownloadError.accountChanged))
+            return
+        }
         // Index after background relaunch too; finished tasks may predate this launch.
         mediaStore.registerCachedFile(url, songID: songID)
         guard isCurrent(songID: songID, taskIdentifier: taskIdentifier) else { return }
@@ -146,14 +158,36 @@ final class Downloader: NSObject {
 enum DownloadError: Error, Equatable {
     case noRequest
     case httpStatus(Int)
+    case accountChanged
     case failed
 }
 
+private struct DownloadTaskDescriptor: Codable, Sendable {
+    let songID: String
+    let rootPath: String
+}
+
+private func canonicalRootPath(_ url: URL) -> String {
+    url.standardizedFileURL.path
+}
 
 extension Downloader: URLSessionDownloadDelegate {
+    private nonisolated func descriptor(for task: URLSessionTask) -> DownloadTaskDescriptor? {
+        guard let description = task.taskDescription,
+              let data = description.data(using: .utf8) else { return nil }
+        return try? JSONDecoder().decode(DownloadTaskDescriptor.self, from: data)
+    }
+
     nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
-        guard let songID = downloadTask.taskDescription else { return }
+        guard let descriptor = descriptor(for: downloadTask) else { return }
+        let songID = descriptor.songID
         let taskIdentifier = downloadTask.taskIdentifier
+        guard descriptor.rootPath == canonicalRootPath(mediaStore.rootDirectory) else {
+            Log.downloads.error("Discarding download for \(songID, privacy: .public) from another account")
+            try? FileManager.default.removeItem(at: location)
+            Task { @MainActor in self.didFail(songID: songID, taskIdentifier: taskIdentifier, error: DownloadError.accountChanged) }
+            return
+        }
 
         // URLSession treats HTTP error bodies as successful downloads; reject them.
         if let httpResponse = downloadTask.response as? HTTPURLResponse,
@@ -167,7 +201,9 @@ extension Downloader: URLSessionDownloadDelegate {
 
         // The temporary file is deleted when this method returns, so move it now.
         let fileExtension = Self.fileExtension(for: downloadTask.response)
-        let destination = mediaStore.destinationURL(songID: songID, fileExtension: fileExtension)
+        let songsDirectory = URL(fileURLWithPath: descriptor.rootPath, isDirectory: true)
+            .appendingPathComponent("songs", isDirectory: true)
+        let destination = songsDirectory.appendingPathComponent("\(songID).\(fileExtension)")
         let fileManager = FileManager.default
         do {
             let directory = destination.deletingLastPathComponent()
@@ -178,7 +214,9 @@ extension Downloader: URLSessionDownloadDelegate {
             }
             try fileManager.moveItem(at: location, to: destination)
             Log.downloads.debug("Cached \(destination.lastPathComponent, privacy: .public)")
-            Task { @MainActor in self.didDownload(songID: songID, taskIdentifier: taskIdentifier, to: destination) }
+            Task { @MainActor in
+                self.didDownload(songID: songID, taskIdentifier: taskIdentifier, rootPath: descriptor.rootPath, to: destination)
+            }
         } catch {
             Log.downloads.error("Moving download for \(songID, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
             Task { @MainActor in self.didFail(songID: songID, taskIdentifier: taskIdentifier, error: error) }
@@ -186,8 +224,8 @@ extension Downloader: URLSessionDownloadDelegate {
     }
 
     nonisolated func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        guard let songID = task.taskDescription else { return }
-        guard let error else { return }
+        guard let error, let descriptor = descriptor(for: task) else { return }
+        let songID = descriptor.songID
         let statusCode = (task.response as? HTTPURLResponse)?.statusCode ?? 0
         let requestURL = task.originalRequest?.url?.redactedForLogging ?? "nil"
         Log.downloads.error("Download for \(songID, privacy: .public) failed: \(error.localizedDescription, privacy: .public), status=\(statusCode), url=\(requestURL, privacy: .private)")

@@ -13,15 +13,26 @@ enum TestData {
 }
 
 @MainActor
+enum TestWait {
+    static func until(timeout: Duration = .seconds(3),
+                      interval: Duration = .milliseconds(10),
+                      _ condition: () -> Bool) async -> Bool {
+        let deadline = ContinuousClock.now + timeout
+        while !condition() {
+            if ContinuousClock.now > deadline { return false }
+            try? await Task.sleep(for: interval)
+        }
+        return true
+    }
+}
+
+@MainActor
 final class InMemoryCredentialStore: CredentialStoring {
     var sessions: [UUID: SourceSession] = [:]
-    var legacy: SourceSession?
 
     func loadSession(for accountID: UUID) -> SourceSession? { sessions[accountID] }
     func save(_ session: SourceSession, for accountID: UUID) { sessions[accountID] = session }
     func clear(accountID: UUID) { sessions[accountID] = nil }
-    func loadLegacySession() -> SourceSession? { legacy }
-    func clearLegacySession() { legacy = nil }
 }
 
 @MainActor

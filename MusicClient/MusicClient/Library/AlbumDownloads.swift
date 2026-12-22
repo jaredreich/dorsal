@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 
 @MainActor
@@ -65,21 +66,43 @@ final class AlbumDownloads {
         onActivityChanged?()
 
         let startGeneration = generation
-        Task {
+        Task { [weak self] in
+            var didFail = false
             for song in songs {
-                guard generation == startGeneration, downloadingAlbumIDs.contains(album.id) else { break }
-                _ = try? await downloader.download(song)
-                queuedSongIDs.remove(song.id)
+                guard let self, self.generation == startGeneration,
+                      self.downloadingAlbumIDs.contains(album.id) else { break }
+                do {
+                    _ = try await self.downloader.download(song)
+                    guard self.generation == startGeneration else { break }
+                    self.queuedSongIDs.remove(song.id)
+                } catch is CancellationError {
+                    break
+                } catch {
+                    guard self.generation == startGeneration,
+                          self.downloadingAlbumIDs.contains(album.id) else { break }
+                    Log.library.error("Downloading album \(album.id, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+                    didFail = true
+                    break
+                }
             }
-            let skipped = Set(songs.map(\.id)).intersection(queuedSongIDs)
-            if !skipped.isEmpty {
-                queuedSongIDs.subtract(skipped)
-                onActivityChanged?()
+            guard let self else { return }
+            if self.generation == startGeneration {
+                let skipped: Set<String>
+                if didFail {
+                    let remaining = self.remainingSongIDs[album.id] ?? []
+                    self.remainingSongIDs[album.id] = nil
+                    self.downloadingAlbumIDs.remove(album.id)
+                    skipped = self.queuedSongIDs.intersection(remaining)
+                } else {
+                    skipped = Set(songs.map(\.id)).intersection(self.queuedSongIDs)
+                }
+                if !skipped.isEmpty {
+                    self.queuedSongIDs.subtract(skipped)
+                    self.onActivityChanged?()
+                }
             }
-            isProcessing = false
-            if generation == startGeneration {
-                processNext()
-            }
+            self.isProcessing = false
+            self.processNext()
         }
     }
 

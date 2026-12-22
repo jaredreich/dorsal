@@ -160,16 +160,6 @@ func settle(_ iterations: Int = 20) async {
     }
 }
 
-@MainActor
-func waitUntil(timeout: Duration = .seconds(2), _ condition: () -> Bool) async -> Bool {
-    let deadline = ContinuousClock.now + timeout
-    while !condition() {
-        if ContinuousClock.now > deadline { return false }
-        try? await Task.sleep(for: .milliseconds(10))
-    }
-    return true
-}
-
 private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", track: number) }
 
 
@@ -199,7 +189,7 @@ struct PlaybackCoordinatorTests {
         #expect(rig.media.pendingSongIDs.contains("s1"))
 
         rig.media.completeDownload("s1")
-        #expect(await waitUntil { rig.coordinator.isPlaying })
+        #expect(await TestWait.until { rig.coordinator.isPlaying })
         #expect(rig.engine.playedSongIDs == ["s1"])
         #expect(!rig.coordinator.isLoading)
     }
@@ -227,7 +217,6 @@ struct PlaybackCoordinatorTests {
         #expect(!rig.coordinator.isPlaying)
         #expect(!rig.engine.isLoaded)
         #expect(rig.persistence.saved?.currentTime == 50)
-        #expect(rig.persistence.saved?.wasPlaying == false)
 
         rig.coordinator.resume()
         #expect(rig.coordinator.isPlaying)
@@ -241,7 +230,7 @@ struct PlaybackCoordinatorTests {
         rig.session.activationFailuresRemaining = 3
         rig.coordinator.play(queue: songs, startIndex: 0)
         #expect(!rig.coordinator.isPlaying)
-        #expect(await waitUntil(timeout: .seconds(3)) { rig.coordinator.isPlaying })
+        #expect(await TestWait.until(timeout: .seconds(3)) { rig.coordinator.isPlaying })
         #expect(rig.engine.playedSongIDs == ["s1"])
     }
 
@@ -250,7 +239,7 @@ struct PlaybackCoordinatorTests {
         rig.media.cache("s1")
         rig.session.activationFailuresRemaining = 99
         rig.coordinator.play(queue: songs, startIndex: 0)
-        #expect(await waitUntil(timeout: .seconds(3)) { rig.coordinator.snapshot.preparationFailed })
+        #expect(await TestWait.until(timeout: .seconds(3)) { rig.coordinator.snapshot.preparationFailed })
         #expect(rig.session.activateCount == 6)
         #expect(rig.coordinator.currentSong == songs[0])
     }
@@ -262,12 +251,12 @@ struct PlaybackCoordinatorTests {
         rig.engine.currentTime = 70
 
         rig.session.emit(.interruptionBegan)
-        #expect(await waitUntil { rig.coordinator.snapshot.isInterrupted })
+        #expect(await TestWait.until { rig.coordinator.snapshot.isInterrupted })
         #expect(!rig.engine.isLoaded)
         #expect(rig.coordinator.snapshot.intent == .play)
 
         rig.session.emit(.interruptionEnded(shouldResume: true))
-        #expect(await waitUntil { rig.coordinator.isPlaying })
+        #expect(await TestWait.until { rig.coordinator.isPlaying })
         #expect(rig.engine.seeks.last == 70)
     }
 
@@ -277,10 +266,10 @@ struct PlaybackCoordinatorTests {
         rig.coordinator.play(queue: songs, startIndex: 0)
         rig.engine.currentTime = 70
         rig.session.emit(.interruptionBegan)
-        #expect(await waitUntil { rig.coordinator.snapshot.isInterrupted })
+        #expect(await TestWait.until { rig.coordinator.snapshot.isInterrupted })
 
         rig.coordinator.togglePlayPause()
-        #expect(await waitUntil { rig.coordinator.isPlaying })
+        #expect(await TestWait.until { rig.coordinator.isPlaying })
         #expect(rig.engine.seeks.last == 70)
     }
 
@@ -290,14 +279,14 @@ struct PlaybackCoordinatorTests {
         rig.session.staleInterruptionRecoverable = false
         rig.coordinator.play(queue: songs, startIndex: 0)
         rig.session.emit(.interruptionBegan)
-        #expect(await waitUntil { rig.coordinator.snapshot.isInterrupted })
+        #expect(await TestWait.until { rig.coordinator.snapshot.isInterrupted })
         rig.coordinator.resume()
         await settle()
         #expect(!rig.coordinator.isPlaying)
         #expect(rig.coordinator.snapshot.isInterrupted)
 
         rig.session.emit(.interruptionEnded(shouldResume: true))
-        #expect(await waitUntil { rig.coordinator.isPlaying })
+        #expect(await TestWait.until { rig.coordinator.isPlaying })
     }
 
     @Test func anotherAppKeepsTheAudio() async {
@@ -306,9 +295,9 @@ struct PlaybackCoordinatorTests {
         rig.coordinator.play(queue: songs, startIndex: 0)
         rig.session.resumeAllowed = false
         rig.session.emit(.interruptionBegan)
-        #expect(await waitUntil { rig.coordinator.snapshot.isInterrupted })
+        #expect(await TestWait.until { rig.coordinator.snapshot.isInterrupted })
         rig.session.emit(.interruptionEnded(shouldResume: false))
-        #expect(await waitUntil { !rig.coordinator.snapshot.isInterrupted })
+        #expect(await TestWait.until { !rig.coordinator.snapshot.isInterrupted })
         #expect(!rig.coordinator.isPlaying)
         #expect(rig.coordinator.snapshot.intent == .pause)
         #expect(rig.engine.playedSongIDs == ["s1"])
@@ -323,7 +312,7 @@ struct PlaybackCoordinatorTests {
         rig.engine.isLoaded = true
         rig.engine.isRendering = true
         rig.engine.emit(.renderingChanged)
-        #expect(await waitUntil { rig.engine.stopCount > stops })
+        #expect(await TestWait.until { rig.engine.stopCount > stops })
         #expect(!rig.coordinator.isPlaying)
     }
 
@@ -334,7 +323,7 @@ struct PlaybackCoordinatorTests {
         rig.coordinator.play(queue: songs, startIndex: 0)
         #expect(rig.engine.enqueuedSongIDs == ["s2"])
         rig.engine.emit(.nowPlayingChanged(songID: "s2"))
-        #expect(await waitUntil { rig.coordinator.currentSong == songs[1] })
+        #expect(await TestWait.until { rig.coordinator.currentSong == songs[1] })
         #expect(rig.coordinator.isPlaying)
         #expect(rig.media.recentlyPlayed == ["al", "al"])
         #expect(rig.engine.playedSongIDs == ["s1"])
@@ -355,7 +344,7 @@ struct PlaybackCoordinatorTests {
     @Test func restoreDoesNotActivateTheSession() async {
         let rig = Rig()
         rig.media.albums["al"] = songs
-        rig.persistence.saved = SavedPlaybackState(albumID: "al", songID: "s2", currentTime: 44, wasPlaying: true)
+        rig.persistence.saved = SavedPlaybackState(albumID: "al", songID: "s2", currentTime: 44)
         rig.coordinator.restoreSavedPlayback()
         #expect(rig.coordinator.currentSong == songs[1])
         #expect(rig.coordinator.snapshot.position == 44)
@@ -368,7 +357,7 @@ struct PlaybackCoordinatorTests {
         let rig = Rig()
         rig.media.albums["al"] = songs
         rig.media.cache("s2")
-        rig.persistence.saved = SavedPlaybackState(albumID: "al", songID: "s2", currentTime: 44, wasPlaying: false)
+        rig.persistence.saved = SavedPlaybackState(albumID: "al", songID: "s2", currentTime: 44)
         rig.coordinator.carPlayConnected()
         #expect(rig.engine.playedSongIDs == ["s2"])
         #expect(rig.engine.isLoaded)

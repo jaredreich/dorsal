@@ -1,15 +1,21 @@
 import SwiftUI
 
 struct AlbumArtView: View {
+    private struct LoadedArtwork {
+        let key: String
+        let image: UIImage
+    }
+
     let albumID: String
     let size: CGFloat
 
     @Environment(ArtworkLoader.self) private var artworkLoader
-    @State private var loadedImage: UIImage?
+    @State private var loadedArtwork: LoadedArtwork?
 
     var body: some View {
-        // Prefer the last loaded image and use cached artwork synchronously to avoid flashes.
-        let image = loadedImage ?? artworkLoader.cachedImage(for: albumID)
+        let taskKey = "\(albumID)#\(artworkLoader.generation(for: albumID))"
+        // Prefer the matching loaded image and use cached artwork synchronously to avoid flashes.
+        let image = loadedArtwork?.key == taskKey ? loadedArtwork?.image : artworkLoader.cachedImage(for: albumID)
         Group {
             if let image {
                 Image(uiImage: image)
@@ -21,12 +27,14 @@ struct AlbumArtView: View {
         }
         .frame(width: size, height: size)
         .clipShape(.rect(cornerRadius: 8))
-        .task(id: "\(albumID)#\(artworkLoader.generation(for: albumID))") {
+        .task(id: taskKey) {
             guard !albumID.isEmpty else {
-                loadedImage = nil
+                loadedArtwork = nil
                 return
             }
-            loadedImage = await artworkLoader.image(for: albumID)
+            let image = await artworkLoader.image(for: albumID)
+            guard !Task.isCancelled else { return }
+            loadedArtwork = image.map { LoadedArtwork(key: taskKey, image: $0) }
         }
     }
 

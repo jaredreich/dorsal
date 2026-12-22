@@ -31,7 +31,7 @@ struct PendingSelectionTests {
         #expect(rig.coordinator.snapshot.pendingSong?.id == "n2")
 
         rig.media.completeDownload("n2")
-        #expect(await waitUntil { rig.coordinator.currentSong?.id == "n2" && rig.coordinator.isPlaying })
+        #expect(await TestWait.until { rig.coordinator.currentSong?.id == "n2" && rig.coordinator.isPlaying })
         #expect(rig.engine.playedSongIDs == ["c1", "n2"])
         #expect(rig.coordinator.snapshot.pendingSong == nil)
         #expect(rig.coordinator.snapshot.queue.map(\.id) == chosen.map(\.id))
@@ -56,7 +56,7 @@ struct PendingSelectionTests {
         #expect(rig.coordinator.snapshot.pendingSong?.id == "c2")
 
         rig.media.completeDownload("c2")
-        #expect(await waitUntil { rig.coordinator.currentSong?.id == "c2" && rig.coordinator.isPlaying })
+        #expect(await TestWait.until { rig.coordinator.currentSong?.id == "c2" && rig.coordinator.isPlaying })
         #expect(rig.engine.playedSongIDs == ["c1", "c2"])
         #expect(rig.coordinator.snapshot.pendingSong == nil)
 
@@ -77,7 +77,7 @@ struct PendingSelectionTests {
         #expect(rig.coordinator.snapshot.pendingSong?.id == "c1")
 
         rig.media.completeDownload("c1")
-        #expect(await waitUntil { rig.coordinator.currentSong?.id == "c1" && rig.coordinator.isPlaying })
+        #expect(await TestWait.until { rig.coordinator.currentSong?.id == "c1" && rig.coordinator.isPlaying })
         #expect(rig.engine.playedSongIDs == ["c2", "c1"])
     }
 
@@ -90,7 +90,7 @@ struct PendingSelectionTests {
         #expect(rig.coordinator.currentSong?.id == "c1")
 
         rig.media.completeDownload("n1")
-        #expect(await waitUntil { rig.coordinator.currentSong?.id == "n1" })
+        #expect(await TestWait.until { rig.coordinator.currentSong?.id == "n1" })
         await settle()
         #expect(!rig.coordinator.isPlaying)
         #expect(rig.engine.playedSongIDs == ["c1"], "nothing starts while paused")
@@ -104,7 +104,7 @@ struct PendingSelectionTests {
         rig.coordinator.play(queue: chosen, startIndex: 0)
         await settle()
         rig.media.failDownload("n1")
-        #expect(await waitUntil { rig.coordinator.currentSong?.id == "n1" })
+        #expect(await TestWait.until { rig.coordinator.currentSong?.id == "n1" })
         #expect(rig.coordinator.snapshot.preparationFailed)
         #expect(!rig.engine.isRendering)
         #expect(rig.coordinator.snapshot.pendingSong == nil)
@@ -151,10 +151,10 @@ struct PendingSelectionTests {
         await settle()
         rig.engine.isRendering = false
         rig.engine.emit(.endOfAudio)
-        #expect(await waitUntil { rig.coordinator.currentSong?.id == "n1" })
+        #expect(await TestWait.until { rig.coordinator.currentSong?.id == "n1" })
         #expect(rig.coordinator.isLoading, "now waiting on the download, shown as loading")
         rig.media.completeDownload("n1")
-        #expect(await waitUntil { rig.coordinator.isPlaying && rig.coordinator.currentSong?.id == "n1" })
+        #expect(await TestWait.until { rig.coordinator.isPlaying && rig.coordinator.currentSong?.id == "n1" })
     }
 
     @Test func selectingWhilePausedLoadsTheSelectionDirectly() async {

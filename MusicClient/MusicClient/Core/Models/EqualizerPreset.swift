@@ -7,7 +7,9 @@ struct EqualizerPreset: Codable, Identifiable, Hashable {
 
     static let bandFrequencies: [Float] = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]
 
-    static let bandLabels = ["32", "64", "125", "250", "500", "1K", "2K", "4K", "8K", "16K"]
+    static let bandLabels: [String] = bandFrequencies.map { frequency in
+        frequency >= 1000 ? "\(Int(frequency / 1000))K" : "\(Int(frequency))"
+    }
 
     static let custom = EqualizerPreset(
         id: "custom",

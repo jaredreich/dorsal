@@ -26,8 +26,8 @@ struct LibraryView: View {
             return filtered
         } else {
             return filtered.filter { album in
-                fuzzyMatch(album.name, activeQuery) ||
-                fuzzyMatch(album.artistName, activeQuery) ||
+                matches(album.name, activeQuery) ||
+                matches(album.artistName, activeQuery) ||
                 albumIDsWithMatchingSongs.contains(album.id)
             }
         }
@@ -215,7 +215,7 @@ struct LibraryView: View {
         library.reorderRecentlyPlayed(albumIDs)
     }
 
-    private func fuzzyMatch(_ string: String, _ query: String) -> Bool {
+    private func matches(_ string: String, _ query: String) -> Bool {
         LibraryIndex.matches(string, query)
     }
 }

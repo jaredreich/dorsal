@@ -1,3 +1,4 @@
+import Dispatch
 import Foundation
 import Testing
 import UIKit
@@ -46,13 +47,13 @@ enum TestEnvironment {
 }
 
 
-struct LegacyMetadataTests {
-    @Test func decodesMetadataWithImageURLs() throws {
+struct MetadataCodingTests {
+    @Test func decodesMetadataWithArtworkRevision() throws {
         let json = """
         {"album": {"id": "a1", "name": "Album", "artistName": "Artist", "year": 2001,
-                   "imageUrl": "http://h/Items/a1/Images/Primary", "songCount": 2, "imageTag": "tag9"},
-         "songs": [{"id": "s1", "name": "Song", "artistName": "Artist", "albumName": "Album", "albumId": "a1",
-                    "duration": 61.5, "trackNumber": 1, "discNumber": 1, "imageUrl": "http://h/x", "mediaTag": "e1"}]}
+                   "songCount": 2, "artworkRevision": "tag9"},
+         "songs": [{"id": "s1", "name": "Song", "artistName": "Artist", "albumName": "Album", "albumID": "a1",
+                    "duration": 61.5, "trackNumber": 1, "discNumber": 1, "mediaTag": "e1"}]}
         """
         let metadata = try JSONDecoder().decode(AlbumMetadata.self, from: Data(json.utf8))
         #expect(metadata.album.artworkRevision == "tag9")
@@ -61,10 +62,11 @@ struct LegacyMetadataTests {
         #expect(metadata.songs.first?.duration == 61.5)
     }
 
-    @Test func encodesRevisionUnderLegacyKey() throws {
+    @Test func encodesRevisionWithoutCompatibilityAliases() throws {
         let data = try JSONEncoder().encode(Album(id: "a", name: "n", artistName: "x", artworkRevision: "r1"))
         let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
-        #expect(json["imageTag"] as? String == "r1")
+        #expect(json["artworkRevision"] as? String == "r1")
+        #expect(json["imageTag"] == nil)
         #expect(json["imageUrl"] == nil)
     }
 }
@@ -154,15 +156,22 @@ struct DownloaderTests {
 
     @Test func concurrentRequestsShareOneDownload() async throws {
         let host = "dl-coalesce.test"
+        let release = DispatchSemaphore(value: 0)
         StubURLProtocol.register(host: host) { _ in
-            Thread.sleep(forTimeInterval: 0.3)
+            release.wait()
             return .init(body: Data("x".utf8))
         }
+        defer { release.signal() }
         let (downloader, _) = try await makeDownloader(host: host)
         let song = TestData.song("s1")
 
         async let first = downloader.download(song)
         async let second = downloader.download(song)
+        #expect(await TestWait.until { StubURLProtocol.recordedRequests(host: host).count == 1 })
+        for _ in 0..<5 {
+            await Task.yield()
+        }
+        release.signal()
         let (a, b) = try await (first, second)
         #expect(a == b)
         #expect(StubURLProtocol.recordedRequests(host: host).count == 1)
@@ -170,41 +179,53 @@ struct DownloaderTests {
 
     @Test func cancellingOneWaiterKeepsTheDownloadForOthers() async throws {
         let host = "dl-cancel-one.test"
+        let release = DispatchSemaphore(value: 0)
         StubURLProtocol.register(host: host) { _ in
-            Thread.sleep(forTimeInterval: 0.5)
+            release.wait()
             return .init(body: Data("x".utf8))
         }
+        defer { release.signal() }
         let (downloader, store) = try await makeDownloader(host: host)
         let song = TestData.song("s1")
 
         let cancelled = Task { try await downloader.download(song) }
         let kept = Task { try await downloader.download(song) }
-        try await Task.sleep(for: .milliseconds(100))
+        #expect(await TestWait.until { StubURLProtocol.recordedRequests(host: host).count == 1 })
+        for _ in 0..<5 {
+            await Task.yield()
+        }
         cancelled.cancel()
 
         await #expect(throws: CancellationError.self) { _ = try await cancelled.value }
+        release.signal()
         let url = try await kept.value
         #expect(store.cachedFileURL(for: "s1") == url)
     }
 
     @Test func cancelStopsDownloadAndFailsEveryWaiter() async throws {
         let host = "dl-cancel-all.test"
+        let release = DispatchSemaphore(value: 0)
         StubURLProtocol.register(host: host) { _ in
-            Thread.sleep(forTimeInterval: 0.5)
+            release.wait()
             return .init(body: Data("x".utf8))
         }
+        defer { release.signal() }
         let (downloader, store) = try await makeDownloader(host: host)
         let song = TestData.song("s1")
 
         let first = Task { try await downloader.download(song) }
         let second = Task { try await downloader.download(song) }
-        try await Task.sleep(for: .milliseconds(100))
+        #expect(await TestWait.until { StubURLProtocol.recordedRequests(host: host).count == 1 })
+        for _ in 0..<5 {
+            await Task.yield()
+        }
         downloader.cancel(songID: "s1")
 
         await #expect(throws: CancellationError.self) { _ = try await first.value }
         await #expect(throws: CancellationError.self) { _ = try await second.value }
         #expect(downloader.activeSongIDs.isEmpty)
-        try await Task.sleep(for: .milliseconds(600))
+        release.signal()
+        try await Task.sleep(for: .milliseconds(100))
         #expect(!store.isCached(songID: "s1"))
     }
 
@@ -233,10 +254,66 @@ struct DownloaderTests {
         #expect(try await downloader.download(TestData.song("s1")) == file)
     }
 
+    @Test func staleCompletionDoesNotCacheIntoAnotherAccount() async throws {
+        let host = "dl-account-switch.test"
+        let release = DispatchSemaphore(value: 0)
+        StubURLProtocol.register(host: host) { _ in
+            release.wait()
+            return .init(body: Data("audio".utf8), headers: ["Content-Type": "audio/mpeg"])
+        }
+        let oldRoot = TestEnvironment.temporaryDirectory()
+        let newRoot = TestEnvironment.temporaryDirectory()
+        let store = MediaStore(rootDirectory: oldRoot)
+        let service = try await TestEnvironment.signedInService(host: host)
+        let downloader = Downloader(musicService: service, mediaStore: store, configuration: TestEnvironment.ephemeralStubConfiguration())
+        defer { release.signal() }
+
+        let download = Task { try await downloader.download(TestData.song("s1")) }
+        #expect(await TestWait.until { StubURLProtocol.recordedRequests(host: host).count == 1 })
+        let prepared = await MediaStore.prepareRoot(newRoot)
+        store.applyPreparedRoot(prepared)
+        release.signal()
+
+        await #expect(throws: DownloadError.accountChanged.self) {
+            _ = try await download.value
+        }
+        #expect(!store.isCached(songID: "s1"))
+        #expect(!FileManager.default.fileExists(atPath: oldRoot.appendingPathComponent("songs/s1.mp3").path))
+        #expect(!FileManager.default.fileExists(atPath: newRoot.appendingPathComponent("songs/s1.mp3").path))
+        #expect(downloader.activeSongIDs.isEmpty)
+    }
+
     @Test func mimeTypeExtensions() {
         #expect(Downloader.fileExtension(forMimeType: "audio/mpeg") == "mp3")
         #expect(Downloader.fileExtension(forMimeType: "AUDIO/FLAC") == "flac")
         #expect(Downloader.fileExtension(forMimeType: "application/octet-stream") == "m4a")
+    }
+}
+
+@MainActor
+struct AlbumDownloadsTests {
+    @Test func failedSongClearsInProgressAlbumAndKeepsPartialDownloads() async throws {
+        let host = "album-download-failure.test"
+        StubURLProtocol.register(host: host) { request in
+            if request.url?.lastPathComponent == "s1" {
+                return .init(body: Data("audio".utf8), headers: ["Content-Type": "audio/mpeg"])
+            }
+            return .init(statusCode: 500, body: Data())
+        }
+        let store = MediaStore(rootDirectory: TestEnvironment.temporaryDirectory())
+        let service = try await TestEnvironment.signedInService(host: host)
+        let downloader = Downloader(musicService: service, mediaStore: store, configuration: TestEnvironment.ephemeralStubConfiguration())
+        let downloads = AlbumDownloads(downloader: downloader, mediaStore: store, settings: TestEnvironment.settings())
+        let album = TestData.album("a1")
+        let songs = [TestData.song("s1", album: "a1", track: 1), TestData.song("s2", album: "a1", track: 2)]
+
+        downloads.download(album, songs: songs)
+
+        #expect(await TestWait.until { !downloads.downloadingAlbumIDs.contains(album.id) })
+        #expect(downloads.queuedSongIDs.isEmpty)
+        #expect(!downloads.isPinned(album.id))
+        #expect(store.isCached(songID: "s1"))
+        #expect(!store.isCached(songID: "s2"))
     }
 }
 
@@ -257,16 +334,23 @@ struct ArtworkLoaderTests {
     @Test func fetchesPersistsAndCoalesces() async throws {
         let host = "art-fetch.test"
         let png = TestEnvironment.pngData()
+        let release = DispatchSemaphore(value: 0)
         StubURLProtocol.register(host: host) { _ in
-            Thread.sleep(forTimeInterval: 0.2)
+            release.wait()
             return .init(body: png, headers: ["Content-Type": "image/png"])
         }
+        defer { release.signal() }
         let store = MediaStore(rootDirectory: TestEnvironment.temporaryDirectory())
         let service = try await TestEnvironment.signedInService(host: host)
         let loader = ArtworkLoader(mediaStore: store, musicService: service, urlSession: StubURLProtocol.makeSession())
 
         async let first = loader.image(for: "a1")
         async let second = loader.image(for: "a1")
+        #expect(await TestWait.until { StubURLProtocol.recordedRequests(host: host).count == 1 })
+        for _ in 0..<5 {
+            await Task.yield()
+        }
+        release.signal()
         let images = await [first, second]
         #expect(images.allSatisfy { $0 != nil })
         #expect(StubURLProtocol.recordedRequests(host: host).count == 1)
@@ -433,9 +517,59 @@ struct LibraryStoreTests {
         library.saveAlbumMetadata(album: album, songs: [changedSong], updateIndex: false, refreshCachedMedia: true)
         #expect(await changes.next() == .albumMetadata("a1"))
 
-        for _ in 0..<50 where library.isCached(songID: "s1") {
-            try await Task.sleep(for: .milliseconds(20))
+        #expect(await TestWait.until { !library.isCached(songID: "s1") })
+    }
+
+    @Test func cancelledMediaRefreshDoesNotRemoveAnotherAccountsCachedSong() async throws {
+        let host = "refresh-account-switch.test"
+        let release = DispatchSemaphore(value: 0)
+        StubURLProtocol.register(host: host) { _ in
+            release.wait()
+            return .init(statusCode: 500, body: Data())
         }
-        #expect(!library.isCached(songID: "s1"))
+        defer { release.signal() }
+
+        let rootA = TestEnvironment.temporaryDirectory()
+        let rootB = TestEnvironment.temporaryDirectory()
+        let store = MediaStore(rootDirectory: rootA)
+        let service = try await TestEnvironment.signedInService(host: host)
+        let downloader = Downloader(musicService: service, mediaStore: store, configuration: TestEnvironment.ephemeralStubConfiguration())
+        let settings = TestEnvironment.settings()
+        let library = LibraryStore(
+            musicService: service,
+            mediaStore: store,
+            downloader: downloader,
+            artworkLoader: ArtworkLoader(mediaStore: store, musicService: service, urlSession: StubURLProtocol.makeSession()),
+            libraryIndex: LibraryIndex(storageDirectory: rootA),
+            settings: settings
+        )
+        func song(tag: String) -> Song {
+            Song(id: "s1", name: "n", artistName: "a", albumName: "Album a1", albumID: "a1",
+                 duration: 10, trackNumber: 1, discNumber: 1, mediaTag: tag)
+        }
+        let album = TestData.album("a1")
+        library.saveAlbumMetadata(album: album, songs: [song(tag: "e1")], updateIndex: false, refreshCachedMedia: false)
+        let oldFile = store.destinationURL(songID: "s1", fileExtension: "m4a")
+        try Data("old".utf8).write(to: oldFile)
+        store.registerCachedFile(oldFile, songID: "s1")
+
+        library.saveAlbumMetadata(album: album, songs: [song(tag: "e2")], updateIndex: false, refreshCachedMedia: true)
+        #expect(await TestWait.until { StubURLProtocol.recordedRequests(host: host).count == 1 })
+
+        let newRootSongs = rootB.appendingPathComponent("songs", isDirectory: true)
+        try FileManager.default.createDirectory(at: newRootSongs, withIntermediateDirectories: true)
+        let newFile = newRootSongs.appendingPathComponent("s1.m4a")
+        try Data("new".utf8).write(to: newFile)
+        let prepared = await MediaStore.prepareRoot(rootB)
+
+        store.applyPreparedRoot(prepared)
+        library.reloadForActiveAccount()
+        downloader.cancelAll()
+        for _ in 0..<20 {
+            await Task.yield()
+        }
+
+        #expect(store.isCached(songID: "s1"))
+        #expect(FileManager.default.fileExists(atPath: newFile.path))
     }
 }

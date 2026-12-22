@@ -337,13 +337,17 @@ final class LibraryStore {
 
     private func refreshCachedSongs(_ songs: [Song]) {
         let startGeneration = generation
-        Task {
-            for song in songs where generation == startGeneration {
+        Task { [weak self] in
+            for song in songs {
+                guard let self, self.generation == startGeneration else { return }
                 do {
                     // Keep the old file until its replacement arrives for active decoders.
-                    _ = try await downloader.download(song, force: true)
+                    _ = try await self.downloader.download(song, force: true)
+                } catch is CancellationError {
+                    return
                 } catch {
-                    mediaStore.removeCachedSongs([song.id])
+                    guard self.generation == startGeneration else { return }
+                    self.mediaStore.removeCachedSongs([song.id])
                 }
             }
         }
@@ -440,12 +444,20 @@ final class LibraryStore {
         mediaStore.removeCachedSongs([songID])
     }
 
-    func clearCache() {
-        mediaStore.removeCachedSongs(mediaStore.cachedSongIDs.subtracting(pinnedSongIDs()))
+    func clearCache(rootDirectory: URL? = nil) async {
+        let root = rootDirectory ?? mediaStore.rootDirectory
+        _ = await mediaStore.removeCachedSongsOffMain(
+            mediaStore.cachedSongIDs.subtracting(pinnedSongIDs()),
+            rootDirectory: root
+        )
     }
 
-    func clearArtworkCache() {
-        mediaStore.deleteArtwork(exceptAlbumIDs: albumDownloads.pinnedAlbumIDs)
+    func clearArtworkCache(rootDirectory: URL? = nil) async {
+        let root = rootDirectory ?? mediaStore.rootDirectory
+        await mediaStore.deleteArtworkOffMain(
+            exceptAlbumIDs: albumDownloads.pinnedAlbumIDs,
+            rootDirectory: root
+        )
         artworkLoader.clearMemory()
     }
 

@@ -33,27 +33,28 @@ struct AppSettingsTests {
         let defaults = makeDefaults()
         let encoder = JSONEncoder()
         let date = Date(timeIntervalSince1970: 1_700_000_000)
+        let accountID = UUID()
+        defaults.set(accountID.uuidString, forKey: "activeAccountID")
         defaults.set(try encoder.encode(AudioQuality.original), forKey: "audioQuality")
         defaults.set(false, forKey: "prefetchNextSong")
         defaults.set("Recently Played", forKey: "selectedFilter")
         defaults.set(true, forKey: "isEqualizerEnabled")
         defaults.set("rock", forKey: "equalizerPresetId")
         defaults.set(try encoder.encode([Float](repeating: 2, count: 10)), forKey: "equalizerGains")
-        defaults.set(try encoder.encode(Set(["a1", "a2"])), forKey: "pinnedAlbums")
-        defaults.set(try encoder.encode(["a2", "a1"]), forKey: "recentlyPlayedAlbumIds")
-        defaults.set(true, forKey: "isSongsIndexed")
-        defaults.set(date, forKey: "lastIndexedDate")
-        defaults.set(date, forKey: "lastSyncDate")
-        defaults.set(Data(#"{"albumId":"al","songId":"s1","currentTime":42.5,"wasPlaying":true}"#.utf8), forKey: "playbackState")
+        defaults.set(try encoder.encode(Set(["a1", "a2"])), forKey: AppSettings.scopedKey("pinnedAlbums", accountID))
+        defaults.set(try encoder.encode(["a2", "a1"]), forKey: AppSettings.scopedKey("recentlyPlayedAlbumIds", accountID))
+        defaults.set(true, forKey: AppSettings.scopedKey("isSongsIndexed", accountID))
+        defaults.set(date, forKey: AppSettings.scopedKey("lastIndexedDate", accountID))
+        defaults.set(date, forKey: AppSettings.scopedKey("lastSyncDate", accountID))
+        defaults.set(
+            Data(#"{"albumID":"al","songID":"s1","currentTime":42.5}"#.utf8),
+            forKey: AppSettings.scopedKey("playbackState", accountID)
+        )
         let color = UIColor(red: 0.1, green: 0.2, blue: 0.3, alpha: 1)
         defaults.set(try NSKeyedArchiver.archivedData(withRootObject: color, requiringSecureCoding: false), forKey: "accentColor")
 
         let settings = makeSettings(defaults)
-        let accountID = UUID()
-        settings.setActiveAccount(accountID)
-        #expect(settings.pinnedAlbumIDs.isEmpty)
-        settings.adoptLegacyLibraryState(into: accountID)
-        #expect(defaults.object(forKey: "pinnedAlbums") == nil)
+        #expect(settings.activeAccountID == accountID)
         #expect(settings.audioQuality == .original)
         #expect(settings.prefetchNextSong == false)
         #expect(settings.selectedFilter == .recentlyPlayed)
@@ -65,7 +66,7 @@ struct AppSettingsTests {
         #expect(settings.isSongsIndexed)
         #expect(settings.lastIndexedDate == date)
         #expect(settings.lastSyncDate == date)
-        #expect(settings.savedPlayback == SavedPlaybackState(albumID: "al", songID: "s1", currentTime: 42.5, wasPlaying: true))
+        #expect(settings.savedPlayback == SavedPlaybackState(albumID: "al", songID: "s1", currentTime: 42.5))
         #expect(settings.accentColor == color)
     }
 
@@ -76,7 +77,7 @@ struct AppSettingsTests {
         settings.setActiveAccount(accountID)
         settings.audioQuality = .kbps256
         settings.selectedFilter = .offline
-        settings.savedPlayback = SavedPlaybackState(albumID: "a", songID: "s", currentTime: 1, wasPlaying: nil)
+        settings.savedPlayback = SavedPlaybackState(albumID: "a", songID: "s", currentTime: 1)
         settings.lastIndexedDate = Date(timeIntervalSince1970: 5)
         settings.lastIndexedDate = nil
 
@@ -121,6 +122,5 @@ struct AppSettingsTests {
         let settings = makeSettings(defaults)
         settings.pinnedAlbumIDs = ["x"]
         #expect(defaults.dictionaryRepresentation().keys.allSatisfy { !$0.hasPrefix("account.") })
-        #expect(defaults.object(forKey: "pinnedAlbums") == nil)
     }
 }

@@ -55,7 +55,7 @@ private struct EqualizerBandsView: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 4) {
-            ForEach(0..<10, id: \.self) { index in
+            ForEach(gains.indices, id: \.self) { index in
                 VStack(spacing: 4) {
                     Text(verbatim: gainLabel(gains[index]))
                         .font(.system(size: 9, design: .monospaced))

@@ -11,7 +11,6 @@ struct PlaybackQueue: Equatable, Sendable {
     var currentSong: Song? { songs.indices.contains(index) ? songs[index] : nil }
     var hasNext: Bool { !songs.isEmpty && index < songs.count - 1 }
     var hasPrevious: Bool { !songs.isEmpty && index > 0 }
-    var isEmpty: Bool { songs.isEmpty }
 
     func peekNext() -> Song? {
         hasNext ? songs[index + 1] : nil
@@ -26,13 +25,6 @@ struct PlaybackQueue: Equatable, Sendable {
     mutating func next() -> Song? {
         guard hasNext else { return nil }
         index += 1
-        return currentSong
-    }
-
-    @discardableResult
-    mutating func previous() -> Song? {
-        guard hasPrevious else { return nil }
-        index -= 1
         return currentSong
     }
 

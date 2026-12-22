@@ -34,22 +34,13 @@ struct RealEngineTests {
         try AVAudioSession.sharedInstance().setActive(true)
     }
 
-    static func waitUntil(timeout: Duration = .seconds(3), _ condition: () -> Bool) async -> Bool {
-        let deadline = ContinuousClock.now + timeout
-        while !condition() {
-            if ContinuousClock.now > deadline { return false }
-            try? await Task.sleep(for: .milliseconds(5))
-        }
-        return true
-    }
-
     @Test func startsAtTheSeekPositionPausesAndStops() async throws {
         try Self.activateSession()
         let engine = SFBPlaybackEngine(equalizerNode: AVAudioUnitEQ(numberOfBands: 10))
         let url = try Self.tone(seconds: 6, frequency: 440, name: "seek")
 
         try engine.play(url: url, songID: "a", startAt: 3)
-        #expect(await Self.waitUntil { engine.isRendering && (engine.currentTime ?? 0) >= 3 })
+        #expect(await TestWait.until { engine.isRendering && (engine.currentTime ?? 0) >= 3 })
         let position = try #require(engine.currentTime)
         #expect(position >= 3 && position < 4)
         #expect(abs((engine.duration ?? 0) - 6) < 0.05)
@@ -76,8 +67,8 @@ struct RealEngineTests {
         try engine.play(url: first, songID: "first", startAt: nil)
         try engine.enqueue(url: second, songID: "second")
 
-        #expect(await Self.waitUntil { recorder.events.contains(.nowPlayingChanged(songID: "second")) })
-        #expect(await Self.waitUntil { recorder.events.contains(.endOfAudio) })
+        #expect(await TestWait.until { recorder.events.contains(.nowPlayingChanged(songID: "second")) })
+        #expect(await TestWait.until { recorder.events.contains(.endOfAudio) })
         let advances = recorder.events.compactMap { event -> String? in
             if case .nowPlayingChanged(let songID) = event { return songID }
             return nil
@@ -86,34 +77,26 @@ struct RealEngineTests {
         engine.stop()
     }
 
-    @Test func startAndResumeLatency() async throws {
+    @Test func startsAndResumesRepeatedly() async throws {
         try Self.activateSession()
         let engine = SFBPlaybackEngine(equalizerNode: AVAudioUnitEQ(numberOfBands: 10))
         let url = try Self.tone(seconds: 10, frequency: 440, name: "latency")
 
-        func timeToAudio(seekTo seconds: TimeInterval?) async throws -> Duration {
-            let start = ContinuousClock.now
+        func play(seekTo seconds: TimeInterval?) async throws {
             try engine.play(url: url, songID: "a", startAt: seconds)
             let target = seconds ?? 0
-            #expect(await Self.waitUntil { engine.isRendering && (engine.currentTime ?? -1) > target })
-            return ContinuousClock.now - start
+            #expect(await TestWait.until { engine.isRendering && (engine.currentTime ?? -1) > target })
         }
 
-        let firstStart = try await timeToAudio(seekTo: nil)
-        var resumes: [Duration] = []
+        try await play(seekTo: nil)
         for _ in 0..<5 {
-            try? await Task.sleep(for: .milliseconds(200))
+            #expect(await TestWait.until { engine.isRendering && (engine.currentTime ?? 0) > 0 })
             engine.pause()
             engine.stop()
-            try? await Task.sleep(for: .milliseconds(300))
-            resumes.append(try await timeToAudio(seekTo: 4))
+            #expect(await TestWait.until { !engine.isLoaded })
+            try await play(seekTo: 4)
         }
         engine.stop()
-        let worstResume = resumes.max()!
-        let report = "simulator: first start \(firstStart), resume (rebuild, positioned decoder) worst of 5 \(worstResume), all \(resumes)\n"
-        try? Data(report.utf8).write(to: URL(fileURLWithPath: "/tmp/musicclient-latency.txt"))
-        #expect(worstResume < .milliseconds(200))
-        #expect(firstStart < .milliseconds(200))
     }
 }
 

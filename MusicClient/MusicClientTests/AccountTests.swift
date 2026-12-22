@@ -21,19 +21,11 @@ private struct AccountRig {
 }
 
 @MainActor
-private func eventually(_ condition: () -> Bool) async -> Bool {
-    for _ in 0..<200 where !condition() {
-        try? await Task.sleep(for: .milliseconds(10))
-    }
-    return condition()
-}
-
-@MainActor
 struct AccountMatchingTests {
     private let account = Account(id: UUID(), sourceType: .jellyfin, serverURL: "http://h:8096/", serverID: "S1",
                                   userID: "U1", username: "Alice", lastUsedAt: Date())
 
-    @Test func matchesBySeverIDAndUserIDWhenAvailable() {
+    @Test func matchesByServerIDAndUserIDWhenAvailable() {
         #expect(account.matches(sourceType: .jellyfin, serverURL: "https://new-address", serverID: "S1", userID: "U1", username: "x"))
         #expect(!account.matches(sourceType: .jellyfin, serverURL: "http://h:8096", serverID: "S2", userID: "U1", username: "Alice"))
         #expect(!account.matches(sourceType: .jellyfin, serverURL: "http://h:8096", serverID: "S1", userID: "U2", username: "Alice"))
@@ -59,8 +51,8 @@ struct AccountSessionTests {
         #expect(env.settings.activeAccountID == account.id)
         #expect(env.mediaStore.rootDirectory == SharedStorage.accountRoot(account.id, storageRoot: rig.root))
         #expect(rig.credentials.sessions[account.id] != nil)
-        #expect(await eventually { env.library.albums.map(\.id) == ["a1"] })
-        #expect(await eventually { env.settings.lastSyncDate != nil })
+        #expect(await TestWait.until { env.library.albums.map(\.id) == ["a1"] })
+        #expect(await TestWait.until { env.settings.lastSyncDate != nil })
     }
 
     @Test func addingAnAccountKeepsTheActiveOne() async throws {
@@ -110,7 +102,7 @@ struct AccountSessionTests {
         let bob = try await env.session.signIn(sourceType: .jellyfin, serverAddress: "http://music.test", username: "bob",
                                                password: "pw", activation: .activateIfNoneActive)
         env.library.addToRecentlyPlayed(albumID: "alice-album")
-        env.settings.savedPlayback = SavedPlaybackState(albumID: "al", songID: "s1", currentTime: 12, wasPlaying: false)
+        env.settings.savedPlayback = SavedPlaybackState(albumID: "al", songID: "s1", currentTime: 12)
         env.player.send(.restore([TestData.song("s1")], index: 0, position: 12))
         #expect(env.player.currentSong != nil)
 
@@ -170,35 +162,33 @@ struct AccountSessionTests {
         _ = try await env.session.signIn(sourceType: .jellyfin, serverAddress: "http://music.test", username: "bob",
                                          password: "pw", activation: .activate)
 
-        env.session.clearOfflineContent(alice.id)
+        await env.session.clearOfflineContent(alice.id)
         #expect(!FileManager.default.fileExists(atPath: song.path))
         let aliceRoot = SharedStorage.accountRoot(alice.id, storageRoot: rig.root)
         #expect(FileManager.default.fileExists(atPath: aliceRoot.appendingPathComponent("albums/a1.json").path))
         #expect(env.accounts.isSignedIn(alice.id))
     }
 
-    @Test func adoptsTheExistingSignInAndLibrary() async throws {
+    @Test func clearOfflineContentOfActiveAccount() async throws {
         let rig = AccountRig()
-        rig.credentials.legacy = SourceSession(serverURL: "http://music.test", serverID: nil, username: "alice",
-                                              userID: "U1", credential: "old-token")
-        let fileManager = FileManager.default
-        try fileManager.createDirectory(at: rig.root.appendingPathComponent("songs"), withIntermediateDirectories: true)
-        try fileManager.createDirectory(at: rig.root.appendingPathComponent("albums"), withIntermediateDirectories: true)
-        try Data("audio".utf8).write(to: rig.root.appendingPathComponent("songs/s1.m4a"))
-        let metadata = AlbumMetadata(album: TestData.album("a1"), songs: [TestData.song("s1", album: "a1")])
-        try JSONEncoder().encode(metadata).write(to: rig.root.appendingPathComponent("albums/a1.json"))
-        try JSONEncoder().encode([TestData.album("a1")]).write(to: rig.root.appendingPathComponent("albums.json"))
-        rig.defaults.set(try JSONEncoder().encode(["a1"]), forKey: "recentlyPlayedAlbumIds")
-
         let env = rig.makeEnvironment()
-        let account = try #require(env.musicService.activeAccount)
-        #expect(account.username == "alice")
-        #expect(rig.credentials.legacy == nil)
-        #expect(rig.credentials.sessions[account.id]?.credential == "old-token")
-        #expect(env.mediaStore.isCached(songID: "s1"))
-        #expect(env.library.albums.map(\.id) == ["a1"])
-        #expect(env.library.recentlyPlayedAlbumIDs == ["a1"])
-        #expect(!fileManager.fileExists(atPath: rig.root.appendingPathComponent("songs/s1.m4a").path))
+        let alice = try await env.session.signIn(sourceType: .jellyfin, serverAddress: "http://music.test", username: "alice",
+                                                 password: "pw", activation: .activate)
+        let song = env.mediaStore.destinationURL(songID: "s1", fileExtension: "m4a")
+        try Data("x".utf8).write(to: song)
+        env.mediaStore.registerCachedFile(song, songID: "s1")
+        let artwork = env.mediaStore.artworkURL(albumID: "a1")
+        try Data("art".utf8).write(to: artwork)
+        let metadata = env.mediaStore.metadataURL(albumID: "a1")
+        try Data("meta".utf8).write(to: metadata)
+
+        await env.session.clearOfflineContent(alice.id)
+
+        #expect(!env.mediaStore.isCached(songID: "s1"))
+        #expect(!FileManager.default.fileExists(atPath: song.path))
+        #expect(!FileManager.default.fileExists(atPath: artwork.path))
+        #expect(FileManager.default.fileExists(atPath: metadata.path))
+        #expect(env.accounts.isSignedIn(alice.id))
     }
 
     @Test func aSyncNeverWritesIntoAnotherAccount() async throws {
@@ -212,13 +202,13 @@ struct AccountSessionTests {
         rig.source.fetchDelay = .milliseconds(200)
 
         let sync = Task { try await env.library.sync() }
-        try await Task.sleep(for: .milliseconds(50))
+        #expect(await TestWait.until { env.library.isSyncing })
         await env.session.switchTo(bob.id)
         await #expect(throws: CancellationError.self) { try await sync.value }
 
-        #expect(await eventually { env.library.albums.map(\.id) == ["bob-only"] })
+        #expect(await TestWait.until { env.library.albums.map(\.id) == ["bob-only"] })
         #expect(!env.library.albums.contains { $0.id == "alice-only" })
-        #expect(await eventually { !env.library.isSyncing })
+        #expect(await TestWait.until { !env.library.isSyncing })
         await env.session.switchTo(alice.id)
         #expect(env.library.albums.isEmpty)
     }

@@ -166,17 +166,6 @@ final class AppSettings {
         }
     }
 
-    func adoptLegacyLibraryState(into accountID: UUID) {
-        for key in Key.accountScoped {
-            guard let value = defaults.object(forKey: key) else { continue }
-            defaults.set(value, forKey: Self.scopedKey(key, accountID))
-            defaults.removeObject(forKey: key)
-        }
-        if accountID == activeAccountID {
-            reloadAccountScopedValues()
-        }
-    }
-
     nonisolated static func scopedKey(_ key: String, _ accountID: UUID) -> String {
         "account.\(accountID.uuidString).\(key)"
     }

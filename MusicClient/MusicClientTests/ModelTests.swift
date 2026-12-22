@@ -39,13 +39,13 @@ struct StoredKeyTests {
     @Test func storedKeysAreUnchanged() throws {
         let song = Song(id: "s", name: "n", artistName: "a", albumName: "al", albumID: "a1", duration: 1,
                         trackNumber: 1, discNumber: 1, mediaTag: "t")
-        #expect(try keys(song) == ["id", "name", "artistName", "albumName", "albumId", "duration", "trackNumber", "discNumber", "mediaTag"])
+        #expect(try keys(song) == ["id", "name", "artistName", "albumName", "albumID", "duration", "trackNumber", "discNumber", "mediaTag"])
         let entry = SongSearchEntry(id: "s", name: "n", artistName: "a", albumName: "al", albumID: "a1", duration: 1)
-        #expect(try keys(entry) == ["id", "name", "artistName", "albumName", "albumId", "duration"])
-        let saved = SavedPlaybackState(albumID: "a1", songID: "s", currentTime: 3, wasPlaying: true)
-        #expect(try keys(saved) == ["albumId", "songId", "currentTime", "wasPlaying"])
+        #expect(try keys(entry) == ["id", "name", "artistName", "albumName", "albumID", "duration"])
+        let saved = SavedPlaybackState(albumID: "a1", songID: "s", currentTime: 3)
+        #expect(try keys(saved) == ["albumID", "songID", "currentTime"])
 
-        let decoded = try JSONDecoder().decode(SongSearchEntry.self, from: Data(#"{"id":"s","name":"n","artistName":"a","albumName":"al","albumId":"a9","duration":null}"#.utf8))
+        let decoded = try JSONDecoder().decode(SongSearchEntry.self, from: Data(#"{"id":"s","name":"n","artistName":"a","albumName":"al","albumID":"a9","duration":null}"#.utf8))
         #expect(decoded.albumID == "a9")
     }
 }
@@ -54,7 +54,7 @@ struct LibraryFormatTests {
     @Test func unknownArtistIsADisplayFallback() {
         #expect(LibraryFormat.artist("Band") == "Band")
         #expect(LibraryFormat.artist("") == String(localized: "general.unknown_artist"))
-        #expect(LibraryFormat.artist("Unknown Artist") == String(localized: "general.unknown_artist"))
+        #expect(LibraryFormat.artist("Unknown Artist") == "Unknown Artist")
     }
 
     @Test func phrasesUseOneEntryWithPluralForms() {
@@ -75,7 +75,7 @@ struct UnknownArtistSortTests {
         let albums = [
             Album(id: "u1", name: "Untitled", artistName: ""),
             Album(id: "z", name: "Zed", artistName: "Zebra", year: 2001),
-            Album(id: "u2", name: "Old Rip", artistName: "Unknown Artist"),
+            Album(id: "u2", name: "Old Rip", artistName: ""),
             Album(id: "a", name: "First", artistName: "Aardvark"),
         ]
         let sorted = albums.sorted(by: Album.standardSort).map(\.id)

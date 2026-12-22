@@ -451,8 +451,7 @@ final class PlaybackCoordinator {
         persistence.save(SavedPlaybackState(
             albumID: song.albumID,
             songID: song.id,
-            currentTime: currentTime,
-            wasPlaying: state.intent == .play
+            currentTime: currentTime
         ))
     }
 }

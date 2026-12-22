@@ -28,11 +28,6 @@ final class AppEnvironment {
         accounts = AccountStore(settings: settings, credentials: credentials)
         musicService = MusicService(sources: sources, settings: settings)
 
-        if let adopted = accounts.adoptLegacySignInIfNeeded() {
-            SharedStorage.moveLegacyLibrary(from: storageRoot, into: SharedStorage.accountRoot(adopted.id, storageRoot: storageRoot))
-            settings.setActiveAccount(adopted.id)
-        }
-
         var initial: (account: Account, session: SourceSession)?
         if let id = settings.activeAccountID,
            let account = accounts.account(id: id),
