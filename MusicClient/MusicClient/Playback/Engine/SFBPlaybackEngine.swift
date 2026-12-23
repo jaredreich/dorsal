@@ -3,9 +3,9 @@ import Foundation
 import os
 @preconcurrency import SFBAudioEngine
 
-/// `PlaybackEngine` backed by SFBAudioEngine. SFBAudioEngine restarts its
-/// AVAudioEngine after interruptions and configuration changes; report those
-/// as events and let the coordinator stop any rendering it didn't request.
+/// `PlaybackEngine` backed by SFBAudioEngine. SFBAudioEngine reconfigures and
+/// restarts its AVAudioEngine after interruptions and configuration changes;
+/// report those as events and let the coordinator stop rendering it didn't request.
 /// Delegate callbacks are serialized through one AsyncStream.
 @MainActor
 final class SFBPlaybackEngine: NSObject, PlaybackEngine {
@@ -76,7 +76,13 @@ final class SFBPlaybackEngine: NSObject, PlaybackEngine {
     }
 
     func resume() -> Bool {
-        player.resume()
+        do {
+            try player.play()
+            return true
+        } catch {
+            Log.playback.error("Resuming playback failed: \(error.localizedDescription, privacy: .public)")
+            return false
+        }
     }
 
     func stop() {
@@ -105,6 +111,11 @@ extension SFBPlaybackEngine: AudioPlayer.Delegate {
 
     nonisolated func audioPlayer(_ audioPlayer: AudioPlayer, audioEngineConfigurationChange userInfo: [AnyHashable: Any]?) {
         continuation.yield(.configurationChanged)
+    }
+
+    nonisolated func audioPlayer(_ audioPlayer: AudioPlayer, audioSessionInterruption userInfo: [AnyHashable: Any]?) {
+        // The coordinator resolves interruptions itself after other audio clears.
+        audioPlayer.pause()
     }
 
     nonisolated func audioPlayer(_ audioPlayer: AudioPlayer, nowPlayingChanged nowPlaying: (any PCMDecoding)?) {

@@ -33,17 +33,17 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/sbooth/CXXAudioRingBuffer",
       "state" : {
-        "revision" : "95052b6bd4ccf192e2f0983d401224e7a4921e39",
-        "version" : "0.1.1"
+        "revision" : "266fb309d074f7843c9f125435b5921075c957b5",
+        "version" : "0.2.0"
       }
     },
     {
-      "identity" : "cxxdispatchsemaphore",
+      "identity" : "cxxmessagequeue",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/sbooth/CXXDispatchSemaphore",
+      "location" : "https://github.com/sbooth/CXXMessageQueue",
       "state" : {
-        "revision" : "cd267c1dffae0e132abe7b63fcee1e1fe357f23d",
-        "version" : "0.4.1"
+        "revision" : "459fa2ac8d8e5c4369616d33acf462c921ba15a1",
+        "version" : "0.2.3"
       }
     },
     {
@@ -56,12 +56,12 @@
       }
     },
     {
-      "identity" : "cxxringbuffer",
+      "identity" : "cxxqueue",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/sbooth/CXXRingBuffer",
+      "location" : "https://github.com/sbooth/CXXQueue",
       "state" : {
-        "revision" : "8d859aa73d115273afcebe754b22bf50d3ea0621",
-        "version" : "0.6.1"
+        "revision" : "b3b39f38e81d1fc5294ae99c81e019e1fe3b8582",
+        "version" : "0.1.1"
       }
     },
     {
@@ -69,17 +69,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/sbooth/CXXTagLib",
       "state" : {
-        "revision" : "a243fefb04d56eeade7669b4ec90dc2997089fbb",
-        "version" : "2.1.1"
-      }
-    },
-    {
-      "identity" : "cxxunfairlock",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/sbooth/CXXUnfairLock",
-      "state" : {
-        "revision" : "d134022b339567958b3a941dfa3cd079d31f1030",
-        "version" : "0.3.1"
+        "revision" : "9e499ea0a69d107791ac0a2fe9d6a59cf401c6f9",
+        "version" : "2.3.2"
       }
     },
     {
@@ -141,8 +132,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/sbooth/SFBAudioEngine",
       "state" : {
-        "revision" : "10670eb58f9acc0e5ac2907dc744a78ade2597cd",
-        "version" : "0.12.1"
+        "revision" : "45c468d153bda058f2281f1dad3eb781e66c0edc",
+        "version" : "0.15.0"
       }
     },
     {

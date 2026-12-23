@@ -77,6 +77,25 @@ struct RealEngineTests {
         engine.stop()
     }
 
+    @Test func pausesAndResumesWithoutRebuilding() async throws {
+        try Self.activateSession()
+        let engine = SFBPlaybackEngine(equalizerNode: AVAudioUnitEQ(numberOfBands: 10))
+        let url = try Self.tone(seconds: 4, frequency: 440, name: "resume")
+
+        try engine.play(url: url, songID: "a", startAt: nil)
+        #expect(await TestWait.until { engine.isRendering && (engine.currentTime ?? 0) > 0.1 })
+        engine.pause()
+        #expect(await TestWait.until { !engine.isRendering })
+        #expect(engine.isLoaded)
+        let pausedAt = engine.currentTime ?? 0
+
+        #expect(engine.resume())
+        #expect(await TestWait.until { engine.isRendering && (engine.currentTime ?? 0) > pausedAt })
+
+        engine.stop()
+        #expect(!engine.isLoaded)
+    }
+
     @Test func startsAndResumesRepeatedly() async throws {
         try Self.activateSession()
         let engine = SFBPlaybackEngine(equalizerNode: AVAudioUnitEQ(numberOfBands: 10))
