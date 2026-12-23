@@ -198,7 +198,6 @@ struct PlaybackContext {
 struct PlaybackSnapshot: Equatable, Sendable {
     var currentSong: Song?
     var queue: [Song] = []
-    var currentIndex = 0
     var intent: PlaybackIntent = .pause
     var isPlaying = false
     var isLoading = false
@@ -208,8 +207,6 @@ struct PlaybackSnapshot: Equatable, Sendable {
     var position: TimeInterval = 0
     var duration: TimeInterval = 0
     var hasNext = false
-    var hasPrevious = false
-    var attempt = 0
     var selectionID = 0
     var pendingSong: Song?
 
@@ -218,7 +215,6 @@ struct PlaybackSnapshot: Equatable, Sendable {
     init(_ state: PlaybackState) {
         currentSong = state.currentSong
         queue = state.queue.songs
-        currentIndex = state.queue.index
         intent = state.intent
         isPlaying = state.phase == .playing
         if case .loading(_, let needsDownload) = state.phase {
@@ -230,8 +226,6 @@ struct PlaybackSnapshot: Equatable, Sendable {
         position = state.position
         duration = state.duration
         hasNext = state.queue.hasNext
-        hasPrevious = state.queue.hasPrevious
-        attempt = state.attempt
         selectionID = state.selectionID
         pendingSong = state.pendingSelection?.song
     }

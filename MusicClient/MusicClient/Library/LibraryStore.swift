@@ -118,7 +118,6 @@ final class LibraryStore {
     var albumSyncProgress: Double { syncing.albumProgress }
     var songsIndexState: SongsIndexState { syncing.songsIndexState }
     var lastSyncDate: Date? { syncing.lastSyncDate }
-    var lastIndexedDate: Date? { syncing.lastIndexedDate }
 
     func sync() async throws { try await syncing.sync() }
     func quickSync() async throws { try await syncing.quickSync() }

@@ -14,7 +14,6 @@ final class LibrarySync {
     private(set) var albumProgress: Double = 0
     private(set) var songsIndexState: SongsIndexState
     private(set) var lastSyncDate: Date?
-    private(set) var lastIndexedDate: Date?
 
     @ObservationIgnored weak var library: LibraryStore?
     @ObservationIgnored private let musicService: MusicService
@@ -29,7 +28,6 @@ final class LibrarySync {
         self.settings = settings
         songsIndexState = settings.isSongsIndexed ? .indexed : .notIndexed
         lastSyncDate = settings.lastSyncDate
-        lastIndexedDate = settings.lastIndexedDate
     }
 
     func reset() {
@@ -39,7 +37,6 @@ final class LibrarySync {
         latestSongIndexProgress = 0
         songsIndexState = settings.isSongsIndexed ? .indexed : .notIndexed
         lastSyncDate = settings.lastSyncDate
-        lastIndexedDate = settings.lastIndexedDate
     }
 
     func rebuildAfterDamage() {
@@ -122,7 +119,6 @@ final class LibrarySync {
             libraryIndex.replaceSongEntries(allSongs.map(SongSearchEntry.init))
 
             let now = Date()
-            lastIndexedDate = now
             settings.lastIndexedDate = now
             settings.isSongsIndexed = true
 
@@ -141,7 +137,6 @@ final class LibrarySync {
             // Another account is active now; its state isn't ours to touch.
             guard generation == startGeneration else { return }
             settings.isSongsIndexed = false
-            lastIndexedDate = nil
             settings.lastIndexedDate = nil
             songsIndexState = .notIndexed
         }
@@ -197,7 +192,6 @@ final class LibrarySync {
         let now = Date()
         lastSyncDate = now
         settings.lastSyncDate = now
-        lastIndexedDate = now
         settings.lastIndexedDate = now
         settings.isSongsIndexed = true
         songsIndexState = .indexed

@@ -47,9 +47,6 @@ final class AppSession {
         self.storageRoot = storageRoot
     }
 
-    var activeAccount: Account? { musicService.activeAccount }
-
-
     func storageRoot(for accountID: UUID) -> URL {
         SharedStorage.accountRoot(accountID, storageRoot: storageRoot)
     }

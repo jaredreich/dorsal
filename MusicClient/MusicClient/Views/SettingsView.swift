@@ -9,7 +9,6 @@ struct SettingsView: View {
     var onAccountSessionAction: ((AccountSessionAction) -> Void)?
 
     @Environment(MusicService.self) private var musicService
-    @Environment(AppSession.self) private var session
     @Environment(\.appAccentColor) private var appAccent
     @Environment(LibraryStore.self) private var library
     @State private var showQuickSyncAlert = false
@@ -190,14 +189,6 @@ struct SettingsView: View {
             } message: {
                 Text("settings.sync.full_sync_alert.message")
             }
-        }
-    }
-
-    private func performAccountAction(_ action: AccountSessionAction) {
-        if let onAccountSessionAction {
-            onAccountSessionAction(action)
-        } else {
-            Task { await session.perform(action) }
         }
     }
 

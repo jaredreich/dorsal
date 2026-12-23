@@ -8,7 +8,6 @@ final class MusicService {
     private(set) var activeAccount: Account?
 
     var isAuthenticated: Bool { session != nil }
-    var serverURL: String? { session?.serverURL }
     var username: String? { session?.username }
     var capabilities: SourceCapabilities { source.capabilities }
 
