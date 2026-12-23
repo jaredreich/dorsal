@@ -151,46 +151,6 @@ struct AccountSessionTests {
         #expect(rig.defaults.object(forKey: AppSettings.scopedKey("recentlyPlayedAlbumIds", alice.id)) == nil)
     }
 
-    @Test func clearOfflineContentOfAnInactiveAccount() async throws {
-        let rig = AccountRig()
-        let env = rig.makeEnvironment()
-        let alice = try await env.session.signIn(sourceType: .jellyfin, serverAddress: "http://music.test", username: "alice",
-                                                 password: "pw", activation: .activate)
-        let song = env.mediaStore.destinationURL(songID: "s1", fileExtension: "m4a")
-        try Data("x".utf8).write(to: song)
-        try Data("meta".utf8).write(to: env.mediaStore.metadataURL(albumID: "a1"))
-        _ = try await env.session.signIn(sourceType: .jellyfin, serverAddress: "http://music.test", username: "bob",
-                                         password: "pw", activation: .activate)
-
-        await env.session.clearOfflineContent(alice.id)
-        #expect(!FileManager.default.fileExists(atPath: song.path))
-        let aliceRoot = SharedStorage.accountRoot(alice.id, storageRoot: rig.root)
-        #expect(FileManager.default.fileExists(atPath: aliceRoot.appendingPathComponent("albums/a1.json").path))
-        #expect(env.accounts.isSignedIn(alice.id))
-    }
-
-    @Test func clearOfflineContentOfActiveAccount() async throws {
-        let rig = AccountRig()
-        let env = rig.makeEnvironment()
-        let alice = try await env.session.signIn(sourceType: .jellyfin, serverAddress: "http://music.test", username: "alice",
-                                                 password: "pw", activation: .activate)
-        let song = env.mediaStore.destinationURL(songID: "s1", fileExtension: "m4a")
-        try Data("x".utf8).write(to: song)
-        env.mediaStore.registerCachedFile(song, songID: "s1")
-        let artwork = env.mediaStore.artworkURL(albumID: "a1")
-        try Data("art".utf8).write(to: artwork)
-        let metadata = env.mediaStore.metadataURL(albumID: "a1")
-        try Data("meta".utf8).write(to: metadata)
-
-        await env.session.clearOfflineContent(alice.id)
-
-        #expect(!env.mediaStore.isCached(songID: "s1"))
-        #expect(!FileManager.default.fileExists(atPath: song.path))
-        #expect(!FileManager.default.fileExists(atPath: artwork.path))
-        #expect(FileManager.default.fileExists(atPath: metadata.path))
-        #expect(env.accounts.isSignedIn(alice.id))
-    }
-
     @Test func aSyncNeverWritesIntoAnotherAccount() async throws {
         let rig = AccountRig()
         let env = rig.makeEnvironment()

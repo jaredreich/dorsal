@@ -127,25 +127,6 @@ final class AppSession {
         }
     }
 
-    func clearOfflineContent(_ accountID: UUID) async {
-        let root = storageRoot(for: accountID)
-        if accountID == musicService.activeAccount?.id {
-            library.removeAllDownloads()
-            await library.clearCache(rootDirectory: root)
-            await library.clearArtworkCache(rootDirectory: root)
-            return
-        }
-        await Task.detached(priority: .utility) {
-            let fileManager = FileManager.default
-            try? fileManager.removeItem(at: root.appendingPathComponent("songs", isDirectory: true))
-            let albums = root.appendingPathComponent("albums", isDirectory: true)
-            for file in (try? fileManager.contentsOfDirectory(at: albums, includingPropertiesForKeys: nil)) ?? [] where file.pathExtension == "jpg" {
-                try? fileManager.removeItem(at: file)
-            }
-        }.value
-        settings.clearPinnedAlbums(forAccount: accountID)
-    }
-
     func storageUsage(of accountID: UUID) async -> Int {
         let root = storageRoot(for: accountID)
         return await Task.detached(priority: .utility) {

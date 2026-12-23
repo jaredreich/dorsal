@@ -152,14 +152,6 @@ final class AppSettings {
         Self.json(Set<String>.self, defaults, Self.scopedKey(Key.pinnedAlbumIDs, accountID)) ?? []
     }
 
-    func clearPinnedAlbums(forAccount accountID: UUID) {
-        if accountID == activeAccountID {
-            pinnedAlbumIDs = []
-        } else {
-            defaults.removeObject(forKey: Self.scopedKey(Key.pinnedAlbumIDs, accountID))
-        }
-    }
-
     func removeAccountScopedValues(_ accountID: UUID) {
         for key in Key.accountScoped {
             defaults.removeObject(forKey: Self.scopedKey(key, accountID))

@@ -115,7 +115,6 @@ struct AccountDetailView: View {
     @State private var storageBytes: Int?
     @State private var signInAccount: Account?
     @State private var pendingAccountActivation: UUID?
-    @State private var showClearAlert = false
     @State private var showSignOutAlert = false
     @State private var showRemoveAlert = false
 
@@ -160,10 +159,6 @@ struct AccountDetailView: View {
                         signInAccount = account
                     }
                 }
-                Button("accounts.clear_offline") {
-                    showClearAlert = true
-                }
-                .foregroundStyle(.red)
                 if isSignedIn {
                     Button("accounts.sign_out", role: .destructive) {
                         showSignOutAlert = true
@@ -184,17 +179,6 @@ struct AccountDetailView: View {
             ServerSetupView(mode: .signIn(account)) { signedIn in
                 pendingAccountActivation = signedIn.id
             }
-        }
-        .alert("accounts.clear_offline", isPresented: $showClearAlert) {
-            Button("common.cancel", role: .cancel) {}
-            Button("common.clear", role: .destructive) {
-                Task {
-                    await session.clearOfflineContent(account.id)
-                    storageBytes = await session.storageUsage(of: account.id)
-                }
-            }
-        } message: {
-            Text("accounts.clear_offline_alert.message")
         }
         .alert("accounts.sign_out", isPresented: $showSignOutAlert) {
             Button("common.cancel", role: .cancel) {}
