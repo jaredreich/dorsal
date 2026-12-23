@@ -14,8 +14,8 @@ struct AlbumArtView: View {
 
     var body: some View {
         let taskKey = "\(albumID)#\(artworkLoader.generation(for: albumID))"
-        // Prefer the matching loaded image and use cached artwork synchronously to avoid flashes.
-        let image = loadedArtwork?.key == taskKey ? loadedArtwork?.image : artworkLoader.cachedImage(for: albumID)
+        // Prefer the matching loaded image and use cached or stored artwork synchronously to avoid flashes.
+        let image = loadedArtwork?.key == taskKey ? loadedArtwork?.image : artworkLoader.cachedOrStoredImage(for: albumID)
         Group {
             if let image {
                 Image(uiImage: image)

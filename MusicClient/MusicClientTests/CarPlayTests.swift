@@ -218,6 +218,24 @@ struct CarPlayRendererTests {
         template.sections.flatMap(\.items).compactMap { $0 as? CPListItem }
     }
 
+    @Test func storedArtworkShowsOnNewRowsWithoutPlaceholder() throws {
+        let store = MediaStore(rootDirectory: TestEnvironment.temporaryDirectory())
+        let data = TestEnvironment.pngData()
+        try data.write(to: store.artworkURL(albumID: "a1"))
+        let service = TestEnvironment.signedOutService()
+        let loader = ArtworkLoader(mediaStore: store, musicService: service, urlSession: StubURLProtocol.makeSession())
+        let renderer = CarPlayRenderer(artworkLoader: loader)
+        let row = CarPlayRow(id: "a1", kind: .album(albumID: "a1"), title: "Album a1", artworkAlbumID: "a1")
+
+        let template = renderer.makeTemplate(CarPlayListModel(title: "Library", sections: [CarPlaySection(rows: [row])])) { _, completion in
+            completion()
+        }
+        let expected = ArtworkLoader.decodeImage(data: data)
+
+        #expect(items(template).first?.image?.cgImage?.width == expected?.cgImage?.width)
+        #expect(items(template).first?.image?.cgImage?.height == expected?.cgImage?.height)
+    }
+
     @Test func accessoryChangesApplyInPlace() {
         let renderer = makeRenderer()
         let template = renderer.makeTemplate(model(cloudFor: ["s2"])) { _, completion in completion() }

@@ -52,12 +52,13 @@ final class ArtworkLoader {
         epoch += 1
     }
 
-    func cachedImage(for albumID: String) -> UIImage? {
+    private func memoryCachedImage(for albumID: String) -> UIImage? {
         memoryCache.object(forKey: albumID as NSString)
     }
 
     func cachedOrStoredImage(for albumID: String) -> UIImage? {
-        if let image = cachedImage(for: albumID) { return image }
+        guard !albumID.isEmpty else { return nil }
+        if let image = memoryCachedImage(for: albumID) { return image }
         guard let image = Self.decodeImage(at: mediaStore.artworkURL(albumID: albumID)) else { return nil }
         store(image, for: albumID)
         return image
@@ -65,7 +66,7 @@ final class ArtworkLoader {
 
     func image(for albumID: String) async -> UIImage? {
         guard !albumID.isEmpty else { return nil }
-        if let image = cachedImage(for: albumID) { return image }
+        if let image = memoryCachedImage(for: albumID) { return image }
         if let task = inFlight[albumID] { return await task.value }
 
         let generation = generation(for: albumID)

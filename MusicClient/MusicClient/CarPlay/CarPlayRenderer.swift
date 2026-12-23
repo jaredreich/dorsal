@@ -164,7 +164,7 @@ final class CarPlayRenderer {
             return
         }
         guard let albumID = row.artworkAlbumID else { return }
-        if let image = artworkLoader.cachedImage(for: albumID) {
+        if let image = artworkLoader.cachedOrStoredImage(for: albumID) {
             item.setImage(image)
             return
         }

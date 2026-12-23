@@ -15,4 +15,19 @@ struct NowPlayingArtworkTests {
         }
         #expect(rendered)
     }
+
+    @Test func storedArtworkIsIncludedInTheFirstUpdate() throws {
+        let store = MediaStore(rootDirectory: TestEnvironment.temporaryDirectory())
+        try TestEnvironment.pngData().write(to: store.artworkURL(albumID: "a1"))
+        let service = TestEnvironment.signedOutService()
+        let loader = ArtworkLoader(mediaStore: store, musicService: service, urlSession: StubURLProtocol.makeSession())
+        let controller = NowPlayingController(artworkLoader: loader)
+        var snapshot = PlaybackSnapshot()
+        snapshot.currentSong = TestData.song("s1", album: "a1")
+
+        controller.update(snapshot, elapsed: 0)
+        defer { controller.update(PlaybackSnapshot(), elapsed: 0) }
+
+        #expect(MPNowPlayingInfoCenter.default().nowPlayingInfo?[MPMediaItemPropertyArtwork] != nil)
+    }
 }

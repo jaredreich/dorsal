@@ -322,13 +322,33 @@ struct AlbumDownloadsTests {
 struct ArtworkLoaderTests {
     @Test func loadsStoredArtworkWithoutNetwork() async throws {
         let store = MediaStore(rootDirectory: TestEnvironment.temporaryDirectory())
-        try TestEnvironment.pngData().write(to: store.artworkURL(albumID: "a1"))
+        let artworkURL = store.artworkURL(albumID: "a1")
+        try TestEnvironment.pngData().write(to: artworkURL)
         let service = TestEnvironment.signedOutService()
         let loader = ArtworkLoader(mediaStore: store, musicService: service, urlSession: StubURLProtocol.makeSession())
 
         let image = await loader.image(for: "a1")
         #expect(image != nil)
-        #expect(loader.cachedImage(for: "a1") != nil)
+        try FileManager.default.removeItem(at: artworkURL)
+        #expect(loader.cachedOrStoredImage(for: "a1") != nil)
+    }
+
+    @Test func storedArtworkIsAvailableSynchronously() throws {
+        let store = MediaStore(rootDirectory: TestEnvironment.temporaryDirectory())
+        let artworkURL = store.artworkURL(albumID: "a1")
+        let data = TestEnvironment.pngData()
+        try data.write(to: artworkURL)
+        let service = TestEnvironment.signedOutService()
+        let loader = ArtworkLoader(mediaStore: store, musicService: service, urlSession: StubURLProtocol.makeSession())
+
+        let image = loader.cachedOrStoredImage(for: "a1")
+        let expected = ArtworkLoader.decodeImage(data: data)
+
+        #expect(image?.cgImage?.width == expected?.cgImage?.width)
+        #expect(image?.cgImage?.height == expected?.cgImage?.height)
+        #expect(loader.cachedOrStoredImage(for: "") == nil)
+        try FileManager.default.removeItem(at: artworkURL)
+        #expect(loader.cachedOrStoredImage(for: "a1") != nil)
     }
 
     @Test func fetchesPersistsAndCoalesces() async throws {
@@ -366,7 +386,7 @@ struct ArtworkLoaderTests {
 
         loader.invalidate(albumID: "a1")
         #expect(loader.generation(for: "a1") == 1)
-        #expect(loader.cachedImage(for: "a1") == nil)
+        #expect(loader.cachedOrStoredImage(for: "a1") == nil)
         #expect(!store.hasArtwork(albumID: "a1"))
         #expect(await loader.image(for: "a1") == nil)
     }
