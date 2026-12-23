@@ -165,13 +165,13 @@ struct AccountDetailView: View {
                 }
                 .foregroundStyle(.red)
                 if isSignedIn {
-                    Button("settings.account.sign_out") {
+                    Button("accounts.sign_out", role: .destructive) {
                         showSignOutAlert = true
                     }
-                    .foregroundStyle(.red)
-                }
-                Button("accounts.remove", role: .destructive) {
-                    showRemoveAlert = true
+                } else {
+                    Button("accounts.remove", role: .destructive) {
+                        showRemoveAlert = true
+                    }
                 }
             }
         }
@@ -196,9 +196,9 @@ struct AccountDetailView: View {
         } message: {
             Text("accounts.clear_offline_alert.message")
         }
-        .alert("settings.account.sign_out", isPresented: $showSignOutAlert) {
+        .alert("accounts.sign_out", isPresented: $showSignOutAlert) {
             Button("common.cancel", role: .cancel) {}
-            Button("settings.account.sign_out", role: .destructive) {
+            Button("accounts.sign_out", role: .destructive) {
                 if isActive {
                     performAccountAction(.signOut(account.id))
                 } else {
@@ -206,18 +206,14 @@ struct AccountDetailView: View {
                 }
             }
         } message: {
-            Text("settings.account.sign_out_alert.message")
+            Text("accounts.sign_out_alert.message")
         }
         .alert("accounts.remove", isPresented: $showRemoveAlert) {
             Button("common.cancel", role: .cancel) {}
             Button("accounts.remove", role: .destructive) {
-                if isActive {
-                    performAccountAction(.remove(account.id))
-                } else {
-                    Task {
-                        dismiss()
-                        await session.remove(account.id)
-                    }
+                Task {
+                    dismiss()
+                    await session.remove(account.id)
                 }
             }
         } message: {

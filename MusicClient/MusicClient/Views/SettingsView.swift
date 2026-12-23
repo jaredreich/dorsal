@@ -12,7 +12,6 @@ struct SettingsView: View {
     @Environment(AppSession.self) private var session
     @Environment(\.appAccentColor) private var appAccent
     @Environment(LibraryStore.self) private var library
-    @State private var showLogoutAlert = false
     @State private var showQuickSyncAlert = false
     @State private var showFullSyncAlert = false
     @State private var activeSync: SyncKind?
@@ -134,18 +133,14 @@ struct SettingsView: View {
 
                 Section("settings.account.header") {
                     if let account = musicService.activeAccount {
-                        NavigationLink {
-                            AccountDetailView(accountID: account.id, onAccountSessionAction: onAccountSessionAction)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(account.username)
-                                    .lineLimit(1)
-                                Text(account.serverURL)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                                    .truncationMode(.middle)
-                            }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(account.username)
+                                .lineLimit(1)
+                            Text(account.serverURL)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
                         }
                     }
 
@@ -153,11 +148,6 @@ struct SettingsView: View {
                         AccountsView(mode: .manage, onAccountSessionAction: onAccountSessionAction)
                     } label: {
                         Text("settings.account.manage")
-                    }
-
-                    Button(action: { showLogoutAlert = true }) {
-                        Text("settings.account.sign_out")
-                            .foregroundStyle(.red)
                     }
                 }
 
@@ -183,16 +173,6 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 loadLibraryStats()
-            }
-            .alert("settings.account.sign_out", isPresented: $showLogoutAlert) {
-                Button("common.cancel", role: .cancel) {}
-                Button("settings.account.sign_out", role: .destructive) {
-                    if let accountID = musicService.activeAccount?.id {
-                        performAccountAction(.signOut(accountID))
-                    }
-                }
-            } message: {
-                Text("settings.account.sign_out_alert.message")
             }
             .alert("settings.sync.quick_sync", isPresented: $showQuickSyncAlert) {
                 Button("common.cancel", role: .cancel) {}
