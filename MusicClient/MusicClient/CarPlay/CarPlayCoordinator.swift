@@ -257,6 +257,12 @@ final class CarPlayCoordinator: NSObject {
             completion()
 
         case .playAlbum(let albumID):
+            if CarPlayAlbumPlayTap.evaluate(albumID: albumID, snapshot: player.snapshot) == .showNowPlaying {
+                cancelPendingNavigation()
+                navigateToNowPlaying()
+                completion()
+                return
+            }
             let songs = library.songs(forAlbumID: albumID).sortedByTrack()
             guard !songs.isEmpty else {
                 completion()

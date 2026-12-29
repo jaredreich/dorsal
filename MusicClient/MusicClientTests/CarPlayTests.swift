@@ -319,6 +319,24 @@ struct CarPlayRendererTests {
     }
 }
 
+struct CarPlayAlbumPlayTapTests {
+    @Test func tappingThePlayingAlbumShowsNowPlayingWithoutRestarting() {
+        var snapshot = PlaybackSnapshot()
+        snapshot.currentSong = TestData.song("s1", album: "a1")
+        snapshot.isPlaying = true
+
+        #expect(CarPlayAlbumPlayTap.evaluate(albumID: "a1", snapshot: snapshot) == .showNowPlaying)
+        #expect(CarPlayAlbumPlayTap.evaluate(albumID: "a2", snapshot: snapshot) == .play)
+
+        snapshot.isPlaying = false
+        #expect(CarPlayAlbumPlayTap.evaluate(albumID: "a1", snapshot: snapshot) == .play)
+
+        snapshot.isPlaying = true
+        snapshot.currentSong = nil
+        #expect(CarPlayAlbumPlayTap.evaluate(albumID: "a1", snapshot: snapshot) == .play)
+    }
+}
+
 struct CarPlaySongTapTests {
     private func snapshot(current: String?, playing: Bool = false, loading: Bool = false, intent: PlaybackIntent = .pause) -> PlaybackSnapshot {
         var snapshot = PlaybackSnapshot()

@@ -90,6 +90,15 @@ enum CarPlaySongTap: Equatable, Sendable {
     }
 }
 
+enum CarPlayAlbumPlayTap: Equatable, Sendable {
+    case showNowPlaying
+    case play
+
+    static func evaluate(albumID: String, snapshot: PlaybackSnapshot) -> CarPlayAlbumPlayTap {
+        snapshot.isPlaying && snapshot.currentSong?.albumID == albumID ? .showNowPlaying : .play
+    }
+}
+
 enum CarPlayRequestOutcome: Equatable, Sendable {
     case waiting
     case started
