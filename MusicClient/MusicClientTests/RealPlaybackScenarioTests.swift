@@ -1,4 +1,5 @@
 import AVFoundation
+import Dispatch
 import Foundation
 import MediaPlayer
 import Testing
@@ -16,7 +17,8 @@ final class RealPlaybackStack {
     let player: PlaybackCoordinator
 
     init(host: String, root: URL = TestEnvironment.temporaryDirectory(), settings: AppSettings? = nil,
-         albums: [(Album, [Song])], cachedSongIDs: Set<String>, audio: URL, downloadDelay: TimeInterval = 0.8) async throws {
+         albums: [(Album, [Song])], cachedSongIDs: Set<String>, audio: URL,
+         downloadGate: DispatchSemaphore? = nil) async throws {
         self.root = root
         let settings = settings ?? TestEnvironment.settings()
         self.settings = settings
@@ -26,7 +28,7 @@ final class RealPlaybackStack {
             guard request.url?.path.hasPrefix("/audio/") == true else {
                 return .init(statusCode: 404, body: Data())
             }
-            Thread.sleep(forTimeInterval: downloadDelay)
+            downloadGate?.wait()
             return .init(body: audioData, headers: ["Content-Type": "audio/wav"])
         }
 
@@ -104,34 +106,41 @@ final class RealPlaybackStack {
 
 private let oldAlbum = TestData.album("old")
 private let newAlbum = TestData.album("new")
-private let oldSongs = (1...3).map { (number: Int) in TestData.song("old\(number)", album: "old", track: number, duration: 20) }
-private let newSongs = (1...3).map { (number: Int) in TestData.song("new\(number)", album: "new", track: number, duration: 20) }
+private let oldSongs = (1...3).map { (number: Int) in TestData.song("old\(number)", album: "old", track: number, duration: 6) }
+private let newSongs = (1...3).map { (number: Int) in TestData.song("new\(number)", album: "new", track: number, duration: 6) }
 
 extension RealEngineTests {
     private func makeStack(host: String, root: URL = TestEnvironment.temporaryDirectory(), settings: AppSettings? = nil,
-                           cached: Set<String> = ["old1", "old2", "old3"]) async throws -> RealPlaybackStack {
+                           cached: Set<String> = ["old1", "old2", "old3"],
+                           downloadGate: DispatchSemaphore? = nil) async throws -> RealPlaybackStack {
         try await RealPlaybackStack(host: host, root: root, settings: settings,
                                     albums: [(oldAlbum, oldSongs), (newAlbum, newSongs)],
                                     cachedSongIDs: cached,
-                                    audio: try Self.tone(seconds: 20, frequency: 330, name: "scenario-\(host)"))
+                                    audio: try Self.tone(seconds: 6, frequency: 330, name: "scenario"),
+                                    downloadGate: downloadGate)
     }
 
     @Test func scenarioUncachedSelectionKeepsTheCurrentSongPlaying() async throws {
-        let stack = try await makeStack(host: "scenario-select.test")
-        defer { stack.tearDown() }
+        let downloadGate = DispatchSemaphore(value: 0)
+        let stack = try await makeStack(host: "scenario-select.test", downloadGate: downloadGate)
+        defer {
+            downloadGate.signal()
+            stack.tearDown()
+        }
 
         stack.player.play(queue: oldSongs, startIndex: 0)
-        #expect(await TestWait.until { stack.engine.isRendering })
+        #expect(await Self.waitForEngine { stack.engine.isRendering })
         #expect(RealPlaybackStack.nowPlayingTitle == oldSongs[0].name)
 
         stack.player.play(queue: newSongs, startIndex: 0)
-        for _ in 0..<5 {
-            try await Task.sleep(for: .milliseconds(100))
+        for _ in 0..<3 {
+            try await Task.sleep(for: .milliseconds(50))
             #expect(stack.engine.isRendering)
             #expect(stack.player.currentSong?.id == "old1")
             #expect(RealPlaybackStack.nowPlayingTitle == oldSongs[0].name)
         }
-        #expect(await TestWait.until(timeout: .seconds(5)) { stack.player.currentSong?.id == "new1" && stack.engine.isRendering })
+        downloadGate.signal()
+        #expect(await Self.waitForEngine { stack.player.currentSong?.id == "new1" && stack.engine.isRendering })
         #expect(RealPlaybackStack.nowPlayingTitle == newSongs[0].name)
         let start = stack.engine.currentTime ?? 0
         try await Task.sleep(for: .milliseconds(300))
@@ -141,20 +150,26 @@ extension RealEngineTests {
     @Test func scenarioUncachedNextKeepsTheCurrentSongPlaying() async throws {
         let settings = TestEnvironment.settings()
         settings.prefetchNextSong = false
-        let stack = try await makeStack(host: "scenario-next-pending.test", settings: settings, cached: ["old1"])
-        defer { stack.tearDown() }
+        let downloadGate = DispatchSemaphore(value: 0)
+        let stack = try await makeStack(host: "scenario-next-pending.test", settings: settings, cached: ["old1"],
+                                        downloadGate: downloadGate)
+        defer {
+            downloadGate.signal()
+            stack.tearDown()
+        }
 
         stack.player.play(queue: oldSongs, startIndex: 0)
-        #expect(await TestWait.until { stack.engine.isRendering })
+        #expect(await Self.waitForEngine { stack.engine.isRendering })
 
         stack.player.playNext()
-        for _ in 0..<5 {
-            try await Task.sleep(for: .milliseconds(100))
+        for _ in 0..<3 {
+            try await Task.sleep(for: .milliseconds(50))
             #expect(stack.engine.isRendering)
             #expect(stack.player.currentSong?.id == "old1")
             #expect(RealPlaybackStack.nowPlayingTitle == oldSongs[0].name)
         }
-        #expect(await TestWait.until(timeout: .seconds(5)) {
+        downloadGate.signal()
+        #expect(await Self.waitForEngine {
             stack.player.currentSong?.id == "old2" && stack.engine.isRendering && stack.player.isPlaying
         })
         #expect(RealPlaybackStack.nowPlayingTitle == oldSongs[1].name)
@@ -165,24 +180,24 @@ extension RealEngineTests {
         defer { stack.tearDown() }
 
         stack.player.play(queue: oldSongs, startIndex: 0)
-        #expect(await TestWait.until { (stack.engine.currentTime ?? 0) > 1 })
+        #expect(await Self.waitForEngine { (stack.engine.currentTime ?? 0) > 1 })
 
         RealPlaybackStack.postRouteChange(.oldDeviceUnavailable)
-        #expect(await TestWait.until { !stack.player.isPlaying })
+        #expect(await Self.waitForEngine { !stack.player.isPlaying })
         #expect(!stack.engine.isRendering)
         let pausedAt = stack.player.currentTime
         #expect(pausedAt > 1)
         RealPlaybackStack.postEnterBackground()
-        #expect(await TestWait.until { !stack.engine.isLoaded })
+        #expect(await Self.waitForEngine { !stack.engine.isLoaded })
 
         stack.player.carPlayConnected()
-        #expect(await TestWait.until { stack.engine.isLoaded && stack.player.snapshot.isPrepared })
+        #expect(await Self.waitForEngine { stack.engine.isLoaded && stack.player.snapshot.isPrepared })
         #expect(!stack.engine.isRendering, "connecting doesn't autoplay")
         #expect(RealPlaybackStack.nowPlayingTitle == oldSongs[0].name, "Now Playing shows the song")
         #expect(abs((RealPlaybackStack.nowPlayingElapsed ?? 0) - pausedAt) < 0.5)
 
         stack.player.resume()
-        #expect(await TestWait.until { stack.engine.isRendering })
+        #expect(await Self.waitForEngine { stack.engine.isRendering })
         #expect(abs(stack.player.currentTime - pausedAt) < 0.5, "resumes where it paused")
         #expect(CarPlaySongTap.evaluate(songID: "old1", snapshot: stack.player.snapshot) == .showNowPlaying)
     }
@@ -192,22 +207,22 @@ extension RealEngineTests {
         defer { stack.tearDown() }
 
         stack.player.play(queue: oldSongs, startIndex: 0)
-        #expect(await TestWait.until { (stack.engine.currentTime ?? 0) > 1 })
+        #expect(await Self.waitForEngine { (stack.engine.currentTime ?? 0) > 1 })
 
         RealPlaybackStack.postRouteChange(.oldDeviceUnavailable)
-        #expect(await TestWait.until { !stack.player.isPlaying })
+        #expect(await Self.waitForEngine { !stack.player.isPlaying })
         let pausedAt = stack.player.currentTime
         RealPlaybackStack.postEnterBackground()
-        #expect(await TestWait.until { !stack.engine.isLoaded })
+        #expect(await Self.waitForEngine { !stack.engine.isLoaded })
         RealPlaybackStack.postInterruptionBegan()
-        #expect(await TestWait.until { stack.player.snapshot.isInterrupted })
+        #expect(await Self.waitForEngine { stack.player.snapshot.isInterrupted })
 
         stack.player.carPlayConnected()
-        #expect(await TestWait.until { stack.engine.isLoaded && stack.player.snapshot.isPrepared })
+        #expect(await Self.waitForEngine { stack.engine.isLoaded && stack.player.snapshot.isPrepared })
         #expect(!stack.engine.isRendering, "connecting doesn't autoplay")
 
         stack.player.resume()
-        #expect(await TestWait.until { stack.engine.isRendering && stack.player.isPlaying })
+        #expect(await Self.waitForEngine { stack.engine.isRendering && stack.player.isPlaying })
         #expect(abs(stack.player.currentTime - pausedAt) < 0.5)
     }
 
@@ -216,7 +231,7 @@ extension RealEngineTests {
         let settings = TestEnvironment.settings()
         let first = try await makeStack(host: "scenario-cold-1.test", root: root, settings: settings)
         first.player.play(queue: oldSongs, startIndex: 1)
-        #expect(await TestWait.until { (first.engine.currentTime ?? 0) > 1 })
+        #expect(await Self.waitForEngine { (first.engine.currentTime ?? 0) > 1 })
         first.player.pause()
         let savedAt = first.player.currentTime
         first.engine.stop()
@@ -226,12 +241,12 @@ extension RealEngineTests {
         #expect(second.player.currentSong == nil)
         second.player.carPlayConnected()
         #expect(second.player.currentSong?.id == "old2", "the saved song is restored without the phone UI")
-        #expect(await TestWait.until { second.engine.isLoaded && second.player.snapshot.isPrepared })
+        #expect(await Self.waitForEngine { second.engine.isLoaded && second.player.snapshot.isPrepared })
         #expect(RealPlaybackStack.nowPlayingTitle == oldSongs[1].name)
 
         #expect(CarPlaySongTap.evaluate(songID: "old2", snapshot: second.player.snapshot) == .resumeAndShowNowPlaying)
         second.player.resume()
-        #expect(await TestWait.until { second.engine.isRendering })
+        #expect(await Self.waitForEngine { second.engine.isRendering })
         #expect(abs(second.player.currentTime - savedAt) < 0.5)
     }
 
@@ -239,15 +254,15 @@ extension RealEngineTests {
         let stack = try await makeStack(host: "scenario-interruption.test")
         defer { stack.tearDown() }
         stack.player.play(queue: oldSongs, startIndex: 0)
-        #expect(await TestWait.until { (stack.engine.currentTime ?? 0) > 0.5 })
+        #expect(await Self.waitForEngine { (stack.engine.currentTime ?? 0) > 0.5 })
 
         RealPlaybackStack.postInterruptionBegan()
-        #expect(await TestWait.until { !stack.engine.isRendering && stack.player.snapshot.isInterrupted })
+        #expect(await Self.waitForEngine { !stack.engine.isRendering && stack.player.snapshot.isInterrupted })
         #expect(RealPlaybackStack.nowPlayingTitle == oldSongs[0].name, "Now Playing keeps the song")
         let interruptedAt = stack.player.currentTime
 
         RealPlaybackStack.postInterruptionEnded(shouldResume: true)
-        #expect(await TestWait.until { stack.engine.isRendering })
+        #expect(await Self.waitForEngine { stack.engine.isRendering })
         #expect(abs(stack.player.currentTime - interruptedAt) < 0.5)
     }
 
@@ -255,12 +270,12 @@ extension RealEngineTests {
         let stack = try await makeStack(host: "scenario-warm.test")
         defer { stack.tearDown() }
         stack.player.play(queue: oldSongs, startIndex: 0)
-        #expect(await TestWait.until { (stack.engine.currentTime ?? 0) > 0.5 })
+        #expect(await Self.waitForEngine { (stack.engine.currentTime ?? 0) > 0.5 })
         stack.player.pause()
-        #expect(await TestWait.until { !stack.engine.isLoaded })
+        #expect(await Self.waitForEngine { !stack.engine.isLoaded })
 
         stack.player.carPlayConnected()
-        #expect(await TestWait.until { stack.engine.isLoaded && stack.player.snapshot.isPrepared })
+        #expect(await Self.waitForEngine { stack.engine.isLoaded && stack.player.snapshot.isPrepared })
         RealPlaybackStack.postEnterBackground()
         stack.player.send(.engineConfigurationChanged)
         try await Task.sleep(for: .milliseconds(300))
@@ -269,7 +284,7 @@ extension RealEngineTests {
         #expect(RealPlaybackStack.nowPlayingTitle == oldSongs[0].name)
 
         stack.player.resume()
-        #expect(await TestWait.until { stack.engine.isRendering })
+        #expect(await Self.waitForEngine { stack.engine.isRendering })
 
         stack.player.carPlayDisconnected()
         #expect(stack.engine.isRendering)
@@ -279,7 +294,7 @@ extension RealEngineTests {
         let stack = try await makeStack(host: "scenario-connect-playing.test")
         defer { stack.tearDown() }
         stack.player.play(queue: oldSongs, startIndex: 0)
-        #expect(await TestWait.until { stack.engine.isRendering })
+        #expect(await Self.waitForEngine { stack.engine.isRendering })
         stack.player.carPlayConnected()
         try await Task.sleep(for: .milliseconds(300))
         #expect(stack.engine.isRendering)
@@ -290,14 +305,14 @@ extension RealEngineTests {
         let stack = try await makeStack(host: "scenario-next.test", cached: ["old1"])
         defer { stack.tearDown() }
         stack.player.play(queue: oldSongs, startIndex: 0)
-        #expect(await TestWait.until { stack.engine.isRendering })
+        #expect(await Self.waitForEngine { stack.engine.isRendering })
         stack.player.playNext()
         #expect(stack.player.currentSong?.id == "old1")
-        #expect(await TestWait.until(timeout: .seconds(5)) {
+        #expect(await Self.waitForEngine {
             stack.player.currentSong?.id == "old2" && stack.engine.isRendering && stack.player.isPlaying
         })
         stack.player.playPrevious()
-        #expect(await TestWait.until { stack.player.currentSong?.id == "old1" && stack.player.isPlaying })
+        #expect(await Self.waitForEngine { stack.player.currentSong?.id == "old1" && stack.player.isPlaying })
         #expect(stack.engine.isRendering)
     }
 }

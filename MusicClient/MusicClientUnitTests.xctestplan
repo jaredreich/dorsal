@@ -1,0 +1,30 @@
+{
+  "configurations" : [
+    {
+      "id" : "B2C1A7E4-6D3F-4A8B-9C1D-2E3F4A5B6C7D",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "testTimeoutsEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : false,
+      "skippedTags" : {
+        "tags" : [
+          ".realAudio"
+        ]
+      },
+      "target" : {
+        "containerPath" : "container:MusicClient.xcodeproj",
+        "identifier" : "BB0003000000000000000001",
+        "name" : "MusicClientTests"
+      }
+    }
+  ],
+  "version" : 1
+}
