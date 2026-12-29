@@ -213,38 +213,22 @@ struct SettingsView: View {
 
         Task {
             let start = Date()
-            let progressTask = Task {
-                await updateSyncProgress(since: start)
-            }
+            let progressTask = ProgressSmoothing.startUpdates(
+                actualProgress: { library.albumSyncProgress },
+                setProgress: { displayedSyncProgress = $0 }
+            )
 
             await operation()
 
-            // Keep the spinner visible long enough to read even when sync finishes instantly.
-            let remaining = max(0, 1.0 - Date().timeIntervalSince(start))
-            if remaining > 0 {
-                try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))
-            }
-
+            try? await ProgressSmoothing.waitForMinimumDisplay(since: start)
             progressTask.cancel()
-            withAnimation(.linear(duration: 0.2)) {
+            withAnimation(.linear(duration: ProgressSmoothing.completionAnimationDuration)) {
                 displayedSyncProgress = 1
             }
-            try? await Task.sleep(nanoseconds: 300_000_000)
+            try? await Task.sleep(for: ProgressSmoothing.completionHold)
 
             activeSync = nil
             displayedSyncProgress = 0
-        }
-    }
-
-    @MainActor
-    private func updateSyncProgress(since start: Date) async {
-        while !Task.isCancelled {
-            let elapsed = Date().timeIntervalSince(start)
-            // Ease toward completion without reaching it until the sync actually finishes.
-            let fakeProgress = min(0.95, elapsed / (elapsed + 1.0))
-            let actualProgress = min(library.albumSyncProgress, 0.95)
-            displayedSyncProgress = max(fakeProgress, actualProgress)
-            try? await Task.sleep(nanoseconds: 100_000_000)
         }
     }
 

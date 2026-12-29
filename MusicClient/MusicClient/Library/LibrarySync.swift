@@ -96,17 +96,13 @@ final class LibrarySync {
         let start = Date()
         latestSongIndexProgress = 0
         songsIndexState = .indexing(0)
-        let progressTask = Task { [weak self] in
-            while !Task.isCancelled {
-                guard let self, self.generation == startGeneration else { return }
-                let elapsed = Date().timeIntervalSince(start)
-                // Ease toward completion without reaching it until indexing actually finishes.
-                let fakeProgress = min(0.95, elapsed / (elapsed + 1.0))
-                let actualProgress = min(self.latestSongIndexProgress, 0.95)
-                self.songsIndexState = .indexing(max(fakeProgress, actualProgress))
-                try? await Task.sleep(nanoseconds: 100_000_000)
+        let progressTask = ProgressSmoothing.startUpdates(
+            actualProgress: { [weak self] in self?.latestSongIndexProgress ?? 0 },
+            isCurrent: { [weak self] in self?.generation == startGeneration },
+            setProgress: { [weak self] progress in
+                self?.songsIndexState = .indexing(progress)
             }
-        }
+        )
         defer { progressTask.cancel() }
 
         do {
@@ -122,15 +118,11 @@ final class LibrarySync {
             settings.lastIndexedDate = now
             settings.isSongsIndexed = true
 
-            // Keep the spinner visible long enough to read even when indexing finishes instantly.
-            let remaining = max(0, 1.0 - Date().timeIntervalSince(start))
-            if remaining > 0 {
-                try await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))
-            }
+            try await ProgressSmoothing.waitForMinimumDisplay(since: start)
             try checkGeneration(startGeneration)
             progressTask.cancel()
             songsIndexState = .indexing(1)
-            try await Task.sleep(nanoseconds: 300_000_000)
+            try await Task.sleep(for: ProgressSmoothing.completionHold)
             try checkGeneration(startGeneration)
             songsIndexState = .indexed
         } catch {
