@@ -33,7 +33,6 @@ final class LibraryStore {
 
     @ObservationIgnored private var serverAlbums: [Album] = []
     @ObservationIgnored private var offlineRefreshTask: Task<Void, Never>?
-    @ObservationIgnored private var observationTasks: [Task<Void, Never>] = []
     /// Incremented on account switch so old background refreshes stop.
     @ObservationIgnored private var generation = 0
 
@@ -71,27 +70,25 @@ final class LibraryStore {
         let cachedContentChanges = mediaStore.cachedContentChanges.stream()
         let downloadActivity = downloader.activityChanges.stream()
 
-        observationTasks = [
-            Task { [weak self] in
-                for await isAuthenticated in authenticationChanges where !isAuthenticated {
-                    self?.serverAlbums = []
-                    self?.setAlbums([])
-                }
-            },
-            Task { [weak self] in
-                for await _ in cachedContentChanges {
-                    guard let self else { return }
-                    self.albumDownloads.pinCompletedAlbums()
-                    self.scheduleOfflineRefresh()
-                    self.changes.send(.downloads)
-                }
-            },
-            Task { [weak self] in
-                for await _ in downloadActivity {
-                    self?.changes.send(.downloads)
-                }
-            },
-        ]
+        _ = Task { [weak self] in
+            for await isAuthenticated in authenticationChanges where !isAuthenticated {
+                self?.serverAlbums = []
+                self?.setAlbums([])
+            }
+        }
+        _ = Task { [weak self] in
+            for await _ in cachedContentChanges {
+                guard let self else { return }
+                self.albumDownloads.pinCompletedAlbums()
+                self.scheduleOfflineRefresh()
+                self.changes.send(.downloads)
+            }
+        }
+        _ = Task { [weak self] in
+            for await _ in downloadActivity {
+                self?.changes.send(.downloads)
+            }
+        }
     }
 
 

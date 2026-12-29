@@ -36,7 +36,6 @@ final class PlaybackCoordinator {
     @ObservationIgnored private var startTask: Task<Void, Never>?
     @ObservationIgnored private var resolutionTask: Task<Void, Never>?
     @ObservationIgnored private var interruptionProbeTask: Task<Void, Never>?
-    @ObservationIgnored private var listenerTasks: [Task<Void, Never>] = []
     @ObservationIgnored private var signposts: [Int: (kind: SignpostKind, state: OSSignpostIntervalState)] = [:]
 
     private enum SignpostKind {
@@ -87,7 +86,7 @@ final class PlaybackCoordinator {
     private func listen(engineEvents: AsyncStream<EngineEvent>,
                         sessionEvents: AsyncStream<AudioSessionEvent>,
                         lifecycleEvents: AsyncStream<AppLifecycleEvent>?) {
-        listenerTasks.append(Task { [weak self] in
+        _ = Task { [weak self] in
             for await event in engineEvents {
                 guard let self else { return }
                 switch event {
@@ -97,8 +96,8 @@ final class PlaybackCoordinator {
                 case .endOfAudio: self.send(.engineEndOfAudio)
                 }
             }
-        })
-        listenerTasks.append(Task { [weak self] in
+        }
+        _ = Task { [weak self] in
             for await event in sessionEvents {
                 guard let self else { return }
                 switch event {
@@ -108,9 +107,9 @@ final class PlaybackCoordinator {
                 case .mediaServicesReset: self.send(.mediaServicesReset)
                 }
             }
-        })
+        }
         if let lifecycleEvents {
-            listenerTasks.append(Task { [weak self] in
+            _ = Task { [weak self] in
                 for await event in lifecycleEvents {
                     guard let self else { return }
                     switch event {
@@ -118,7 +117,7 @@ final class PlaybackCoordinator {
                     case .didBecomeActive: self.send(.appDidBecomeActive)
                     }
                 }
-            })
+            }
         }
     }
 

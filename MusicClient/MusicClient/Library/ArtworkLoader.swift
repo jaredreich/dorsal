@@ -15,7 +15,6 @@ final class ArtworkLoader {
     @ObservationIgnored private let memoryCache = NSCache<NSString, UIImage>()
     @ObservationIgnored private var inFlight: [String: Task<UIImage?, Never>] = [:]
     @ObservationIgnored private let networkLimit = AsyncLimiter(limit: 4)
-    @ObservationIgnored private var memoryWarningObserver: NSObjectProtocol?
     @ObservationIgnored var artworkRevision: (String) -> String? = { _ in nil }
 
     nonisolated static let maximumPixelSize = 600
@@ -29,7 +28,7 @@ final class ArtworkLoader {
             return URLSession(configuration: configuration)
         }()
         memoryCache.totalCostLimit = 150 * 1024 * 1024
-        memoryWarningObserver = NotificationCenter.default.addObserver(
+        _ = NotificationCenter.default.addObserver(
             forName: UIApplication.didReceiveMemoryWarningNotification,
             object: nil,
             queue: .main
