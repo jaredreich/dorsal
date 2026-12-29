@@ -19,10 +19,9 @@ final class AppSettings {
         static let recentlyPlayedAlbumIDs = "recentlyPlayedAlbumIds"
         static let savedPlayback = "playbackState"
         static let isSongsIndexed = "isSongsIndexed"
-        static let lastIndexedDate = "lastIndexedDate"
         static let lastSyncDate = "lastSyncDate"
 
-        static let accountScoped = [pinnedAlbumIDs, recentlyPlayedAlbumIDs, savedPlayback, isSongsIndexed, lastIndexedDate, lastSyncDate]
+        static let accountScoped = [pinnedAlbumIDs, recentlyPlayedAlbumIDs, savedPlayback, isSongsIndexed, lastSyncDate]
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -89,10 +88,6 @@ final class AppSettings {
         didSet { setScoped(isSongsIndexed, forKey: Key.isSongsIndexed) }
     }
 
-    var lastIndexedDate: Date? {
-        didSet { setScoped(lastIndexedDate, forKey: Key.lastIndexedDate) }
-    }
-
     var lastSyncDate: Date? {
         didSet { setScoped(lastSyncDate, forKey: Key.lastSyncDate) }
     }
@@ -129,7 +124,6 @@ final class AppSettings {
         pinnedAlbumIDs = []
         recentlyPlayedAlbumIDs = []
         isSongsIndexed = false
-        lastIndexedDate = nil
         lastSyncDate = nil
         savedPlayback = nil
         isReloading = false
@@ -150,7 +144,6 @@ final class AppSettings {
         pinnedAlbumIDs = scopedJSON(Set<String>.self, Key.pinnedAlbumIDs) ?? []
         recentlyPlayedAlbumIDs = scopedJSON([String].self, Key.recentlyPlayedAlbumIDs) ?? []
         isSongsIndexed = scopedObject(Key.isSongsIndexed) as? Bool ?? false
-        lastIndexedDate = scopedObject(Key.lastIndexedDate) as? Date
         lastSyncDate = scopedObject(Key.lastSyncDate) as? Date
         savedPlayback = scopedJSON(SavedPlaybackState.self, Key.savedPlayback)
     }

@@ -44,7 +44,6 @@ struct AppSettingsTests {
         defaults.set(try encoder.encode(Set(["a1", "a2"])), forKey: AppSettings.scopedKey("pinnedAlbums", accountID))
         defaults.set(try encoder.encode(["a2", "a1"]), forKey: AppSettings.scopedKey("recentlyPlayedAlbumIds", accountID))
         defaults.set(true, forKey: AppSettings.scopedKey("isSongsIndexed", accountID))
-        defaults.set(date, forKey: AppSettings.scopedKey("lastIndexedDate", accountID))
         defaults.set(date, forKey: AppSettings.scopedKey("lastSyncDate", accountID))
         defaults.set(
             Data(#"{"albumID":"al","songID":"s1","currentTime":42.5}"#.utf8),
@@ -64,7 +63,6 @@ struct AppSettingsTests {
         #expect(settings.pinnedAlbumIDs == ["a1", "a2"])
         #expect(settings.recentlyPlayedAlbumIDs == ["a2", "a1"])
         #expect(settings.isSongsIndexed)
-        #expect(settings.lastIndexedDate == date)
         #expect(settings.lastSyncDate == date)
         #expect(settings.savedPlayback == SavedPlaybackState(albumID: "al", songID: "s1", currentTime: 42.5))
         #expect(settings.accentColor == color)
@@ -78,15 +76,12 @@ struct AppSettingsTests {
         settings.audioQuality = .kbps256
         settings.selectedFilter = .offline
         settings.savedPlayback = SavedPlaybackState(albumID: "a", songID: "s", currentTime: 1)
-        settings.lastIndexedDate = Date(timeIntervalSince1970: 5)
-        settings.lastIndexedDate = nil
 
         let reloaded = makeSettings(defaults)
         #expect(reloaded.activeAccountID == accountID)
         #expect(reloaded.audioQuality == .kbps256)
         #expect(reloaded.selectedFilter == .offline)
         #expect(reloaded.savedPlayback?.songID == "s")
-        #expect(reloaded.lastIndexedDate == nil)
         #expect(defaults.string(forKey: "selectedFilter") == "Offline")
 
         settings.savedPlayback = nil

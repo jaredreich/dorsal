@@ -118,8 +118,6 @@ final class LibrarySync {
             library?.applyAllSongs(allSongs)
             libraryIndex.replaceSongEntries(allSongs.map(SongSearchEntry.init))
 
-            let now = Date()
-            settings.lastIndexedDate = now
             settings.isSongsIndexed = true
 
             try await ProgressSmoothing.waitForMinimumDisplay(since: start)
@@ -134,7 +132,6 @@ final class LibrarySync {
             guard generation == startGeneration else { return }
             Log.library.error("Indexing songs failed: \(error.localizedDescription, privacy: .public)")
             settings.isSongsIndexed = false
-            settings.lastIndexedDate = nil
             songsIndexState = .notIndexed
         }
     }
@@ -195,7 +192,6 @@ final class LibrarySync {
         let now = Date()
         lastSyncDate = now
         settings.lastSyncDate = now
-        settings.lastIndexedDate = now
         settings.isSongsIndexed = true
         songsIndexState = .indexed
     }
