@@ -85,6 +85,10 @@ struct UnknownArtistSortTests {
 
     @Test func unknownArtistsGoInTheLastCarPlayGroup() {
         let albums = [Album(id: "u", name: "U", artistName: ""), Album(id: "b", name: "B", artistName: "Band")]
-        #expect(CarPlayModelBuilder.groupedByInitial(albums).map(\.letter) == ["B", "#"])
+        let model = CarPlayModelBuilder.tab(
+            .library, albums: albums, playing: CarPlayPlaying(),
+            limits: CarPlayLimits(maximumItemCount: 500, maximumSectionCount: 50)
+        )
+        #expect(model.sections.dropFirst().map(\.header) == ["B", "#"])
     }
 }

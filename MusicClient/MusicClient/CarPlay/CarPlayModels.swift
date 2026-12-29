@@ -51,8 +51,6 @@ struct CarPlayListModel: Equatable, Sendable {
     var title: String
     var sections: [CarPlaySection]
 
-    var rowCount: Int { sections.reduce(0) { $0 + $1.rows.count } }
-
     var structure: [[String]] {
         sections.map { [($0.header ?? "") + "|" + ($0.indexTitle ?? "")] + $0.rows.map(\.id) }
     }

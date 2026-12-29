@@ -85,18 +85,15 @@ struct MediaStoreTests {
         #expect(store.cachedSongIDs == ["s1", "s2"])
         #expect(store.cachedFileURL(for: "s2")?.lastPathComponent == "s2.flac")
 
-        let version = store.cachedContentVersion
-        let newFile = store.destinationURL(songID: "s3", fileExtension: "mp3")
+        let newFile = store.testDestinationURL(songID: "s3", fileExtension: "mp3")
         try Data("c".utf8).write(to: newFile)
         store.registerCachedFile(newFile, songID: "s3")
         #expect(store.isCached(songID: "s3"))
-        #expect(store.cachedContentVersion == version + 1)
 
         let removed = store.removeCachedSongs(["s1", "s3", "missing"])
         #expect(removed == ["s1", "s3"])
         #expect(!FileManager.default.fileExists(atPath: newFile.path))
         #expect(store.cachedSongIDs == ["s2"])
-        #expect(store.cachedContentVersion == version + 2)
     }
 
     @Test func metadataRoundTripAndListing() throws {
@@ -112,8 +109,8 @@ struct MediaStoreTests {
     @Test func measuresStorageByCategory() async throws {
         let store = MediaStore(rootDirectory: TestEnvironment.temporaryDirectory())
         func write(_ bytes: Int, to url: URL) throws { try Data(count: bytes).write(to: url) }
-        try write(100, to: store.destinationURL(songID: "pinnedSong", fileExtension: "m4a"))
-        try write(40, to: store.destinationURL(songID: "cachedSong", fileExtension: "m4a"))
+        try write(100, to: store.testDestinationURL(songID: "pinnedSong", fileExtension: "m4a"))
+        try write(40, to: store.testDestinationURL(songID: "cachedSong", fileExtension: "m4a"))
         try write(7, to: store.metadataURL(albumID: "pinnedAlbum"))
         try write(9, to: store.metadataURL(albumID: "otherAlbum"))
         try write(11, to: store.artworkURL(albumID: "pinnedAlbum"))
@@ -124,7 +121,7 @@ struct MediaStoreTests {
         #expect(usage.cachedAudioBytes == 40)
         #expect(usage.artworkBytes == 13)
 
-        store.deleteArtwork(exceptAlbumIDs: ["pinnedAlbum"])
+        await store.deleteArtworkOffMain(exceptAlbumIDs: ["pinnedAlbum"])
         #expect(store.hasArtwork(albumID: "pinnedAlbum"))
         #expect(!store.hasArtwork(albumID: "otherAlbum"))
     }
@@ -248,7 +245,7 @@ struct DownloaderTests {
         await #expect(throws: DownloadError.noRequest) {
             _ = try await downloader.download(TestData.song("s1"))
         }
-        let file = store.destinationURL(songID: "s1", fileExtension: "m4a")
+        let file = store.testDestinationURL(songID: "s1", fileExtension: "m4a")
         try Data("x".utf8).write(to: file)
         store.registerCachedFile(file, songID: "s1")
         #expect(try await downloader.download(TestData.song("s1")) == file)
@@ -527,7 +524,7 @@ struct LibraryStoreTests {
                         duration: 10, trackNumber: 1, discNumber: 1, mediaTag: "e1")
         library.saveAlbumMetadata(album: album, songs: [song], updateIndex: false, refreshCachedMedia: false)
 
-        let file = library.mediaStore.destinationURL(songID: "s1", fileExtension: "m4a")
+        let file = library.mediaStore.testDestinationURL(songID: "s1", fileExtension: "m4a")
         try Data("x".utf8).write(to: file)
         library.mediaStore.registerCachedFile(file, songID: "s1")
 
@@ -569,7 +566,7 @@ struct LibraryStoreTests {
         }
         let album = TestData.album("a1")
         library.saveAlbumMetadata(album: album, songs: [song(tag: "e1")], updateIndex: false, refreshCachedMedia: false)
-        let oldFile = store.destinationURL(songID: "s1", fileExtension: "m4a")
+        let oldFile = store.testDestinationURL(songID: "s1", fileExtension: "m4a")
         try Data("old".utf8).write(to: oldFile)
         store.registerCachedFile(oldFile, songID: "s1")
 

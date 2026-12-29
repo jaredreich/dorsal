@@ -23,6 +23,4 @@ final class ChangeBroadcaster<Element: Sendable> {
             continuation.yield(value)
         }
     }
-
-    var subscriberCount: Int { continuations.count }
 }

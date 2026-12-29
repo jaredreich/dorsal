@@ -159,10 +159,6 @@ final class AppSettings {
         defaults.object(forKey: Self.scopedKey(Key.lastSyncDate, accountID)) as? Date
     }
 
-    func pinnedAlbumIDs(forAccount accountID: UUID) -> Set<String> {
-        Self.json(Set<String>.self, defaults, Self.scopedKey(Key.pinnedAlbumIDs, accountID)) ?? []
-    }
-
     func removeAccountScopedValues(_ accountID: UUID) {
         for key in Key.accountScoped {
             defaults.removeObject(forKey: Self.scopedKey(key, accountID))

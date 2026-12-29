@@ -372,7 +372,7 @@ private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", t
         #expect(h.state.position == 77)
         #expect(h.state.intent == .play)
         #expect(h.state.phase == .ready)
-        #expect(h.snapshot.isInterrupted)
+        #expect(h.state.interruption == .active)
     }
 
     @Test func resumesWhenAllowed() {
@@ -386,7 +386,7 @@ private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", t
         let resolved = h.send(.interruptionResolved(token: 1, resumeAllowed: true))
         #expect(resolved.contains(.obtainFile(songs[0], attempt: 2)))
         #expect(h.state.loading?.startAt == 77)
-        #expect(!h.snapshot.isInterrupted)
+        #expect(h.state.interruption == .none)
     }
 
     @Test func doesNotTakeAudioBackFromAnotherApp() {
@@ -431,7 +431,7 @@ private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", t
         #expect(h.state.interruption == .none)
         #expect(h.state.intent == .play)
         #expect(h.state.loading?.startAt == 44)
-        #expect(!h.snapshot.isInterrupted)
+        #expect(h.state.interruption == .none)
     }
 
     @Test func toggleDuringInterruptionRequestsPlay() {

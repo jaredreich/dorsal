@@ -123,7 +123,7 @@ struct AccountSessionTests {
         let env = rig.makeEnvironment()
         let alice = try await env.session.signIn(sourceType: .jellyfin, serverAddress: "http://music.test", username: "alice",
                                                  password: "pw", activation: .activate)
-        let file = env.mediaStore.destinationURL(songID: "s1", fileExtension: "m4a")
+        let file = env.mediaStore.testDestinationURL(songID: "s1", fileExtension: "m4a")
         try Data("x".utf8).write(to: file)
 
         await env.session.signOut(alice.id)

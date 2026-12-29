@@ -82,10 +82,6 @@ final class CarPlayRenderer {
         return true
     }
 
-    func model(of template: CPListTemplate) -> CarPlayListModel? {
-        rendered[ObjectIdentifier(template)]?.model
-    }
-
     func forget(_ template: CPTemplate) {
         rendered[ObjectIdentifier(template)] = nil
     }

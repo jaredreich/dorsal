@@ -109,7 +109,7 @@ enum CarPlayModelBuilder {
     }
 
 
-    static func albumRow(_ album: Album, playing: CarPlayPlaying) -> CarPlayRow {
+    private static func albumRow(_ album: Album, playing: CarPlayPlaying) -> CarPlayRow {
         CarPlayRow(
             id: "album:\(album.id)",
             kind: .album(albumID: album.id),
@@ -126,12 +126,12 @@ enum CarPlayModelBuilder {
     }
 
 
-    static func initial(of album: Album) -> String {
+    private static func initial(of album: Album) -> String {
         let first = album.artistName.prefix(1).uppercased()
         return first.rangeOfCharacter(from: .letters) != nil ? first : "#"
     }
 
-    static func groupedByInitial(_ albums: [Album]) -> [(letter: String, albums: [Album])] {
+    private static func groupedByInitial(_ albums: [Album]) -> [(letter: String, albums: [Album])] {
         Dictionary(grouping: albums, by: initial(of:))
             .sorted { first, second in
                 if (first.key == "#") != (second.key == "#") { return second.key == "#" }

@@ -197,14 +197,14 @@ struct PlaybackContext {
 
 struct PlaybackSnapshot: Equatable, Sendable {
     var currentSong: Song?
-    var queue: [Song] = []
+    private var queue: [Song] = []
     var intent: PlaybackIntent = .pause
     var isPlaying = false
     var isLoading = false
     var isPrepared = false
     var preparationFailed = false
-    var isInterrupted = false
-    var position: TimeInterval = 0
+    private var isInterrupted = false
+    private var position: TimeInterval = 0
     var duration: TimeInterval = 0
     var hasNext = false
     var selectionID = 0

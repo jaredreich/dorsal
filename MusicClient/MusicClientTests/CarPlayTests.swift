@@ -17,6 +17,12 @@ private func strings() -> CarPlayModelBuilder.Strings {
     return strings
 }
 
+private extension CarPlayListModel {
+    var testRowCount: Int {
+        sections.reduce(0) { $0 + $1.rows.count }
+    }
+}
+
 struct CarPlayBuilderTests {
     private let albums = [
         TestData.album("a1", artist: "Alpha"),
@@ -38,7 +44,7 @@ struct CarPlayBuilderTests {
         let offline = CarPlayModelBuilder.tab(.offline, albums: albums, playing: CarPlayPlaying(), limits: roomyLimits, strings: strings())
         #expect(!offline.sections.flatMap(\.rows).contains { $0.kind == .randomAlbum })
         let empty = CarPlayModelBuilder.tab(.library, albums: [], playing: CarPlayPlaying(), limits: roomyLimits, strings: strings())
-        #expect(empty.rowCount == 0)
+        #expect(empty.testRowCount == 0)
     }
 
     @Test func playingIndicatorOnlyOnTheCurrentAlbumWhilePlaying() {
@@ -58,7 +64,7 @@ struct CarPlayBuilderTests {
         let many = (0..<10_000).map { TestData.album("a\($0)", artist: "\(Character(UnicodeScalar(65 + $0 % 26)!))rtist") }
         let limits = CarPlayLimits(maximumItemCount: 500, maximumSectionCount: 50)
         let model = CarPlayModelBuilder.tab(.library, albums: many, playing: CarPlayPlaying(), limits: limits, strings: strings())
-        #expect(model.rowCount <= limits.maximumItemCount)
+        #expect(model.testRowCount <= limits.maximumItemCount)
         #expect(model.sections.count <= limits.maximumSectionCount)
         let letters = model.sections.last!.rows
         #expect(letters.count == 26)
@@ -66,17 +72,17 @@ struct CarPlayBuilderTests {
         #expect(letters.first?.accessory == .disclosure)
 
         let aList = CarPlayModelBuilder.letterList("A", albums: many, playing: CarPlayPlaying(), limits: limits)
-        #expect(aList.rowCount == 385)
+        #expect(aList.testRowCount == 385)
         #expect(aList.sections[0].rows.allSatisfy { $0.kind == .album(albumID: String($0.id.dropFirst(6))) })
         let capped = CarPlayModelBuilder.letterList("A", albums: many, playing: CarPlayPlaying(),
                                                     limits: CarPlayLimits(maximumItemCount: 100, maximumSectionCount: 50))
-        #expect(capped.rowCount == 100)
+        #expect(capped.testRowCount == 100)
     }
 
     @Test func latestAddedIsCapped() {
         let many = (0..<800).map { TestData.album("a\($0)") }
         let model = CarPlayModelBuilder.tab(.latestAdded, albums: many, playing: CarPlayPlaying(), limits: roomyLimits, strings: strings())
-        #expect(model.rowCount == 500)
+        #expect(model.testRowCount == 500)
         #expect(model.sections[0].rows.first?.id == "album:a0")
     }
 
@@ -115,7 +121,7 @@ struct CarPlayBuilderTests {
 
     @Test func signedOutIsASingleMessage() {
         let model = CarPlayModelBuilder.signedOut()
-        #expect(model.rowCount == 1)
+        #expect(model.testRowCount == 1)
         #expect(model.sections[0].rows[0].kind == .message)
     }
 
@@ -298,10 +304,11 @@ struct CarPlayRendererTests {
         #expect(!renderer.update(template, to: target, allowReplacingSections: false) { _, completion in completion() })
         #expect(items(template)[2] === before[2])
         #expect(items(template)[2].accessoryType == .none)
-        #expect(renderer.model(of: template) != target)
+        #expect(items(template)[1] === before[1])
+        #expect(!items(template)[1].isPlaying)
 
         #expect(renderer.update(template, to: target) { _, completion in completion() })
-        #expect(renderer.model(of: template) == target)
+        #expect(items(template)[1] !== before[1])
         #expect(items(template)[1].isPlaying)
     }
 

@@ -34,7 +34,7 @@ struct PendingSelectionTests {
         #expect(await TestWait.until { rig.coordinator.currentSong?.id == "n2" && rig.coordinator.isPlaying })
         #expect(rig.engine.playedSongIDs == ["c1", "n2"])
         #expect(rig.coordinator.snapshot.pendingSong == nil)
-        #expect(rig.coordinator.snapshot.queue.map(\.id) == chosen.map(\.id))
+        #expect(rig.coordinator.state.queue.songs.map(\.id) == chosen.map(\.id))
 
         let published = rig.nowPlaying.updates.dropFirst(updatesBefore)
         #expect(published.allSatisfy { ($0.song?.id == "c1" || $0.song?.id == "n2") && $0.isPlaying })

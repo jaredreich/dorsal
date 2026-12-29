@@ -40,8 +40,6 @@ final class MediaStore {
     nonisolated var albumsDirectory: URL { paths.withLock { $0.albums } }
     nonisolated var songsDirectory: URL { paths.withLock { $0.songs } }
 
-    private(set) var cachedContentVersion = 0
-
     @ObservationIgnored let cachedContentChanges = ChangeBroadcaster<Void>()
 
     private var cachedFiles: [String: URL] = [:]
@@ -189,12 +187,7 @@ final class MediaStore {
         return removed
     }
 
-    nonisolated func destinationURL(songID: String, fileExtension: String) -> URL {
-        songsDirectory.appendingPathComponent("\(songID).\(fileExtension)")
-    }
-
     private func noteCachedContentChanged() {
-        cachedContentVersion += 1
         cachedContentChanges.send(())
     }
 
@@ -294,15 +287,6 @@ final class MediaStore {
             }
         }
         return usage
-    }
-
-    func deleteArtwork(exceptAlbumIDs keep: Set<String>) {
-        let urls = Self.directoryContents(at: albumsDirectory)
-        for url in urls where url.pathExtension == "jpg" {
-            if !keep.contains(url.deletingPathExtension().lastPathComponent) {
-                Self.removeFile(at: url)
-            }
-        }
     }
 
     func deleteArtworkOffMain(exceptAlbumIDs keep: Set<String>, rootDirectory expectedRoot: URL? = nil) async {

@@ -251,7 +251,7 @@ struct PlaybackCoordinatorTests {
         rig.engine.currentTime = 70
 
         rig.session.emit(.interruptionBegan)
-        #expect(await TestWait.until { rig.coordinator.snapshot.isInterrupted })
+        #expect(await TestWait.until { rig.coordinator.testIsInterrupted })
         #expect(!rig.engine.isLoaded)
         #expect(rig.coordinator.snapshot.intent == .play)
 
@@ -266,7 +266,7 @@ struct PlaybackCoordinatorTests {
         rig.coordinator.play(queue: songs, startIndex: 0)
         rig.engine.currentTime = 70
         rig.session.emit(.interruptionBegan)
-        #expect(await TestWait.until { rig.coordinator.snapshot.isInterrupted })
+        #expect(await TestWait.until { rig.coordinator.testIsInterrupted })
 
         rig.coordinator.togglePlayPause()
         #expect(await TestWait.until { rig.coordinator.isPlaying })
@@ -279,11 +279,11 @@ struct PlaybackCoordinatorTests {
         rig.session.staleInterruptionRecoverable = false
         rig.coordinator.play(queue: songs, startIndex: 0)
         rig.session.emit(.interruptionBegan)
-        #expect(await TestWait.until { rig.coordinator.snapshot.isInterrupted })
+        #expect(await TestWait.until { rig.coordinator.testIsInterrupted })
         rig.coordinator.resume()
         await settle()
         #expect(!rig.coordinator.isPlaying)
-        #expect(rig.coordinator.snapshot.isInterrupted)
+        #expect(rig.coordinator.testIsInterrupted)
 
         rig.session.emit(.interruptionEnded(shouldResume: true))
         #expect(await TestWait.until { rig.coordinator.isPlaying })
@@ -295,9 +295,9 @@ struct PlaybackCoordinatorTests {
         rig.coordinator.play(queue: songs, startIndex: 0)
         rig.session.resumeAllowed = false
         rig.session.emit(.interruptionBegan)
-        #expect(await TestWait.until { rig.coordinator.snapshot.isInterrupted })
+        #expect(await TestWait.until { rig.coordinator.testIsInterrupted })
         rig.session.emit(.interruptionEnded(shouldResume: false))
-        #expect(await TestWait.until { !rig.coordinator.snapshot.isInterrupted })
+        #expect(await TestWait.until { !rig.coordinator.testIsInterrupted })
         #expect(!rig.coordinator.isPlaying)
         #expect(rig.coordinator.snapshot.intent == .pause)
         #expect(rig.engine.playedSongIDs == ["s1"])
@@ -338,7 +338,7 @@ struct PlaybackCoordinatorTests {
         #expect(rig.remote.handler?(.pause) == true)
         #expect(!rig.coordinator.isPlaying)
         #expect(rig.remote.handler?(.seek(30)) == true)
-        #expect(rig.coordinator.snapshot.position == 30)
+        #expect(rig.coordinator.currentTime == 30)
     }
 
     @Test func restoreDoesNotActivateTheSession() async {
@@ -347,7 +347,7 @@ struct PlaybackCoordinatorTests {
         rig.persistence.saved = SavedPlaybackState(albumID: "al", songID: "s2", currentTime: 44)
         rig.coordinator.restoreSavedPlayback()
         #expect(rig.coordinator.currentSong == songs[1])
-        #expect(rig.coordinator.snapshot.position == 44)
+        #expect(rig.coordinator.currentTime == 44)
         #expect(!rig.coordinator.isPlaying)
         #expect(rig.session.activateCount == 0)
         #expect(rig.engine.playedSongIDs.isEmpty)

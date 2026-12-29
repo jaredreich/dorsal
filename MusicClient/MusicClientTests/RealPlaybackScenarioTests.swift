@@ -44,7 +44,7 @@ final class RealPlaybackStack {
         for (album, songs) in albums {
             try mediaStore.saveAlbumMetadata(AlbumMetadata(album: album, songs: songs))
             for song in songs where cachedSongIDs.contains(song.id) {
-                let destination = mediaStore.destinationURL(songID: song.id, fileExtension: "wav")
+                let destination = mediaStore.testDestinationURL(songID: song.id, fileExtension: "wav")
                 try? FileManager.default.removeItem(at: destination)
                 try FileManager.default.copyItem(at: audio, to: destination)
                 mediaStore.registerCachedFile(destination, songID: song.id)
@@ -215,7 +215,7 @@ extension RealEngineTests {
         RealPlaybackStack.postEnterBackground()
         #expect(await Self.waitForEngine { !stack.engine.isLoaded })
         RealPlaybackStack.postInterruptionBegan()
-        #expect(await Self.waitForEngine { stack.player.snapshot.isInterrupted })
+        #expect(await Self.waitForEngine { stack.player.testIsInterrupted })
 
         stack.player.carPlayConnected()
         #expect(await Self.waitForEngine { stack.engine.isLoaded && stack.player.snapshot.isPrepared })
@@ -257,7 +257,7 @@ extension RealEngineTests {
         #expect(await Self.waitForEngine { (stack.engine.currentTime ?? 0) > 0.5 })
 
         RealPlaybackStack.postInterruptionBegan()
-        #expect(await Self.waitForEngine { !stack.engine.isRendering && stack.player.snapshot.isInterrupted })
+        #expect(await Self.waitForEngine { !stack.engine.isRendering && stack.player.testIsInterrupted })
         #expect(RealPlaybackStack.nowPlayingTitle == oldSongs[0].name, "Now Playing keeps the song")
         let interruptedAt = stack.player.currentTime
 

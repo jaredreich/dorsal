@@ -116,6 +116,5 @@ struct ChangeBroadcasterTests {
         broadcaster.send(7)
         #expect(await first.next() == 7)
         #expect(await second.next() == 7)
-        #expect(broadcaster.subscriberCount == 2)
     }
 }

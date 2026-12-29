@@ -26,6 +26,18 @@ enum TestWait {
     }
 }
 
+extension MediaStore {
+    func testDestinationURL(songID: String, fileExtension: String) -> URL {
+        songsDirectory.appendingPathComponent("\(songID).\(fileExtension)")
+    }
+}
+
+extension PlaybackCoordinator {
+    var testIsInterrupted: Bool {
+        state.interruption != .none
+    }
+}
+
 @MainActor
 final class InMemoryCredentialStore: CredentialStoring {
     var sessions: [UUID: SourceSession] = [:]

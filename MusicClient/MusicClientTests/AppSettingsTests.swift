@@ -108,7 +108,6 @@ struct AppSettingsTests {
         #expect(settings.recentlyPlayedAlbumIDs.isEmpty)
         #expect(settings.lastSyncDate == nil)
         #expect(settings.lastSyncDate(forAccount: first) == Date(timeIntervalSince1970: 10))
-        #expect(settings.pinnedAlbumIDs(forAccount: first) == ["a"])
 
         settings.setActiveAccount(first)
         #expect(settings.pinnedAlbumIDs == ["a"])
