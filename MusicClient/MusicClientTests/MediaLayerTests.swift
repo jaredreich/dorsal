@@ -4,7 +4,6 @@ import Testing
 import UIKit
 @testable import MusicClient
 
-
 enum TestEnvironment {
     static func temporaryDirectory() -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("MusicClientTests-\(UUID().uuidString)", isDirectory: true)
@@ -46,7 +45,6 @@ enum TestEnvironment {
     }
 }
 
-
 struct MetadataCodingTests {
     @Test func decodesMetadataWithArtworkRevision() throws {
         let json = """
@@ -70,7 +68,6 @@ struct MetadataCodingTests {
         #expect(json["imageUrl"] == nil)
     }
 }
-
 
 @MainActor
 struct MediaStoreTests {
@@ -126,7 +123,6 @@ struct MediaStoreTests {
         #expect(!store.hasArtwork(albumID: "otherAlbum"))
     }
 }
-
 
 @MainActor
 struct DownloaderTests {
@@ -314,7 +310,6 @@ struct AlbumDownloadsTests {
     }
 }
 
-
 @MainActor
 struct ArtworkLoaderTests {
     @Test func loadsStoredArtworkWithoutNetwork() async throws {
@@ -438,7 +433,6 @@ actor ConcurrencyCounter {
     func exit() { current -= 1 }
 }
 
-
 struct LibraryRulesTests {
     @Test func offlineAvailability() {
         let albums = [TestData.album("pinned"), TestData.album("partial"), TestData.album("full"), TestData.album("none")]
@@ -482,7 +476,6 @@ struct LibraryRulesTests {
         #expect(!LibraryStore.mediaChanged(from: song(tag: nil, duration: 10), to: song(tag: "e1", duration: 10)))
     }
 }
-
 
 @MainActor
 struct LibraryStoreTests {

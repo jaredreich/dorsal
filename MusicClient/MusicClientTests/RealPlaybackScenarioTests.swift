@@ -70,7 +70,6 @@ final class RealPlaybackStack {
         )
     }
 
-
     static func postRouteChange(_ reason: AVAudioSession.RouteChangeReason) {
         NotificationCenter.default.post(name: AVAudioSession.routeChangeNotification, object: nil,
                                         userInfo: [AVAudioSessionRouteChangeReasonKey: reason.rawValue])

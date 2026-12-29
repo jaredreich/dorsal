@@ -1,4 +1,3 @@
-
 import Intents
 
 final class PlayMediaIntentHandler: NSObject, INPlayMediaIntentHandling {

@@ -109,7 +109,6 @@ final class MediaStore {
         }
     }
 
-
     var cachedSongIDs: Set<String> { Set(cachedFiles.keys) }
 
     func isCached(songID: String) -> Bool {
@@ -200,7 +199,6 @@ final class MediaStore {
         return files
     }
 
-
     func metadataURL(albumID: String) -> URL {
         albumsDirectory.appendingPathComponent("\(albumID).json")
     }
@@ -223,7 +221,6 @@ final class MediaStore {
         return Set(urls.filter { $0.pathExtension == "json" }.map { $0.deletingPathExtension().lastPathComponent })
     }
 
-
     nonisolated func artworkURL(albumID: String) -> URL {
         albumsDirectory.appendingPathComponent("\(albumID).jpg")
     }
@@ -235,7 +232,6 @@ final class MediaStore {
     func deleteArtwork(albumID: String) {
         Self.removeFile(at: artworkURL(albumID: albumID))
     }
-
 
     nonisolated static func totalSize(of urls: [URL]) async -> Int {
         await Task.detached(priority: .utility) {

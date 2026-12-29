@@ -261,7 +261,6 @@ enum PlaybackReducer {
         }
     }
 
-
     private static func playQueue(_ state: inout PlaybackState, _ songs: [Song], startIndex: Int,
                                   intent: PlaybackIntent, _ context: PlaybackContext) -> Effects {
         guard songs.indices.contains(startIndex) else { return [] }
@@ -390,7 +389,6 @@ enum PlaybackReducer {
         return [.clearEnqueued] + prefetchIfNeeded(&state, context)
     }
 
-
     private static func carPlayConnected(_ state: inout PlaybackState, _ context: PlaybackContext) -> Effects {
         state.isCarPlayConnected = true
         var effects: Effects = [.activateSession]
@@ -446,7 +444,6 @@ enum PlaybackReducer {
             return []
         }
     }
-
 
     private static func applyPendingSelection(_ state: inout PlaybackState, _ context: PlaybackContext) -> Effects {
         guard let pending = state.pendingSelection else { return [] }
@@ -515,7 +512,6 @@ enum PlaybackReducer {
             return [.pauseEngine, .stopEngine, .persist]
         }
     }
-
 
     private static func engineRenderingChanged(_ state: inout PlaybackState, _ context: PlaybackContext) -> Effects {
         if context.engine.isRendering {
@@ -613,7 +609,6 @@ enum PlaybackReducer {
         }
     }
 
-
     private static func unloadIfHeld(_ state: inout PlaybackState) {
         switch state.stage {
         case .playing, .ready(.loaded):
@@ -635,7 +630,6 @@ enum PlaybackReducer {
             break
         }
     }
-
 
     static func livePosition(_ state: PlaybackState, _ context: PlaybackContext) -> TimeInterval {
         if state.isEngineLoaded, let time = context.engine.currentTime, time.isFinite {

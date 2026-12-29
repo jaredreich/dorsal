@@ -33,7 +33,6 @@ final class MusicService {
         sources[type]
     }
 
-
     func authenticate(sourceType: SourceType, serverAddress: String, username: String, password: String) async throws -> SourceSession {
         guard let serverURL = ServerAddress.normalize(serverAddress) else {
             throw SourceError.invalidURL
@@ -59,7 +58,6 @@ final class MusicService {
         authenticationChanges.send(false)
     }
 
-
     func fetchAllAlbums(progress: (@MainActor @Sendable (Double) -> Void)? = nil) async throws -> [Album] {
         try await source.fetchAllAlbums(session: requireSession(), progress: progress)
     }
@@ -83,7 +81,6 @@ final class MusicService {
     func fetchSongs(albumID: String) async throws -> [Song] {
         try await source.fetchSongs(albumID: albumID, session: requireSession())
     }
-
 
     func audioRequest(for song: Song) -> URLRequest? {
         guard let session else { return nil }

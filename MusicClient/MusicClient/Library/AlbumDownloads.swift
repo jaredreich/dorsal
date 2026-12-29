@@ -43,7 +43,6 @@ final class AlbumDownloads {
         downloader.isDownloading(songID: songID) || queuedSongIDs.contains(songID)
     }
 
-
     func download(_ album: Album, songs: [Song]) {
         let uncachedSongIDs = Set(songs.filter { !mediaStore.isCached(songID: $0.id) }.map(\.id))
         if uncachedSongIDs.isEmpty {
@@ -131,7 +130,6 @@ final class AlbumDownloads {
         downloadingAlbumIDs.remove(albumID)
         onActivityChanged?()
     }
-
 
     func remove(albumID: String) {
         pinnedAlbumIDs.remove(albumID)

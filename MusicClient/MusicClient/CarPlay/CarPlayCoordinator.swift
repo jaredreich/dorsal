@@ -53,7 +53,6 @@ final class CarPlayCoordinator: NSObject {
         super.init()
     }
 
-
     func connect(_ interfaceController: CPInterfaceController) {
         let state = UIApplication.shared.applicationState.rawValue
         Log.carplay.notice("Connected (app state \(state), signed in: \(self.musicService.isAuthenticated))")
@@ -120,7 +119,6 @@ final class CarPlayCoordinator: NSObject {
         }
     }
 
-
     private var limits: CarPlayLimits {
         CarPlayLimits(maximumItemCount: Int(CPListTemplate.maximumItemCount),
                       maximumSectionCount: Int(CPListTemplate.maximumSectionCount))
@@ -166,7 +164,6 @@ final class CarPlayCoordinator: NSObject {
         interfaceController?.setRootTemplate(tabBar, animated: animated, completion: nil)
     }
 
-
     private func tabModel(_ filter: FilterOption, playing: CarPlayPlaying) -> CarPlayListModel {
         CarPlayModelBuilder.tab(filter, albums: library.filteredAlbums(for: filter), playing: playing, limits: limits)
     }
@@ -187,7 +184,6 @@ final class CarPlayCoordinator: NSObject {
             return CarPlayModelBuilder.letterList(letter, albums: library.filteredAlbums(for: filter), playing: playing, limits: limits)
         }
     }
-
 
     private func scheduleRefresh() {
         guard !isRefreshScheduled else { return }
@@ -241,7 +237,6 @@ final class CarPlayCoordinator: NSObject {
     private var selectionHandler: CarPlayRenderer.SelectionHandler {
         { [weak self] row, completion in self?.select(row, completion: completion) }
     }
-
 
     private func select(_ row: CarPlayRow, completion: @escaping () -> Void) {
         switch row.kind {
@@ -304,7 +299,6 @@ final class CarPlayCoordinator: NSObject {
         pushed[ObjectIdentifier(template)] = Pushed(template: template, content: content)
         interfaceController?.pushTemplate(template, animated: true, completion: nil)
     }
-
 
     private func beginPlayback(_ songs: [Song], startIndex: Int, spinnerSongID: String?, completion: @escaping () -> Void) {
         finishPendingRequest()
@@ -372,7 +366,6 @@ final class CarPlayCoordinator: NSObject {
         }
     }
 }
-
 
 extension CarPlayCoordinator: CPTabBarTemplateDelegate {
     func tabBarTemplate(_ tabBarTemplate: CPTabBarTemplate, didSelect selectedTemplate: CPTemplate) {

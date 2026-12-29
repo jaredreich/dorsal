@@ -60,7 +60,6 @@ final class LibrarySync {
         }
     }
 
-
     func sync() async throws {
         let startGeneration = generation
         isSyncing = true
@@ -135,7 +134,6 @@ final class LibrarySync {
             songsIndexState = .notIndexed
         }
     }
-
 
     func quickSync() async throws {
         guard let lastSync = lastSyncDate else {

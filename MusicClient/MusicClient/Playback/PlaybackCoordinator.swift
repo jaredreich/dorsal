@@ -121,7 +121,6 @@ final class PlaybackCoordinator {
         }
     }
 
-
     var currentSong: Song? { snapshot.currentSong }
     var isPlaying: Bool { snapshot.isPlaying }
     var isLoading: Bool { snapshot.isLoading }
@@ -131,7 +130,6 @@ final class PlaybackCoordinator {
     var currentTime: TimeInterval {
         PlaybackReducer.livePosition(state, makeContext())
     }
-
 
     func play(queue songs: [Song], startIndex: Int = 0) {
         send(.playQueue(songs, startIndex: startIndex, intent: .play))
@@ -221,7 +219,6 @@ final class PlaybackCoordinator {
         return true
     }
 
-
     func send(_ event: PlaybackEvent) {
         pendingEvents.append(event)
         guard !isProcessing else { return }
@@ -264,7 +261,6 @@ final class PlaybackCoordinator {
         remoteCommands.updateAvailability(newSnapshot)
         snapshots.send(newSnapshot)
     }
-
 
     private func run(_ effect: PlaybackEffect) {
         switch effect {

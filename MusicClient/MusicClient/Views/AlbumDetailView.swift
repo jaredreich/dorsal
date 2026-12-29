@@ -29,7 +29,6 @@ struct AlbumDetailView: View {
         songs.compactMap { mediaStore.cachedFileURL(for: $0.id) }
     }
 
-
     private var hasMultipleDiscs: Bool {
         album.hasMultipleDiscs(songs: songs)
     }

@@ -90,7 +90,6 @@ final class CarPlayRenderer {
         rendered.removeAll()
     }
 
-
     private func makeSections(_ model: CarPlayListModel, reusing reusable: [String: CPListItem],
                               newItems: inout [String: CPListItem], onSelect: @escaping SelectionHandler) -> [CPListSection] {
         model.sections.map { section in

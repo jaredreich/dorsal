@@ -10,7 +10,6 @@ struct JellyfinAPI: Sendable {
 
     static let pageSize = 500
 
-
     func authorizationHeader(includeToken: Bool) -> String {
         var header = "MediaBrowser Client=\"MusicClient\", Device=\"iOS\", DeviceId=\"\(deviceID)\", Version=\"\(clientVersion)\""
         if includeToken, let token {
@@ -50,7 +49,6 @@ struct JellyfinAPI: Sendable {
         }
         return try? request(urlString)
     }
-
 
     func authenticate(username: String, password: String) async throws -> JellyfinAuthenticationResponse {
         struct Body: Encodable {
@@ -109,7 +107,6 @@ struct JellyfinAPI: Sendable {
         let data = try await SourceHTTP.data(for: request, session: urlSession)
         return try decode(JellyfinItemsResponse.self, from: data).items
     }
-
 
     private func requireUserID() throws -> String {
         guard let userID, token != nil else { throw SourceError.notSignedIn }

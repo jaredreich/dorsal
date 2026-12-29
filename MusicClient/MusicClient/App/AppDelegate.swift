@@ -56,7 +56,6 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         environment.downloader.resumeBackgroundSession()
     }
 
-
     private nonisolated func requestSiriAuthorization() {
         INPreferences.requestSiriAuthorization { status in
             switch status {

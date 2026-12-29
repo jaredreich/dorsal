@@ -12,7 +12,6 @@ enum CarPlayModelBuilder {
         var appName = String(localized: "general.app_name")
     }
 
-
     static func tab(_ filter: FilterOption, albums: [Album], playing: CarPlayPlaying,
                     limits: CarPlayLimits, strings: Strings = Strings()) -> CarPlayListModel {
         let title = strings.title(filter)
@@ -58,7 +57,6 @@ enum CarPlayModelBuilder {
             ]),
         ])
     }
-
 
     static func albumDetail(_ album: Album, songs: [Song], playing: CarPlayPlaying, isCached: (String) -> Bool,
                             pendingSongID: String?, limits: CarPlayLimits, strings: Strings = Strings()) -> CarPlayListModel {
@@ -108,7 +106,6 @@ enum CarPlayModelBuilder {
         return CarPlayListModel(title: album.name, sections: sections)
     }
 
-
     private static func albumRow(_ album: Album, playing: CarPlayPlaying) -> CarPlayRow {
         CarPlayRow(
             id: "album:\(album.id)",
@@ -124,7 +121,6 @@ enum CarPlayModelBuilder {
     private static func randomAlbumRow(_ strings: Strings) -> CarPlayRow {
         CarPlayRow(id: "random", kind: .randomAlbum, title: strings.randomAlbum, placeholderSymbol: "dice")
     }
-
 
     private static func initial(of album: Album) -> String {
         let first = album.artistName.prefix(1).uppercased()

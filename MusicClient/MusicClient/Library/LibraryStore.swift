@@ -91,7 +91,6 @@ final class LibraryStore {
         }
     }
 
-
     func reloadForActiveAccount() {
         generation += 1
         offlineRefreshTask?.cancel()
@@ -110,7 +109,6 @@ final class LibraryStore {
         changes.send(.downloads)
     }
 
-
     var isSyncing: Bool { syncing.isSyncing }
     var albumSyncProgress: Double { syncing.albumProgress }
     var songsIndexState: SongsIndexState { syncing.songsIndexState }
@@ -118,7 +116,6 @@ final class LibraryStore {
 
     func sync() async throws { try await syncing.sync() }
     func quickSync() async throws { try await syncing.quickSync() }
-
 
     func applyFullAlbumList(_ fetchedAlbums: [Album]) {
         serverAlbums = fetchedAlbums
@@ -165,7 +162,6 @@ final class LibraryStore {
             recentlyPlayed.remove(albumID)
         }
     }
-
 
     func loadCachedAlbums() {
         var albumsByID: [String: Album] = [:]
@@ -217,7 +213,6 @@ final class LibraryStore {
         libraryIndex.songs(inAlbum: albumID)
     }
 
-
     func albumIDsMatchingSongs(query: String) async -> Set<String> {
         guard !query.isEmpty else { return [] }
         let libraryIndex = libraryIndex
@@ -243,7 +238,6 @@ final class LibraryStore {
             totalHours: songs.compactMap(\.duration).reduce(0, +) / 3600.0
         )
     }
-
 
     func scheduleOfflineRefresh() {
         offlineRefreshTask?.cancel()
@@ -271,7 +265,6 @@ final class LibraryStore {
             albumCacheStates = result.albumCacheStates
         }
     }
-
 
     func saveAlbumMetadata(album: Album, songs: [Song], updateIndex: Bool, refreshCachedMedia: Bool) {
         let existing = mediaStore.loadAlbumMetadata(albumID: album.id)
@@ -349,7 +342,6 @@ final class LibraryStore {
         }
     }
 
-
     func prepareForPlayback(_ song: Song) async throws -> URL {
         let album: Album
         var songs: [Song]
@@ -371,14 +363,12 @@ final class LibraryStore {
         return url
     }
 
-
     var recentlyPlayedAlbumIDs: [String] { recentlyPlayed.albumIDs }
 
     func addToRecentlyPlayed(albumID: String) { recentlyPlayed.add(albumID) }
     func removeFromRecentlyPlayed(albumID: String) { recentlyPlayed.remove(albumID) }
     func reorderRecentlyPlayed(_ albumIDs: [String]) { recentlyPlayed.reorder(albumIDs) }
     func clearRecentlyPlayed() { recentlyPlayed.clear() }
-
 
     var pinnedAlbumIDs: Set<String> { albumDownloads.pinnedAlbumIDs }
     var downloadingAlbumIDs: Set<String> { albumDownloads.downloadingAlbumIDs }
@@ -419,7 +409,6 @@ final class LibraryStore {
     func removeAllDownloads() {
         albumDownloads.removeAll()
     }
-
 
     private func protectedSongIDs() -> Set<String> {
         songIDs(inAlbums: albumDownloads.pinnedAlbumIDs.union(albumDownloads.downloadingAlbumIDs))

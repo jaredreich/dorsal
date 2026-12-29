@@ -48,7 +48,6 @@ final class KeychainCredentialStore: CredentialStoring {
         "account.\(accountID.uuidString)"
     }
 
-
     private func store(_ account: String, _ data: Data) -> Bool {
         delete(account)
         let query: [String: Any] = [

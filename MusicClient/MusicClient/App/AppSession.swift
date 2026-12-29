@@ -55,7 +55,6 @@ final class AppSession {
         storageRoot.appendingPathComponent("SignedOut", isDirectory: true)
     }
 
-
     @discardableResult
     func signIn(sourceType: SourceType, serverAddress: String, username: String, password: String,
                 activation: Activation) async throws -> Account {
@@ -144,7 +143,6 @@ final class AppSession {
         }
         return total
     }
-
 
     private func activate(_ account: Account?, session: SourceSession?) async {
         activationGeneration += 1

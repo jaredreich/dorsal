@@ -70,7 +70,6 @@ struct PlaybackState: Equatable, Sendable {
 
     var currentSong: Song? { queue.currentSong }
 
-
     var phase: PlaybackPhase {
         switch stage {
         case .idle: return .idle

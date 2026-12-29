@@ -117,7 +117,6 @@ final class ArtworkLoader {
         memoryCache.setObject(image, forKey: albumID as NSString, cost: cost)
     }
 
-
     private nonisolated static func decodeImageOffMain(at url: URL) async -> UIImage? {
         await Task.detached(priority: .userInitiated) { decodeImage(at: url) }.value
     }

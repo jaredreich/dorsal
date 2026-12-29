@@ -25,7 +25,6 @@ struct NavidromeAPI: Sendable {
         (0..<12).map { _ in String(format: "%x", Int.random(in: 0..<16)) }.joined()
     }
 
-
     func url(_ endpoint: String, _ parameters: [URLQueryItem] = [], credentials override: Credentials? = nil) throws -> URL {
         guard var components = URLComponents(string: "\(serverURL)/rest/\(endpoint)") else {
             throw SourceError.invalidURL
@@ -65,7 +64,6 @@ struct NavidromeAPI: Sendable {
         request.cachePolicy = .reloadIgnoringLocalCacheData
         return request
     }
-
 
     func ping(credentials: Credentials) async throws {
         _ = try await call("ping", [], credentials: credentials, as: SubsonicEmpty.self, requirePayload: false)
@@ -134,7 +132,6 @@ struct NavidromeAPI: Sendable {
         if let total, total > 0 { return min(1, Double(done) / Double(total)) }
         return Double(done) / Double(done + pageSize)
     }
-
 
     private func call<P: Decodable & Sendable>(_ endpoint: String, _ parameters: [URLQueryItem], credentials override: Credentials? = nil,
                                                as type: P.Type, requirePayload: Bool = true) async throws -> P? {

@@ -86,7 +86,6 @@ final class JellyfinSource: MusicSource {
         makeAPI(session).artworkRequest(itemID: albumID)
     }
 
-
     private func makeAPI(_ session: SourceSession) -> JellyfinAPI {
         makeAPI(serverURL: session.serverURL, userID: session.userID, token: session.credential)
     }

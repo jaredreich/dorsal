@@ -42,7 +42,6 @@ final class LibraryIndex: Sendable {
         load(from: storageDirectory)
     }
 
-
     struct PreparedStorage: Sendable {
         fileprivate let directory: URL?
         fileprivate let albums: [Album]
@@ -107,7 +106,6 @@ final class LibraryIndex: Sendable {
         }
     }
 
-
     var albums: [Album] {
         state.withLock { $0.albums }
     }
@@ -131,7 +129,6 @@ final class LibraryIndex: Sendable {
         }
         save(albums, to: directory.map(Self.albumsIndexURL))
     }
-
 
     var songEntries: [SongSearchEntry] {
         state.withLock { $0.songEntries }
@@ -200,7 +197,6 @@ final class LibraryIndex: Sendable {
         return metadata
     }
 
-
     private func save<Value: Encodable>(_ value: Value, to url: URL?) {
         guard let url else { return }
         do {
@@ -214,7 +210,6 @@ final class LibraryIndex: Sendable {
     private static func albumsDirectory(_ root: URL) -> URL { root.appendingPathComponent("albums", isDirectory: true) }
     private static func albumsIndexURL(_ root: URL) -> URL { root.appendingPathComponent("albums.json") }
     private static func songsIndexURL(_ root: URL) -> URL { root.appendingPathComponent("songs.json") }
-
 
     static func matches(_ string: String, _ query: String) -> Bool {
         string.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil

@@ -28,7 +28,6 @@ final class AppSettings {
     @ObservationIgnored private let groupDefaults: UserDefaults?
     @ObservationIgnored private var isReloading = false
 
-
     var audioQuality: AudioQuality {
         didSet { setJSON(audioQuality, forKey: Key.audioQuality) }
     }
@@ -68,13 +67,11 @@ final class AppSettings {
         didSet { setJSON(customEqualizerGains, forKey: Key.equalizerGains) }
     }
 
-
     var accounts: [Account] {
         didSet { setJSON(accounts, forKey: Key.accounts) }
     }
 
     private(set) var activeAccountID: UUID?
-
 
     var pinnedAlbumIDs: Set<String> {
         didSet { setScopedJSON(pinnedAlbumIDs, forKey: Key.pinnedAlbumIDs) }
@@ -91,7 +88,6 @@ final class AppSettings {
     var lastSyncDate: Date? {
         didSet { setScoped(lastSyncDate, forKey: Key.lastSyncDate) }
     }
-
 
     var savedPlayback: SavedPlaybackState? {
         didSet { setScopedJSON(savedPlayback, forKey: Key.savedPlayback) }
@@ -130,7 +126,6 @@ final class AppSettings {
         reloadAccountScopedValues()
     }
 
-
     func setActiveAccount(_ accountID: UUID?) {
         activeAccountID = accountID
         defaults.set(accountID?.uuidString, forKey: Key.activeAccountID)
@@ -161,7 +156,6 @@ final class AppSettings {
     nonisolated static func scopedKey(_ key: String, _ accountID: UUID) -> String {
         "account.\(accountID.uuidString).\(key)"
     }
-
 
     private func setJSON<T: Encodable>(_ value: T?, forKey key: String) {
         guard let value else {

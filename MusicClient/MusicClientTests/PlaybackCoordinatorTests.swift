@@ -2,7 +2,6 @@ import Foundation
 import Testing
 @testable import MusicClient
 
-
 @MainActor
 final class FakeEngine: PlaybackEngine {
     let events: AsyncStream<EngineEvent>
@@ -161,7 +160,6 @@ func settle(_ iterations: Int = 20) async {
 }
 
 private let songs = (1...3).map { (number: Int) in TestData.song("s\(number)", track: number) }
-
 
 @MainActor
 struct PlaybackCoordinatorTests {

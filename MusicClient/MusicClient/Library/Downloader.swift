@@ -81,7 +81,6 @@ final class Downloader: NSObject {
         finish(songID, with: .failure(CancellationError()))
     }
 
-
     private func wait(for songID: String) async throws -> URL {
         let waiterID = UUID()
         return try await withTaskCancellationHandler {
@@ -126,7 +125,6 @@ final class Downloader: NSObject {
             activityChanges.send(())
         }
     }
-
 
     private func isCurrent(songID: String, taskIdentifier: Int) -> Bool {
         tasks[songID]?.taskIdentifier == taskIdentifier

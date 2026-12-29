@@ -63,7 +63,6 @@ final class NavidromeSource: MusicSource {
         return api(session).coverArtRequest(coverArtID: coverArt, size: 500)
     }
 
-
     private func api(_ session: SourceSession) -> NavidromeAPI {
         NavidromeAPI(serverURL: session.serverURL, credentials: Self.credentials(session), urlSession: urlSession)
     }
