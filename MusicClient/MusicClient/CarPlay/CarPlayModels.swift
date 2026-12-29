@@ -95,7 +95,7 @@ enum CarPlayAlbumPlayTap: Equatable, Sendable {
     case play
 
     static func evaluate(albumID: String, snapshot: PlaybackSnapshot) -> CarPlayAlbumPlayTap {
-        snapshot.isPlaying && snapshot.currentSong?.albumID == albumID ? .showNowPlaying : .play
+        snapshot.currentSong?.albumID == albumID ? .showNowPlaying : .play
     }
 }
 

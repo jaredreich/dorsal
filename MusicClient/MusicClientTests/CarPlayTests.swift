@@ -329,9 +329,8 @@ struct CarPlayAlbumPlayTapTests {
         #expect(CarPlayAlbumPlayTap.evaluate(albumID: "a2", snapshot: snapshot) == .play)
 
         snapshot.isPlaying = false
-        #expect(CarPlayAlbumPlayTap.evaluate(albumID: "a1", snapshot: snapshot) == .play)
+        #expect(CarPlayAlbumPlayTap.evaluate(albumID: "a1", snapshot: snapshot) == .showNowPlaying)
 
-        snapshot.isPlaying = true
         snapshot.currentSong = nil
         #expect(CarPlayAlbumPlayTap.evaluate(albumID: "a1", snapshot: snapshot) == .play)
     }
