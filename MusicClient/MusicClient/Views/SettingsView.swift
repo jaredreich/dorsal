@@ -194,14 +194,22 @@ struct SettingsView: View {
 
     private func quickSync() {
         runSync(.quick) {
-            try? await library.quickSync()
+            do {
+                try await library.quickSync()
+            } catch {
+                Log.library.error("Quick sync failed: \(error.localizedDescription, privacy: .public)")
+            }
             loadLibraryStats()
         }
     }
 
     private func fullSync() {
         runSync(.full) {
-            try? await library.sync()
+            do {
+                try await library.sync()
+            } catch {
+                Log.library.error("Full sync failed: \(error.localizedDescription, privacy: .public)")
+            }
             loadLibraryStats()
         }
     }

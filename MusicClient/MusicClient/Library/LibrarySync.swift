@@ -46,7 +46,11 @@ final class LibrarySync {
         Task { [weak self] in
             guard let self, !self.isSyncing else { return }
             Log.library.info("Rebuilding the library after a damaged file")
-            try? await self.sync()
+            do {
+                try await self.sync()
+            } catch {
+                Log.library.error("Rebuilding the library failed: \(error.localizedDescription, privacy: .public)")
+            }
         }
     }
 
@@ -128,6 +132,7 @@ final class LibrarySync {
         } catch {
             // Another account is active now; its state isn't ours to touch.
             guard generation == startGeneration else { return }
+            Log.library.error("Indexing songs failed: \(error.localizedDescription, privacy: .public)")
             settings.isSongsIndexed = false
             settings.lastIndexedDate = nil
             songsIndexState = .notIndexed
@@ -162,8 +167,14 @@ final class LibrarySync {
 
         var allChangedAlbums = changedAlbums
         for albumID in additionalAlbumIDs {
-            if let album = try? await musicService.fetchAlbum(id: albumID) {
-                allChangedAlbums.append(album)
+            do {
+                if let album = try await musicService.fetchAlbum(id: albumID) {
+                    allChangedAlbums.append(album)
+                }
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                Log.library.error("Fetching changed album \(albumID, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
             }
         }
         try checkGeneration(startGeneration)

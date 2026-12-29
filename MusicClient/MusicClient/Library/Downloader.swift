@@ -175,7 +175,12 @@ extension Downloader: URLSessionDownloadDelegate {
     private nonisolated func descriptor(for task: URLSessionTask) -> DownloadTaskDescriptor? {
         guard let description = task.taskDescription,
               let data = description.data(using: .utf8) else { return nil }
-        return try? JSONDecoder().decode(DownloadTaskDescriptor.self, from: data)
+        do {
+            return try JSONDecoder().decode(DownloadTaskDescriptor.self, from: data)
+        } catch {
+            Log.downloads.error("Invalid download task descriptor: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
     }
 
     nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {

@@ -40,11 +40,22 @@ enum JSONFile {
     static func quarantine(_ url: URL) {
         let destination = url.appendingPathExtension("corrupt")
         let fileManager = FileManager.default
-        try? fileManager.removeItem(at: destination)
+        do {
+            try fileManager.removeItem(at: destination)
+        } catch let error as CocoaError where error.code == .fileNoSuchFile {
+        } catch {
+            Log.library.error("Removing old quarantine file failed: \(error.localizedDescription, privacy: .public)")
+        }
         do {
             try fileManager.moveItem(at: url, to: destination)
         } catch {
-            try? fileManager.removeItem(at: url)
+            Log.library.error("Quarantining \(url.lastPathComponent, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+            do {
+                try fileManager.removeItem(at: url)
+            } catch let error as CocoaError where error.code == .fileNoSuchFile {
+            } catch {
+                Log.library.error("Removing unreadable \(url.lastPathComponent, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+            }
         }
     }
 }

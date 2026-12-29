@@ -18,11 +18,23 @@ final class KeychainCredentialStore: CredentialStoring {
 
     func loadSession(for accountID: UUID) -> SourceSession? {
         guard let data = retrieve(Self.itemName(accountID)) else { return nil }
-        return try? JSONDecoder().decode(SourceSession.self, from: data)
+        do {
+            return try JSONDecoder().decode(SourceSession.self, from: data)
+        } catch {
+            Log.app.error("Decoding stored credentials failed: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
     }
 
     func save(_ session: SourceSession, for accountID: UUID) {
-        guard let data = try? JSONEncoder().encode(session), store(Self.itemName(accountID), data) else {
+        let data: Data
+        do {
+            data = try JSONEncoder().encode(session)
+        } catch {
+            Log.app.error("Encoding credentials failed: \(error.localizedDescription, privacy: .public)")
+            return
+        }
+        guard store(Self.itemName(accountID), data) else {
             Log.app.error("Saving credentials to the keychain failed")
             return
         }
@@ -59,8 +71,18 @@ final class KeychainCredentialStore: CredentialStoring {
             kSecMatchLimit as String: kSecMatchLimitOne,
         ]
         var result: AnyObject?
-        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess else { return nil }
-        return result as? Data
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        guard status == errSecSuccess else {
+            if status != errSecItemNotFound {
+                Log.app.error("Reading credentials from the keychain failed (\(status))")
+            }
+            return nil
+        }
+        guard let data = result as? Data else {
+            Log.app.error("Stored credentials had an unexpected type")
+            return nil
+        }
+        return data
     }
 
     private func delete(_ account: String) {
@@ -69,6 +91,9 @@ final class KeychainCredentialStore: CredentialStoring {
             kSecAttrService as String: serviceName,
             kSecAttrAccount as String: account,
         ]
-        SecItemDelete(query as CFDictionary)
+        let status = SecItemDelete(query as CFDictionary)
+        if status != errSecSuccess && status != errSecItemNotFound {
+            Log.app.error("Removing credentials from the keychain failed (\(status))")
+        }
     }
 }

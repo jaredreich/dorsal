@@ -44,9 +44,13 @@ final class AppSettings {
 
     var accentColor: UIColor? {
         didSet {
-            if let accentColor,
-               let data = try? NSKeyedArchiver.archivedData(withRootObject: accentColor, requiringSecureCoding: false) {
-                defaults.set(data, forKey: Key.accentColor)
+            if let accentColor {
+                do {
+                    let data = try NSKeyedArchiver.archivedData(withRootObject: accentColor, requiringSecureCoding: false)
+                    defaults.set(data, forKey: Key.accentColor)
+                } catch {
+                    Log.app.error("Encoding accent color failed: \(error.localizedDescription, privacy: .public)")
+                }
             } else {
                 defaults.removeObject(forKey: Key.accentColor)
             }
@@ -106,8 +110,15 @@ final class AppSettings {
         audioQuality = Self.json(AudioQuality.self, defaults, Key.audioQuality) ?? .kbps128
         prefetchNextSong = defaults.object(forKey: Key.prefetchNextSong) as? Bool ?? true
         selectedFilter = defaults.string(forKey: Key.selectedFilter).flatMap(FilterOption.init(rawValue:)) ?? .library
-        accentColor = defaults.data(forKey: Key.accentColor).flatMap {
-            try? NSKeyedUnarchiver.unarchivedObject(ofClass: UIColor.self, from: $0)
+        if let data = defaults.data(forKey: Key.accentColor) {
+            do {
+                accentColor = try NSKeyedUnarchiver.unarchivedObject(ofClass: UIColor.self, from: data)
+            } catch {
+                Log.app.error("Decoding accent color failed: \(error.localizedDescription, privacy: .public)")
+                accentColor = nil
+            }
+        } else {
+            accentColor = nil
         }
         isEqualizerEnabled = defaults.bool(forKey: Key.isEqualizerEnabled)
         equalizerPresetID = defaults.string(forKey: Key.equalizerPresetID)
@@ -168,8 +179,11 @@ final class AppSettings {
             defaults.removeObject(forKey: key)
             return
         }
-        if let data = try? JSONEncoder().encode(value) {
+        do {
+            let data = try JSONEncoder().encode(value)
             defaults.set(data, forKey: key)
+        } catch {
+            Log.app.error("Encoding setting \(key, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -195,6 +209,11 @@ final class AppSettings {
 
     private static func json<T: Decodable>(_ type: T.Type, _ defaults: UserDefaults, _ key: String) -> T? {
         guard let data = defaults.data(forKey: key) else { return nil }
-        return try? JSONDecoder().decode(type, from: data)
+        do {
+            return try JSONDecoder().decode(type, from: data)
+        } catch {
+            Log.app.error("Decoding setting \(key, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
     }
 }

@@ -63,11 +63,8 @@ final class MediaStore {
 
     nonisolated static func prepareRoot(_ rootDirectory: URL) async -> PreparedRoot {
         await Task.detached(priority: .userInitiated) {
-            let fileManager = FileManager.default
             let paths = Paths(root: rootDirectory)
-            for directory in [rootDirectory, paths.albums, paths.songs] {
-                try? fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
-            }
+            createDirectories([rootDirectory, paths.albums, paths.songs])
             return PreparedRoot(rootDirectory: rootDirectory, cachedFiles: scanSongs(in: paths.songs))
         }.value
     }
@@ -80,8 +77,37 @@ final class MediaStore {
     }
 
     private func prepareDirectories() {
-        for directory in [rootDirectory, albumsDirectory, songsDirectory] {
-            try? fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+        Self.createDirectories([rootDirectory, albumsDirectory, songsDirectory])
+    }
+
+    nonisolated private static func createDirectories(_ directories: [URL]) {
+        let fileManager = FileManager.default
+        for directory in directories {
+            do {
+                try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+            } catch {
+                Log.library.error("Creating \(directory.lastPathComponent, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
+    nonisolated private static func removeFile(at url: URL) {
+        do {
+            try FileManager.default.removeItem(at: url)
+        } catch let error as CocoaError where error.code == .fileNoSuchFile {
+        } catch {
+            Log.library.error("Removing \(url.lastPathComponent, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    nonisolated private static func directoryContents(at directory: URL, includingPropertiesForKeys keys: [URLResourceKey] = []) -> [URL] {
+        do {
+            return try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: keys.isEmpty ? nil : keys)
+        } catch let error as CocoaError where error.code == .fileNoSuchFile {
+            return []
+        } catch {
+            Log.library.error("Listing \(directory.lastPathComponent, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+            return []
         }
     }
 
@@ -173,7 +199,7 @@ final class MediaStore {
     }
 
     private nonisolated static func scanSongs(in directory: URL) -> [String: URL] {
-        let urls = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        let urls = directoryContents(at: directory)
         var files: [String: URL] = [:]
         for url in urls {
             files[url.deletingPathExtension().lastPathComponent] = url
@@ -196,11 +222,11 @@ final class MediaStore {
     }
 
     func deleteAlbumMetadata(albumID: String) {
-        try? fileManager.removeItem(at: metadataURL(albumID: albumID))
+        Self.removeFile(at: metadataURL(albumID: albumID))
     }
 
     func albumIDsWithMetadata() -> Set<String> {
-        let urls = (try? fileManager.contentsOfDirectory(at: albumsDirectory, includingPropertiesForKeys: nil)) ?? []
+        let urls = Self.directoryContents(at: albumsDirectory)
         return Set(urls.filter { $0.pathExtension == "json" }.map { $0.deletingPathExtension().lastPathComponent })
     }
 
@@ -214,7 +240,7 @@ final class MediaStore {
     }
 
     func deleteArtwork(albumID: String) {
-        try? fileManager.removeItem(at: artworkURL(albumID: albumID))
+        Self.removeFile(at: artworkURL(albumID: albumID))
     }
 
 
@@ -237,9 +263,8 @@ final class MediaStore {
 
     nonisolated private static func measure(albumsDirectory: URL, songsDirectory: URL,
                                             pinnedAlbumIDs: Set<String>, pinnedSongIDs: Set<String>) -> StorageUsage {
-        let fileManager = FileManager.default
         func files(_ directory: URL) -> [URL] {
-            (try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+            Self.directoryContents(at: directory, includingPropertiesForKeys: [.fileSizeKey])
         }
         func size(_ url: URL) -> Int {
             (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
@@ -272,10 +297,10 @@ final class MediaStore {
     }
 
     func deleteArtwork(exceptAlbumIDs keep: Set<String>) {
-        let urls = (try? fileManager.contentsOfDirectory(at: albumsDirectory, includingPropertiesForKeys: nil)) ?? []
+        let urls = Self.directoryContents(at: albumsDirectory)
         for url in urls where url.pathExtension == "jpg" {
             if !keep.contains(url.deletingPathExtension().lastPathComponent) {
-                try? fileManager.removeItem(at: url)
+                Self.removeFile(at: url)
             }
         }
     }
@@ -286,15 +311,14 @@ final class MediaStore {
         // Leave artwork saved after the clear began for newly started loads.
         let cutoff = Date()
         await Task.detached(priority: .utility) {
-            let fileManager = FileManager.default
-            let urls = (try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+            let urls = Self.directoryContents(at: directory, includingPropertiesForKeys: [.contentModificationDateKey])
             for url in urls where url.pathExtension == "jpg" {
                 guard !keep.contains(url.deletingPathExtension().lastPathComponent) else { continue }
-                if let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate,
-                   modified > cutoff {
+                let modified = try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+                if let modified, modified > cutoff {
                     continue
                 }
-                try? fileManager.removeItem(at: url)
+                Self.removeFile(at: url)
             }
         }.value
     }

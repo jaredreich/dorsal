@@ -178,7 +178,11 @@ final class AppSession {
             if settings.lastSyncDate == nil {
                 Task { [library] in
                     guard !library.isSyncing else { return }
-                    try? await library.sync()
+                    do {
+                        try await library.sync()
+                    } catch {
+                        Log.library.error("Initial sync failed: \(error.localizedDescription, privacy: .public)")
+                    }
                 }
             }
         } else {

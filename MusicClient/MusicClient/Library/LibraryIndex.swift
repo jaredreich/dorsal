@@ -175,7 +175,15 @@ final class LibraryIndex: Sendable {
 
     func storedArtworkData(albumID: String) -> Data? {
         guard let directory = state.withLock({ $0.storageDirectory }) else { return nil }
-        return try? Data(contentsOf: Self.albumsDirectory(directory).appendingPathComponent("\(albumID).jpg"))
+        let url = Self.albumsDirectory(directory).appendingPathComponent("\(albumID).jpg")
+        do {
+            return try Data(contentsOf: url)
+        } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
+            return nil
+        } catch {
+            Log.library.error("Reading artwork for \(albumID, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
     }
 
     private func metadata(albumID: String) -> AlbumMetadata? {

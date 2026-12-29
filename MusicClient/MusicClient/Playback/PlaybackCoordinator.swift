@@ -295,8 +295,13 @@ final class PlaybackCoordinator {
             engine.clearEnqueued()
         case .prefetch(let song):
             Task { [weak self, media] in
-                guard (try? await media.prepareForPlayback(song)) != nil else { return }
-                self?.send(.prefetchCompleted(songID: song.id))
+                do {
+                    _ = try await media.prepareForPlayback(song)
+                    self?.send(.prefetchCompleted(songID: song.id))
+                } catch is CancellationError {
+                } catch {
+                    Log.playback.error("Prefetching \(song.id, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+                }
             }
         case .activateSession:
             session.activate()
