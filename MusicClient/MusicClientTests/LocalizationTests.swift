@@ -3,7 +3,7 @@ import Testing
 @testable import MusicClient
 
 struct LocalizationTests {
-    private static let languages = ["de", "en", "es", "fi", "fr", "it", "ja", "nb", "nl", "pt-BR", "pt-PT", "sv", "zh-Hans"]
+    private static let languages = ["de", "en", "es", "fi", "fr", "it", "ja", "nb", "nl", "pt-BR", "pt-PT", "sv", "zh-Hans", "zh-Hant-HK", "zh-Hant-TW"]
 
     private static func table(_ language: String) -> [String: String]? {
         guard let url = Bundle(for: AppEnvironment.self).url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language)

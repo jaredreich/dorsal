@@ -80,6 +80,18 @@
             "state" : "translated",
             "value" : "取消下载"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消下載"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消下載"
+          }
         }
       }
     },
@@ -161,6 +173,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下载选项"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載選項"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載選項"
           }
         }
       }
@@ -244,6 +268,18 @@
             "state" : "translated",
             "value" : "已下载"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下載"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下載"
+          }
         }
       }
     },
@@ -325,6 +361,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在下载"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載中"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載中"
           }
         }
       }
@@ -408,6 +456,18 @@
             "state" : "translated",
             "value" : "筛选"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "篩選"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "篩選"
+          }
         }
       }
     },
@@ -490,6 +550,18 @@
             "state" : "translated",
             "value" : "正在加载"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "載入中"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "載入中"
+          }
         }
       }
     },
@@ -568,6 +640,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一首"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一首"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "下一首"
@@ -654,6 +738,18 @@
             "state" : "translated",
             "value" : "未下载"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未下載"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未下載"
+          }
         }
       }
     },
@@ -735,6 +831,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已下载部分歌曲"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分歌曲已下載"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分歌曲已下載"
           }
         }
       }
@@ -818,6 +926,18 @@
             "state" : "translated",
             "value" : "暂停"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫停"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫停"
+          }
         }
       }
     },
@@ -896,6 +1016,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "播放"
@@ -982,6 +1114,18 @@
             "state" : "translated",
             "value" : "播放位置"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放位置"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放位置"
+          }
         }
       }
     },
@@ -1060,6 +1204,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，共 %2$@"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，共 %2$@"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@，共 %2$@"
@@ -1146,6 +1302,18 @@
             "state" : "translated",
             "value" : "上一首"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一首"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一首"
+          }
         }
       }
     },
@@ -1227,6 +1395,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除下载"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除下載項目"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除下載項目"
           }
         }
       }
@@ -1310,6 +1490,18 @@
             "state" : "translated",
             "value" : "显示“正在播放”。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示「正在播放」。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示「正在播放」。"
+          }
         }
       }
     },
@@ -1388,6 +1580,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "停止"
@@ -1474,6 +1678,18 @@
             "state" : "translated",
             "value" : "添加账户"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增帳戶"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增帳戶"
+          }
         }
       }
     },
@@ -1555,6 +1771,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择账户"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇帳戶"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇帳戶"
           }
         }
       }
@@ -1638,6 +1866,18 @@
             "state" : "translated",
             "value" : "从未"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從未"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從未"
+          }
         }
       }
     },
@@ -1719,6 +1959,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "离线存储"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離線儲存空間"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離線儲存空間"
           }
         }
       }
@@ -1802,6 +2054,18 @@
             "state" : "translated",
             "value" : "移除账户"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除帳戶"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除帳戶"
+          }
         }
       }
     },
@@ -1883,6 +2147,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此账户的登录信息和离线内容将从这台设备上删除。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此帳戶的登入資訊和離線內容將從此裝置刪除。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此帳戶的登入資訊和離線內容將從此裝置刪除。"
           }
         }
       }
@@ -1966,6 +2242,18 @@
             "state" : "translated",
             "value" : "退出登录"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登出"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登出"
+          }
         }
       }
     },
@@ -2047,6 +2335,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "确定要退出登录吗？"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確定要登出嗎？"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確定要登出嗎？"
           }
         }
       }
@@ -2130,6 +2430,18 @@
             "state" : "translated",
             "value" : "已退出登录"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已登出"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已登出"
+          }
         }
       }
     },
@@ -2211,6 +2523,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "来源"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來源"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來源"
           }
         }
       }
@@ -2294,6 +2618,18 @@
             "state" : "translated",
             "value" : "切换到此账户"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換到此帳戶"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換到此帳戶"
+          }
         }
       }
     },
@@ -2375,6 +2711,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "账户"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳戶"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳戶"
           }
         }
       }
@@ -2458,6 +2806,18 @@
             "state" : "translated",
             "value" : "已缓存 %@"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已快取 %@"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已快取 %@"
+          }
         }
       }
     },
@@ -2539,6 +2899,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清除缓存"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除快取"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除快取"
           }
         }
       }
@@ -2622,6 +2994,18 @@
             "state" : "translated",
             "value" : "这将清除此专辑中所有已缓存的歌曲。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會清除此專輯中所有已快取的歌曲。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會清除此專輯中所有已快取的歌曲。"
+          }
         }
       }
     },
@@ -2703,6 +3087,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清除缓存"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除快取"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除快取"
           }
         }
       }
@@ -2786,6 +3182,18 @@
             "state" : "translated",
             "value" : "下载"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載"
+          }
         }
       }
     },
@@ -2867,6 +3275,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要下载此专辑吗？下载后，清除缓存时不会删除它。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要下載此專輯嗎？它將受到保護，不會在清除快取時被刪除。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要下載此專輯嗎？它將受到保護，不會在清除快取時被刪除。"
           }
         }
       }
@@ -2950,6 +3370,18 @@
             "state" : "translated",
             "value" : "下载专辑"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載專輯"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載專輯"
+          }
         }
       }
     },
@@ -3031,6 +3463,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "同步资料库以加载曲目信息。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步資料庫以載入曲目資訊。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步資料庫以載入曲目資訊。"
           }
         }
       }
@@ -3114,6 +3558,18 @@
             "state" : "translated",
             "value" : "没有可用的歌曲"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有可用的歌曲"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有可用的歌曲"
+          }
         }
       }
     },
@@ -3192,6 +3648,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "播放"
@@ -3278,6 +3746,18 @@
             "state" : "translated",
             "value" : "这将取消下载此专辑。清除缓存时不再保护它。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會取消下載此專輯。清除快取時將不再保護它。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會取消下載此專輯。清除快取時將不再保護它。"
+          }
         }
       }
     },
@@ -3360,6 +3840,18 @@
             "state" : "translated",
             "value" : "取消下载专辑"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消下載專輯"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消下載專輯"
+          }
         }
       }
     },
@@ -3438,6 +3930,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高 (256 kbps)"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高 (256 kbps)"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "高 (256 kbps)"
@@ -3524,6 +4028,18 @@
             "state" : "translated",
             "value" : "低 (128 kbps)"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低 (128 kbps)"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低 (128 kbps)"
+          }
         }
       }
     },
@@ -3602,6 +4118,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中 (192 kbps)"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中 (192 kbps)"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "中 (192 kbps)"
@@ -3688,6 +4216,18 @@
             "state" : "translated",
             "value" : "原始"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原始"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原始"
+          }
         }
       }
     },
@@ -3769,6 +4309,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "查看专辑"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢視專輯"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢視專輯"
           }
         }
       }
@@ -3852,6 +4404,18 @@
             "state" : "translated",
             "value" : "在手机上打开 App 即可开始。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在手機上開啟 App 即可開始。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在手機上開啟 App 即可開始。"
+          }
         }
       }
     },
@@ -3934,6 +4498,18 @@
             "state" : "translated",
             "value" : "无服务器连接…"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有伺服器連線…"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有伺服器連線…"
+          }
         }
       }
     },
@@ -4012,6 +4588,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消"
@@ -4098,6 +4686,18 @@
             "state" : "translated",
             "value" : "清除"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
+          }
         }
       }
     },
@@ -4179,6 +4779,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最近添加"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近加入"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近加入"
           }
         }
       }
@@ -4262,6 +4874,18 @@
             "state" : "translated",
             "value" : "资料库"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料庫"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料庫"
+          }
         }
       }
     },
@@ -4344,6 +4968,18 @@
             "state" : "translated",
             "value" : "离线"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離線"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離線"
+          }
         }
       }
     },
@@ -4422,6 +5058,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近播放"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近播放"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "最近播放"
@@ -4508,6 +5156,18 @@
             "state" : "translated",
             "value" : "%lld kbps"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kbps"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kbps"
+          }
         }
       }
     },
@@ -4589,6 +5249,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "光盘 %lld"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光碟 %lld"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光碟 %lld"
           }
         }
       }
@@ -4812,6 +5484,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld 分钟"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant-TW" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 分鐘"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant-HK" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 分鐘"
                 }
               }
             }
@@ -5042,6 +5738,30 @@
               }
             }
           }
+        },
+        "zh-Hant-TW" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 首歌曲"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant-HK" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 首歌曲"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -5120,6 +5840,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dorsal"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dorsal"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dorsal"
@@ -5206,6 +5938,18 @@
             "state" : "translated",
             "value" : "未知"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
+          }
         }
       }
     },
@@ -5287,6 +6031,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未知艺人"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知藝人"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知藝人"
           }
         }
       }
@@ -5370,6 +6126,18 @@
             "state" : "translated",
             "value" : "没有最近添加的专辑"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有最近加入的專輯"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有最近加入的專輯"
+          }
         }
       }
     },
@@ -5451,6 +6219,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未找到专辑"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到專輯"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到專輯"
           }
         }
       }
@@ -5534,6 +6314,18 @@
             "state" : "translated",
             "value" : "无结果"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有結果"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有結果"
+          }
         }
       }
     },
@@ -5615,6 +6407,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有离线专辑"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有離線專輯"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有離線專輯"
           }
         }
       }
@@ -5698,6 +6502,18 @@
             "state" : "translated",
             "value" : "没有最近播放的专辑"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有最近播放的專輯"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有最近播放的專輯"
+          }
         }
       }
     },
@@ -5780,6 +6596,18 @@
             "state" : "translated",
             "value" : "随机专辑"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨機專輯"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨機專輯"
+          }
         }
       }
     },
@@ -5858,6 +6686,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除"
@@ -5944,6 +6784,18 @@
             "state" : "translated",
             "value" : "搜索艺人、专辑、歌曲"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋藝人、專輯、歌曲"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋藝人、專輯、歌曲"
+          }
         }
       }
     },
@@ -6022,6 +6874,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在播放"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在播放"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在播放"
@@ -6108,6 +6972,18 @@
             "state" : "translated",
             "value" : "构建版本"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本編號"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本編號"
+          }
         }
       }
     },
@@ -6189,6 +7065,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "致谢"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "製作人員"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "製作人員"
           }
         }
       }
@@ -6272,6 +7160,18 @@
             "state" : "translated",
             "value" : "关于"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於"
+          }
         }
       }
     },
@@ -6350,6 +7250,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "版本"
@@ -6436,6 +7348,18 @@
             "state" : "translated",
             "value" : "账户"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳戶"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳戶"
+          }
         }
       }
     },
@@ -6517,6 +7441,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "管理账户"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理帳戶"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理帳戶"
           }
         }
       }
@@ -6600,6 +7536,18 @@
             "state" : "translated",
             "value" : "服务器"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器"
+          }
         }
       }
     },
@@ -6681,6 +7629,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用户"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用者"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用者"
           }
         }
       }
@@ -6764,6 +7724,18 @@
             "state" : "translated",
             "value" : "强调色"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強調色"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強調色"
+          }
         }
       }
     },
@@ -6845,6 +7817,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更改整个 App 使用的强调色。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改整個 App 使用的強調色。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改整個 App 使用的強調色。"
           }
         }
       }
@@ -6928,6 +7912,18 @@
             "state" : "translated",
             "value" : "恢复默认"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重設為預設值"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重設為預設值"
+          }
         }
       }
     },
@@ -7009,6 +8005,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "外观"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外觀"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外觀"
           }
         }
       }
@@ -7092,6 +8100,18 @@
             "state" : "translated",
             "value" : "频段"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頻段"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頻段"
+          }
         }
       }
     },
@@ -7173,6 +8193,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "启用均衡器"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用等化器"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用等化器"
           }
         }
       }
@@ -7256,6 +8288,18 @@
             "state" : "translated",
             "value" : "预设"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設"
+          }
         }
       }
     },
@@ -7337,6 +8381,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "原声"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原聲"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原聲"
           }
         }
       }
@@ -7420,6 +8476,18 @@
             "state" : "translated",
             "value" : "低音增强"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低音增強"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低音增強"
+          }
         }
       }
     },
@@ -7501,6 +8569,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自定义"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂"
           }
         }
       }
@@ -7584,6 +8664,18 @@
             "state" : "translated",
             "value" : "平直"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平坦"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平坦"
+          }
         }
       }
     },
@@ -7665,6 +8757,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "摇滚"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搖滾"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搖滾"
           }
         }
       }
@@ -7748,6 +8852,18 @@
             "state" : "translated",
             "value" : "高音增强"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高音增強"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高音增強"
+          }
         }
       }
     },
@@ -7829,6 +8945,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "人声"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人聲"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人聲"
           }
         }
       }
@@ -7912,6 +9040,18 @@
             "state" : "translated",
             "value" : "重置"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重設"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重設"
+          }
         }
       }
     },
@@ -7993,6 +9133,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "均衡器"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等化器"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等化器"
           }
         }
       }
@@ -8076,6 +9228,18 @@
             "state" : "translated",
             "value" : "通用"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一般"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一般"
+          }
         }
       }
     },
@@ -8157,6 +9321,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "专辑"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專輯"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專輯"
           }
         }
       }
@@ -8240,6 +9416,18 @@
             "state" : "translated",
             "value" : "资料库"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料庫"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料庫"
+          }
         }
       }
     },
@@ -8318,6 +9506,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌曲"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌曲"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "歌曲"
@@ -8404,6 +9604,18 @@
             "state" : "translated",
             "value" : "总时长"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "總時長"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "總時長"
+          }
         }
       }
     },
@@ -8485,6 +9697,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "专辑封面大小"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專輯封面大小"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專輯封面大小"
           }
         }
       }
@@ -8568,6 +9792,18 @@
             "state" : "translated",
             "value" : "专辑封面"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專輯封面"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專輯封面"
+          }
         }
       }
     },
@@ -8649,6 +9885,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "音频质量"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音訊品質"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音訊質素"
           }
         }
       }
@@ -8732,6 +9980,18 @@
             "state" : "translated",
             "value" : "缓存大小"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快取大小"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快取大小"
+          }
         }
       }
     },
@@ -8813,6 +10073,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "缓存"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快取"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快取"
           }
         }
       }
@@ -8896,6 +10168,18 @@
             "state" : "translated",
             "value" : "清除专辑封面"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除專輯封面"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除專輯封面"
+          }
         }
       }
     },
@@ -8977,6 +10261,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这将清除所有已缓存的专辑封面。已下载专辑的封面会被保留。浏览时会重新下载专辑封面。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會清除所有已快取的專輯封面。已下載專輯的封面會保留。專輯封面會在瀏覽時重新下載。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會清除所有已快取的專輯封面。已下載專輯的封面會保留。專輯封面會在瀏覽時重新下載。"
           }
         }
       }
@@ -9060,6 +10356,18 @@
             "state" : "translated",
             "value" : "清除缓存"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除快取"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除快取"
+          }
         }
       }
     },
@@ -9141,6 +10449,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这将清除所有已缓存的歌曲。再次播放歌曲或将专辑保存为已下载即可重新缓存。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會清除所有已快取的歌曲。再次播放歌曲或將專輯儲存為已下載，即可重新快取歌曲。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會清除所有已快取的歌曲。再次播放歌曲或將專輯儲存為已下載，即可重新快取歌曲。"
           }
         }
       }
@@ -9224,6 +10544,18 @@
             "state" : "translated",
             "value" : "清除下载"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除下載項目"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除下載項目"
+          }
         }
       }
     },
@@ -9306,6 +10638,18 @@
             "state" : "translated",
             "value" : "这将取消下载所有专辑。之后可以从缓存中清除这些文件。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會取消下載所有專輯。之後可以從快取中清除這些檔案。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會取消下載所有專輯。之後可以從快取中清除這些檔案。"
+          }
         }
       }
     },
@@ -9384,6 +10728,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除最近播放"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除最近播放"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "清除最近播放"
@@ -9470,6 +10826,18 @@
             "state" : "translated",
             "value" : "下载大小"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載項目大小"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載項目大小"
+          }
         }
       }
     },
@@ -9551,6 +10919,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下载"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載項目"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載項目"
           }
         }
       }
@@ -9634,6 +11014,18 @@
             "state" : "translated",
             "value" : "预取下一首歌曲"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預先快取下一首歌曲"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預先快取下一首歌曲"
+          }
         }
       }
     },
@@ -9715,6 +11107,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在当前歌曲结束前自动缓存下一首歌曲，让播放更流畅。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在目前歌曲結束前自動快取下一首歌曲，讓播放更順暢。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在目前歌曲結束前自動快取下一首歌曲，讓播放更順暢。"
           }
         }
       }
@@ -9798,6 +11202,18 @@
             "state" : "translated",
             "value" : "质量"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "品質"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "質素"
+          }
         }
       }
     },
@@ -9879,6 +11295,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "较低的质量会占用更少的存储空间和流量。更改仅适用于新缓存的歌曲。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "較低的品質會使用較少的儲存空間和數據用量。變更僅套用至新快取的歌曲。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "較低的質素會使用較少的儲存空間及數據用量。變更只適用於新快取的歌曲。"
           }
         }
       }
@@ -9962,6 +11390,18 @@
             "state" : "translated",
             "value" : "专辑"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專輯"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專輯"
+          }
         }
       }
     },
@@ -10040,6 +11480,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近播放"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近播放"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "最近播放"
@@ -10126,6 +11578,18 @@
             "state" : "translated",
             "value" : "存储"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存空間"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存空間"
+          }
         }
       }
     },
@@ -10207,6 +11671,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完全同步"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完整同步"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完整同步"
           }
         }
       }
@@ -10290,6 +11766,18 @@
             "state" : "translated",
             "value" : "完全同步会重新检查整个资料库（将移除已删除的专辑）。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完整同步會重新檢查整個資料庫（將會移除已刪除的專輯）。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完整同步會重新檢查整個資料庫（將會移除已刪除的專輯）。"
+          }
         }
       }
     },
@@ -10368,6 +11856,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "同步"
@@ -10454,6 +11954,18 @@
             "state" : "translated",
             "value" : "已建立索引"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已建立索引"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已建立索引"
+          }
         }
       }
     },
@@ -10532,6 +12044,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "上次同步"
@@ -10618,6 +12142,18 @@
             "state" : "translated",
             "value" : "快速同步"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速同步"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速同步"
+          }
         }
       }
     },
@@ -10699,6 +12235,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快速同步会检查自上次同步以来的更改（移除已删除专辑需要完全同步）。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速同步會檢查上次同步後的變更（移除已刪除的專輯需要完整同步）。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速同步會檢查上次同步後的變更（移除已刪除的專輯需要完整同步）。"
           }
         }
       }
@@ -10782,6 +12330,18 @@
             "state" : "translated",
             "value" : "设置"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
         }
       }
     },
@@ -10863,6 +12423,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用户名或密码无效"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用者名稱或密碼無效"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用者名稱或密碼無效"
           }
         }
       }
@@ -10946,6 +12518,18 @@
             "state" : "translated",
             "value" : "请输入有效的 URL"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入有效的 URL"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入有效的 URL"
+          }
         }
       }
     },
@@ -11027,6 +12611,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器返回了错误。请重试。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器傳回錯誤。請再試一次。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器傳回錯誤。請再試一次。"
           }
         }
       }
@@ -11110,6 +12706,18 @@
             "state" : "translated",
             "value" : "无法连接到服务器。请检查地址和网络连接。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法連線到伺服器。請檢查位址與網路連線。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法連接到伺服器。請檢查地址與網絡連線。"
+          }
         }
       }
     },
@@ -11191,6 +12799,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "密码"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密碼"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密碼"
           }
         }
       }
@@ -11274,6 +12894,18 @@
             "state" : "translated",
             "value" : "服务器 URL"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器 URL"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器 URL"
+          }
         }
       }
     },
@@ -11352,6 +12984,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://your-server.com"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://your-server.com"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "https://your-server.com"
@@ -11438,6 +13082,18 @@
             "state" : "translated",
             "value" : "登录"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入"
+          }
         }
       }
     },
@@ -11519,6 +13175,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器类型"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器類型"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器類型"
           }
         }
       }
@@ -11602,6 +13270,18 @@
             "state" : "translated",
             "value" : "将用户名留空，以 API 密钥作为密码登录。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將使用者名稱留空，即可使用 API 金鑰作為密碼登入。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將使用者名稱留空，即可使用 API 金鑰作為密碼登入。"
+          }
         }
       }
     },
@@ -11683,6 +13363,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用户名"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用者名稱"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用者名稱"
           }
         }
       }
@@ -11766,6 +13458,18 @@
             "state" : "translated",
             "value" : "比特率：%@"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位元率：%@"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位元率：%@"
+          }
         }
       }
     },
@@ -11847,6 +13551,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已缓存：✓"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已快取：✓"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已快取：✓"
           }
         }
       }
@@ -11930,6 +13646,18 @@
             "state" : "translated",
             "value" : "光盘：%lld"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光碟：%lld"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光碟：%lld"
+          }
         }
       }
     },
@@ -12012,6 +13740,18 @@
             "state" : "translated",
             "value" : "时长：%@"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時長：%@"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時長：%@"
+          }
         }
       }
     },
@@ -12090,6 +13830,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "格式：%@"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "格式：%@"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "格式：%@"
@@ -12176,6 +13928,18 @@
             "state" : "translated",
             "value" : "已缓存：✗"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已快取：✗"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已快取：✗"
+          }
         }
       }
     },
@@ -12258,6 +14022,18 @@
             "state" : "translated",
             "value" : "大小：%@"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大小：%@"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大小：%@"
+          }
         }
       }
     },
@@ -12336,6 +14112,18 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲目：%lld"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲目：%lld"
+          }
+        },
+        "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "曲目：%lld"
