@@ -74,6 +74,12 @@
             "state" : "translated",
             "value" : "Avbryt hämtning"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消下载"
+          }
         }
       }
     },
@@ -149,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hämtningsalternativ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载选项"
           }
         }
       }
@@ -226,6 +238,12 @@
             "state" : "translated",
             "value" : "Hämtad"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下载"
+          }
         }
       }
     },
@@ -301,6 +319,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hämtar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载"
           }
         }
       }
@@ -378,6 +402,12 @@
             "state" : "translated",
             "value" : "Filter"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "筛选"
+          }
         }
       }
     },
@@ -453,6 +483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Läser in"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在加载"
           }
         }
       }
@@ -530,6 +566,12 @@
             "state" : "translated",
             "value" : "Nästa"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一首"
+          }
         }
       }
     },
@@ -605,6 +647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inte hämtad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未下载"
           }
         }
       }
@@ -682,6 +730,12 @@
             "state" : "translated",
             "value" : "Vissa låtar hämtade"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下载部分歌曲"
+          }
         }
       }
     },
@@ -757,6 +811,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pausa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂停"
           }
         }
       }
@@ -834,6 +894,12 @@
             "state" : "translated",
             "value" : "Spela"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放"
+          }
         }
       }
     },
@@ -909,6 +975,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uppspelningsposition"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放位置"
           }
         }
       }
@@ -986,6 +1058,12 @@
             "state" : "translated",
             "value" : "%1$@ av %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，共 %2$@"
+          }
         }
       }
     },
@@ -1061,6 +1139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Föregående"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一首"
           }
         }
       }
@@ -1138,6 +1222,12 @@
             "state" : "translated",
             "value" : "Ta bort hämtning"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除下载"
+          }
         }
       }
     },
@@ -1213,6 +1303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visar Spelas nu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示“正在播放”。"
           }
         }
       }
@@ -1290,6 +1386,12 @@
             "state" : "translated",
             "value" : "Stoppa"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
+          }
         }
       }
     },
@@ -1365,6 +1467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lägg till konto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加账户"
           }
         }
       }
@@ -1442,6 +1550,12 @@
             "state" : "translated",
             "value" : "Välj ett konto"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择账户"
+          }
         }
       }
     },
@@ -1517,6 +1631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aldrig"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从未"
           }
         }
       }
@@ -1594,6 +1714,12 @@
             "state" : "translated",
             "value" : "Offlinelagring"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "离线存储"
+          }
         }
       }
     },
@@ -1669,6 +1795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ta bort konto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除账户"
           }
         }
       }
@@ -1746,6 +1878,12 @@
             "state" : "translated",
             "value" : "Inloggningen och offlineinnehållet för det här kontot raderas från den här enheten."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此账户的登录信息和离线内容将从这台设备上删除。"
+          }
         }
       }
     },
@@ -1821,6 +1959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Logga ut"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出登录"
           }
         }
       }
@@ -1898,6 +2042,12 @@
             "state" : "translated",
             "value" : "Är du säker på att du vill logga ut?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确定要退出登录吗？"
+          }
         }
       }
     },
@@ -1973,6 +2123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utloggad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已退出登录"
           }
         }
       }
@@ -2050,6 +2206,12 @@
             "state" : "translated",
             "value" : "Källa"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来源"
+          }
         }
       }
     },
@@ -2125,6 +2287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Byt till det här kontot"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换到此账户"
           }
         }
       }
@@ -2202,6 +2370,12 @@
             "state" : "translated",
             "value" : "Konton"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账户"
+          }
         }
       }
     },
@@ -2277,6 +2451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ cachad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已缓存 %@"
           }
         }
       }
@@ -2354,6 +2534,12 @@
             "state" : "translated",
             "value" : "Rensa cache"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除缓存"
+          }
         }
       }
     },
@@ -2429,6 +2615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detta raderar alla cachade låtar från det här albumet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这将清除此专辑中所有已缓存的歌曲。"
           }
         }
       }
@@ -2506,6 +2698,12 @@
             "state" : "translated",
             "value" : "Rensa cache"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除缓存"
+          }
         }
       }
     },
@@ -2581,6 +2779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ladda ner"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载"
           }
         }
       }
@@ -2658,6 +2862,12 @@
             "state" : "translated",
             "value" : "Ladda ner det här albumet? Det skyddas från cacherensning."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要下载此专辑吗？下载后，清除缓存时不会删除它。"
+          }
         }
       }
     },
@@ -2733,6 +2943,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ladda ner album"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载专辑"
           }
         }
       }
@@ -2810,6 +3026,12 @@
             "state" : "translated",
             "value" : "Synkronisera ditt bibliotek för att läsa in spårinformation."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步资料库以加载曲目信息。"
+          }
         }
       }
     },
@@ -2885,6 +3107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inga låtar tillgängliga"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可用的歌曲"
           }
         }
       }
@@ -2962,6 +3190,12 @@
             "state" : "translated",
             "value" : "Spela"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放"
+          }
         }
       }
     },
@@ -3037,6 +3271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nedladdningen av albumet tas bort. Det skyddas inte längre från cacherensning."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这将取消下载此专辑。清除缓存时不再保护它。"
           }
         }
       }
@@ -3114,6 +3354,12 @@
             "state" : "translated",
             "value" : "Ta bort nedladdning"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消下载专辑"
+          }
         }
       }
     },
@@ -3189,6 +3435,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hög (256 kbps)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高 (256 kbps)"
           }
         }
       }
@@ -3266,6 +3518,12 @@
             "state" : "translated",
             "value" : "Låg (128 kbps)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低 (128 kbps)"
+          }
         }
       }
     },
@@ -3341,6 +3599,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Medel (192 kbps)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中 (192 kbps)"
           }
         }
       }
@@ -3418,6 +3682,12 @@
             "state" : "translated",
             "value" : "Original"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原始"
+          }
         }
       }
     },
@@ -3493,6 +3763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visa album"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看专辑"
           }
         }
       }
@@ -3570,6 +3846,12 @@
             "state" : "translated",
             "value" : "Öppna appen på din telefon för att komma igång."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在手机上打开 App 即可开始。"
+          }
         }
       }
     },
@@ -3645,6 +3927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen anslutning till server…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无服务器连接…"
           }
         }
       }
@@ -3722,6 +4010,12 @@
             "state" : "translated",
             "value" : "Avbryt"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -3797,6 +4091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rensa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
           }
         }
       }
@@ -3874,6 +4174,12 @@
             "state" : "translated",
             "value" : "Senast tillagda"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近添加"
+          }
         }
       }
     },
@@ -3949,6 +4255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bibliotek"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "资料库"
           }
         }
       }
@@ -4026,6 +4338,12 @@
             "state" : "translated",
             "value" : "Offline"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "离线"
+          }
         }
       }
     },
@@ -4101,6 +4419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Senast spelade"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近播放"
           }
         }
       }
@@ -4178,6 +4502,12 @@
             "state" : "translated",
             "value" : "%lld kbit/s"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kbps"
+          }
         }
       }
     },
@@ -4253,6 +4583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skiva %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光盘 %lld"
           }
         }
       }
@@ -4464,6 +4800,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld minuter"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 分钟"
                 }
               }
             }
@@ -4682,6 +5030,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 首歌曲"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -4754,6 +5114,12 @@
           }
         },
         "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dorsal"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dorsal"
@@ -4834,6 +5200,12 @@
             "state" : "translated",
             "value" : "Okänd"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
+          }
         }
       }
     },
@@ -4909,6 +5281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Okänd artist"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知艺人"
           }
         }
       }
@@ -4986,6 +5364,12 @@
             "state" : "translated",
             "value" : "Inga senast tillagda album"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有最近添加的专辑"
+          }
         }
       }
     },
@@ -5061,6 +5445,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inga album hittades"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到专辑"
           }
         }
       }
@@ -5138,6 +5528,12 @@
             "state" : "translated",
             "value" : "Inga resultat"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无结果"
+          }
         }
       }
     },
@@ -5213,6 +5609,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inga offlinealbum"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有离线专辑"
           }
         }
       }
@@ -5290,6 +5692,12 @@
             "state" : "translated",
             "value" : "Inga senast spelade album"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有最近播放的专辑"
+          }
         }
       }
     },
@@ -5365,6 +5773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slumpmässigt album"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随机专辑"
           }
         }
       }
@@ -5442,6 +5856,12 @@
             "state" : "translated",
             "value" : "Ta bort"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除"
+          }
         }
       }
     },
@@ -5517,6 +5937,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sök artister, album, låtar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索艺人、专辑、歌曲"
           }
         }
       }
@@ -5594,6 +6020,12 @@
             "state" : "translated",
             "value" : "Spelas nu"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在播放"
+          }
         }
       }
     },
@@ -5669,6 +6101,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Build"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "构建版本"
           }
         }
       }
@@ -5746,6 +6184,12 @@
             "state" : "translated",
             "value" : "Tack till"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "致谢"
+          }
         }
       }
     },
@@ -5821,6 +6265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Om"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于"
           }
         }
       }
@@ -5898,6 +6348,12 @@
             "state" : "translated",
             "value" : "Version"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本"
+          }
         }
       }
     },
@@ -5973,6 +6429,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Konto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账户"
           }
         }
       }
@@ -6050,6 +6512,12 @@
             "state" : "translated",
             "value" : "Hantera konton"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理账户"
+          }
         }
       }
     },
@@ -6125,6 +6593,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Server"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器"
           }
         }
       }
@@ -6202,6 +6676,12 @@
             "state" : "translated",
             "value" : "Användare"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用户"
+          }
         }
       }
     },
@@ -6277,6 +6757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accentfärg"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "强调色"
           }
         }
       }
@@ -6354,6 +6840,12 @@
             "state" : "translated",
             "value" : "Ändrar accentfärgen som används i hela appen."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改整个 App 使用的强调色。"
+          }
         }
       }
     },
@@ -6429,6 +6921,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Återställ standard"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复默认"
           }
         }
       }
@@ -6506,6 +7004,12 @@
             "state" : "translated",
             "value" : "Utseende"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外观"
+          }
         }
       }
     },
@@ -6581,6 +7085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frekvensband"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "频段"
           }
         }
       }
@@ -6658,6 +7168,12 @@
             "state" : "translated",
             "value" : "Aktivera equalizer"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启用均衡器"
+          }
         }
       }
     },
@@ -6733,6 +7249,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Förinställning"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预设"
           }
         }
       }
@@ -6810,6 +7332,12 @@
             "state" : "translated",
             "value" : "Akustisk"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原声"
+          }
         }
       }
     },
@@ -6885,6 +7413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Basförstärkning"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低音增强"
           }
         }
       }
@@ -6962,6 +7496,12 @@
             "state" : "translated",
             "value" : "Anpassad"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义"
+          }
         }
       }
     },
@@ -7037,6 +7577,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Platt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平直"
           }
         }
       }
@@ -7114,6 +7660,12 @@
             "state" : "translated",
             "value" : "Rock"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "摇滚"
+          }
         }
       }
     },
@@ -7189,6 +7741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diskantförstärkning"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高音增强"
           }
         }
       }
@@ -7266,6 +7824,12 @@
             "state" : "translated",
             "value" : "Sång"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人声"
+          }
         }
       }
     },
@@ -7341,6 +7905,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Återställ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置"
           }
         }
       }
@@ -7418,6 +7988,12 @@
             "state" : "translated",
             "value" : "Equalizer"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "均衡器"
+          }
         }
       }
     },
@@ -7493,6 +8069,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allmänt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通用"
           }
         }
       }
@@ -7570,6 +8152,12 @@
             "state" : "translated",
             "value" : "Album"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专辑"
+          }
         }
       }
     },
@@ -7645,6 +8233,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bibliotek"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "资料库"
           }
         }
       }
@@ -7722,6 +8316,12 @@
             "state" : "translated",
             "value" : "Låtar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌曲"
+          }
         }
       }
     },
@@ -7797,6 +8397,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Total längd"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "总时长"
           }
         }
       }
@@ -7874,6 +8480,12 @@
             "state" : "translated",
             "value" : "Storlek på albumomslag"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专辑封面大小"
+          }
         }
       }
     },
@@ -7949,6 +8561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Albumomslag"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专辑封面"
           }
         }
       }
@@ -8026,6 +8644,12 @@
             "state" : "translated",
             "value" : "Ljudkvalitet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频质量"
+          }
         }
       }
     },
@@ -8101,6 +8725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cachestorlek"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缓存大小"
           }
         }
       }
@@ -8178,6 +8808,12 @@
             "state" : "translated",
             "value" : "Cache"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缓存"
+          }
         }
       }
     },
@@ -8253,6 +8889,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rensa albumomslag"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除专辑封面"
           }
         }
       }
@@ -8330,6 +8972,12 @@
             "state" : "translated",
             "value" : "Alla cachade albumomslag rensas. Omslag för nedladdade album behålls. Albumomslag laddas ner igen när du bläddrar."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这将清除所有已缓存的专辑封面。已下载专辑的封面会被保留。浏览时会重新下载专辑封面。"
+          }
         }
       }
     },
@@ -8405,6 +9053,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rensa cache"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除缓存"
           }
         }
       }
@@ -8482,6 +9136,12 @@
             "state" : "translated",
             "value" : "Alla cachade låtar rensas. Du kan cacha låtar igen genom att spela dem eller ladda ner albumet."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这将清除所有已缓存的歌曲。再次播放歌曲或将专辑保存为已下载即可重新缓存。"
+          }
         }
       }
     },
@@ -8557,6 +9217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rensa nedladdningar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除下载"
           }
         }
       }
@@ -8634,6 +9300,12 @@
             "state" : "translated",
             "value" : "Alla nedladdade album tas bort. Filerna kan sedan rensas från cachen."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这将取消下载所有专辑。之后可以从缓存中清除这些文件。"
+          }
         }
       }
     },
@@ -8709,6 +9381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rensa senast spelade"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除最近播放"
           }
         }
       }
@@ -8786,6 +9464,12 @@
             "state" : "translated",
             "value" : "Nedladdningsstorlek"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载大小"
+          }
         }
       }
     },
@@ -8861,6 +9545,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nedladdningar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载"
           }
         }
       }
@@ -8938,6 +9628,12 @@
             "state" : "translated",
             "value" : "Förhämta nästa låt"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预取下一首歌曲"
+          }
         }
       }
     },
@@ -9013,6 +9709,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cachar automatiskt nästa låt innan den nuvarande slutar för smidigare uppspelning."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在当前歌曲结束前自动缓存下一首歌曲，让播放更流畅。"
           }
         }
       }
@@ -9090,6 +9792,12 @@
             "state" : "translated",
             "value" : "Kvalitet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "质量"
+          }
         }
       }
     },
@@ -9165,6 +9873,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lägre kvalitet använder mindre lagring och data. Ändringar gäller för nyligen cachade låtar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "较低的质量会占用更少的存储空间和流量。更改仅适用于新缓存的歌曲。"
           }
         }
       }
@@ -9242,6 +9956,12 @@
             "state" : "translated",
             "value" : "Album"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专辑"
+          }
         }
       }
     },
@@ -9317,6 +10037,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Senast spelade"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近播放"
           }
         }
       }
@@ -9394,6 +10120,12 @@
             "state" : "translated",
             "value" : "Lagring"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储"
+          }
         }
       }
     },
@@ -9469,6 +10201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Full Synk"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完全同步"
           }
         }
       }
@@ -9546,6 +10284,12 @@
             "state" : "translated",
             "value" : "En fullständig synkronisering kontrollerar hela biblioteket igen (tar bort raderade album)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完全同步会重新检查整个资料库（将移除已删除的专辑）。"
+          }
         }
       }
     },
@@ -9621,6 +10365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synkronisering"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步"
           }
         }
       }
@@ -9698,6 +10448,12 @@
             "state" : "translated",
             "value" : "Indexerad"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已建立索引"
+          }
         }
       }
     },
@@ -9773,6 +10529,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Senast synkroniserad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步"
           }
         }
       }
@@ -9850,6 +10612,12 @@
             "state" : "translated",
             "value" : "Snabb Synk"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速同步"
+          }
         }
       }
     },
@@ -9925,6 +10693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En snabb synkronisering söker efter ändringar sedan den senaste synkroniseringen (borttagning av raderade album kräver en fullständig synkronisering)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速同步会检查自上次同步以来的更改（移除已删除专辑需要完全同步）。"
           }
         }
       }
@@ -10002,6 +10776,12 @@
             "state" : "translated",
             "value" : "Inställningar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
+          }
         }
       }
     },
@@ -10077,6 +10857,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ogiltigt användarnamn eller lösenord"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用户名或密码无效"
           }
         }
       }
@@ -10154,6 +10940,12 @@
             "state" : "translated",
             "value" : "Ange en giltig URL"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入有效的 URL"
+          }
         }
       }
     },
@@ -10229,6 +11021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Servern returnerade ett fel. Försök igen."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器返回了错误。请重试。"
           }
         }
       }
@@ -10306,6 +11104,12 @@
             "state" : "translated",
             "value" : "Kunde inte ansluta till servern. Kontrollera adressen och din nätverksanslutning."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接到服务器。请检查地址和网络连接。"
+          }
         }
       }
     },
@@ -10381,6 +11185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lösenord"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码"
           }
         }
       }
@@ -10458,6 +11268,12 @@
             "state" : "translated",
             "value" : "Server-URL"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器 URL"
+          }
         }
       }
     },
@@ -10533,6 +11349,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "https://din-server.se"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://your-server.com"
           }
         }
       }
@@ -10610,6 +11432,12 @@
             "state" : "translated",
             "value" : "Logga in"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录"
+          }
         }
       }
     },
@@ -10685,6 +11513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Servertyp"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器类型"
           }
         }
       }
@@ -10762,6 +11596,12 @@
             "state" : "translated",
             "value" : "Lämna användarnamnet tomt för att logga in med en API-nyckel som lösenord."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将用户名留空，以 API 密钥作为密码登录。"
+          }
         }
       }
     },
@@ -10837,6 +11677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Användarnamn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用户名"
           }
         }
       }
@@ -10914,6 +11760,12 @@
             "state" : "translated",
             "value" : "Bithastighet: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比特率：%@"
+          }
         }
       }
     },
@@ -10989,6 +11841,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cachad: ✓"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已缓存：✓"
           }
         }
       }
@@ -11066,6 +11924,12 @@
             "state" : "translated",
             "value" : "Skiva: %lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光盘：%lld"
+          }
         }
       }
     },
@@ -11141,6 +12005,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Längd: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时长：%@"
           }
         }
       }
@@ -11218,6 +12088,12 @@
             "state" : "translated",
             "value" : "Format: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "格式：%@"
+          }
         }
       }
     },
@@ -11293,6 +12169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cachad: ✗"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已缓存：✗"
           }
         }
       }
@@ -11370,6 +12252,12 @@
             "state" : "translated",
             "value" : "Storlek: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大小：%@"
+          }
         }
       }
     },
@@ -11445,6 +12333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spår: %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲目：%lld"
           }
         }
       }
