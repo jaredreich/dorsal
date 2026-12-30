@@ -66,7 +66,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cancelar transferência"
+            "value" : "Cancelar descarregamento"
           }
         },
         "sv" : {
@@ -244,7 +244,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opções de transferência"
+            "value" : "Opções de descarregamento"
           }
         },
         "sv" : {
@@ -422,7 +422,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transferido"
+            "value" : "Descarregado"
           }
         },
         "sv" : {
@@ -488,7 +488,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ελήφθη"
+            "value" : "Έχει ληφθεί"
           }
         },
         "hu" : {
@@ -558,7 +558,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ladataan laitteelle"
+            "value" : "Ladataan"
           }
         },
         "fr" : {
@@ -600,7 +600,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A transferir"
+            "value" : "A descarregar"
           }
         },
         "sv" : {
@@ -672,7 +672,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Letöltés"
+            "value" : "Letöltés alatt"
           }
         },
         "ro" : {
@@ -1312,7 +1312,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não transferido"
+            "value" : "Não descarregado"
           }
         },
         "sv" : {
@@ -1354,7 +1354,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak diunduh"
+            "value" : "Tidak Diunduh"
           }
         },
         "th" : {
@@ -1378,7 +1378,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δεν έγινε λήψη"
+            "value" : "Δεν έχει ληφθεί"
           }
         },
         "hu" : {
@@ -1390,7 +1390,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niciunul descărcat"
+            "value" : "Nedescărcat"
           }
         },
         "ru" : {
@@ -1490,7 +1490,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Algumas músicas transferidas"
+            "value" : "Algumas músicas descarregadas"
           }
         },
         "sv" : {
@@ -1776,7 +1776,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "रोकें"
+            "value" : "पॉज़ करें"
           }
         }
       }
@@ -1786,7 +1786,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wiedergabe"
+            "value" : "Abspielen"
           }
         },
         "en" : {
@@ -2558,7 +2558,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remover transferência"
+            "value" : "Remover descarregamento"
           }
         },
         "sv" : {
@@ -2766,7 +2766,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지금 재생 중 표시"
+            "value" : "지금 재생 중 화면을 표시합니다."
           }
         },
         "vi" : {
@@ -2784,13 +2784,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แสดงกำลังเล่น"
+            "value" : "แสดงหน้า “กำลังเล่น”"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şimdi Çalıyor'u gösterir."
+            "value" : "Şimdi Çalıyor ekranını gösterir."
           }
         },
         "da" : {
@@ -2844,7 +2844,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अभी चल रहा है दिखाता है।"
+            "value" : "‘अभी चल रहा है’ दिखाता है।"
           }
         }
       }
@@ -3022,7 +3022,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "बंद करें"
+            "value" : "रोकें"
           }
         }
       }
@@ -3614,7 +3614,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Offline opslag"
+            "value" : "Offlineopslag"
           }
         },
         "pt-BR" : {
@@ -3952,7 +3952,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'accesso e i contenuti offline di questo account verranno eliminati da questo dispositivo."
+            "value" : "L’accesso e i contenuti offline di questo account verranno eliminati da questo dispositivo."
           }
         },
         "ja" : {
@@ -3970,7 +3970,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De inloggegevens en offline inhoud van dit account worden van dit apparaat verwijderd."
+            "value" : "De inloggegevens en offline-inhoud van dit account worden van dit apparaat verwijderd."
           }
         },
         "pt-BR" : {
@@ -5264,7 +5264,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã lưu bộ nhớ đệm %@"
+            "value" : "%@ trong bộ nhớ đệm"
           }
         },
         "id" : {
@@ -5336,7 +5336,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ कैश किया गया"
+            "value" : "%@ कैश में"
           }
         }
       }
@@ -5638,7 +5638,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu, bu albümdeki önbelleğe alınmış tüm şarkıları temizler."
+            "value" : "Bu albümdeki önbelleğe alınmış tüm şarkılar temizlenir."
           }
         },
         "da" : {
@@ -5880,7 +5880,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laden"
+            "value" : "Herunterladen"
           }
         },
         "en" : {
@@ -6058,7 +6058,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Album laden? Es wird beim Leeren des Cache geschützt."
+            "value" : "Dieses Album herunterladen? Es wird vor dem Leeren des Caches geschützt."
           }
         },
         "en" : {
@@ -6100,7 +6100,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laste ned dette albumet? Det blir beskyttet mot tømming av hurtiglageret."
+            "value" : "Vil du laste ned dette albumet? Det blir beskyttet mot tømming av hurtiglageret."
           }
         },
         "nl" : {
@@ -6124,7 +6124,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ladda ner det här albumet? Det skyddas från cacherensning."
+            "value" : "Ladda ner det här albumet? Det skyddas mot cacherensning."
           }
         },
         "zh-Hans" : {
@@ -6148,7 +6148,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 앨범을 다운로드하시겠습니까? 캐시 지우기에서 보호됩니다."
+            "value" : "이 앨범을 다운로드하시겠습니까? 캐시 지우기로부터 보호됩니다."
           }
         },
         "vi" : {
@@ -6172,7 +6172,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu albüm indirilsin mi? Önbellek temizlemeden korunacak."
+            "value" : "Bu albüm indirilsin mi? Önbellek temizlenmesine karşı korunacak."
           }
         },
         "da" : {
@@ -6184,7 +6184,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Να ληφθεί αυτό το άλμπουμ; Θα προστατεύεται από την εκκαθάριση προσωρινής μνήμης."
+            "value" : "Να ληφθεί αυτό το άλμπουμ; Θα προστατευτεί από την εκκαθάριση της προσωρινής μνήμης."
           }
         },
         "hu" : {
@@ -6196,7 +6196,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Descărcați acest album? Acesta va fi protejat de la ștergerea cache-ului."
+            "value" : "Descărcați acest album? Acesta va fi protejat împotriva ștergerii cache-ului."
           }
         },
         "ru" : {
@@ -6226,7 +6226,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "यह एल्बम डाउनलोड करें? इसे कैश साफ़ करने से सुरक्षित रखा जाएगा।"
+            "value" : "क्या यह एल्बम डाउनलोड करें? इसे कैश साफ़ करने से सुरक्षित रखा जाएगा।"
           }
         }
       }
@@ -6236,7 +6236,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Album laden"
+            "value" : "Album herunterladen"
           }
         },
         "en" : {
@@ -6260,7 +6260,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Télécharger l'album"
+            "value" : "Télécharger l’album"
           }
         },
         "it" : {
@@ -6332,7 +6332,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tải album xuống"
+            "value" : "Tải xuống album"
           }
         },
         "id" : {
@@ -6770,7 +6770,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wiedergabe"
+            "value" : "Abspielen"
           }
         },
         "en" : {
@@ -6812,7 +6812,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spill"
+            "value" : "Spill av"
           }
         },
         "nl" : {
@@ -6948,13 +6948,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Album wird nicht mehr offline verfügbar sein und beim Leeren des Cache nicht mehr geschützt."
+            "value" : "Dadurch wird der Download des Albums entfernt. Es ist dann nicht mehr vor dem Leeren des Caches geschützt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This will undownload the album. It will no longer be protected from cache clearing."
+            "value" : "This will remove the album download. It will no longer be protected from cache clearing."
           }
         },
         "es" : {
@@ -6972,7 +6972,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'album ne sera plus téléchargé et ne sera plus protégé lors du vidage du cache."
+            "value" : "Cela supprimera le téléchargement de l’album. Il ne sera plus protégé contre le vidage du cache."
           }
         },
         "it" : {
@@ -7014,7 +7014,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nedladdningen av albumet tas bort. Det skyddas inte längre från cacherensning."
+            "value" : "Nedladdningen av albumet tas bort. Det skyddas inte längre mot cacherensning."
           }
         },
         "zh-Hans" : {
@@ -7038,7 +7038,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 앨범의 다운로드를 취소합니다. 더 이상 캐시 지우기에서 보호되지 않습니다."
+            "value" : "이 앨범의 다운로드를 취소합니다. 더 이상 캐시 지우기로부터 보호되지 않습니다."
           }
         },
         "vi" : {
@@ -7062,7 +7062,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu, albüm indirmesini iptal eder. Artık önbellek temizlemeden korunmayacak."
+            "value" : "Bu işlem albüm indirmesini iptal eder. Albüm artık önbellek temizlenmesine karşı korunmaz."
           }
         },
         "da" : {
@@ -7074,7 +7074,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αυτή η ενέργεια θα ακυρώσει τη λήψη του άλμπουμ. Δεν θα προστατεύεται πλέον από την εκκαθάριση προσωρινής μνήμης."
+            "value" : "Αυτή η ενέργεια θα ακυρώσει τη λήψη του άλμπουμ. Δεν θα προστατεύεται πλέον από την εκκαθάριση της προσωρινής μνήμης."
           }
         },
         "hu" : {
@@ -7086,7 +7086,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Această acțiune va anula descărcarea albumului. Nu va mai fi protejat de la ștergerea cache-ului."
+            "value" : "Această acțiune va anula descărcarea albumului. Nu va mai fi protejat împotriva ștergerii cache-ului."
           }
         },
         "ru" : {
@@ -7126,13 +7126,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download entfernen"
+            "value" : "Album-Download entfernen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Undownload Album"
+            "value" : "Remove Album Download"
           }
         },
         "es" : {
@@ -7150,7 +7150,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer le téléchargement"
+            "value" : "Supprimer le téléchargement de l’album"
           }
         },
         "it" : {
@@ -7222,7 +7222,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hủy tải album xuống"
+            "value" : "Hủy tải xuống album"
           }
         },
         "id" : {
@@ -7294,7 +7294,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "एल्बम डाउनलोड हटाएँ"
+            "value" : "एल्बम का डाउनलोड हटाएँ"
           }
         }
       }
@@ -8040,7 +8040,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voir l'album"
+            "value" : "Voir l’album"
           }
         },
         "it" : {
@@ -8218,7 +8218,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrez l'application sur votre téléphone pour commencer."
+            "value" : "Ouvrez l’application sur votre téléphone pour commencer."
           }
         },
         "it" : {
@@ -8230,7 +8230,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お使いのiPhoneでアプリを開いて設定してください。"
+            "value" : "お使いのiPhoneでアプリを開いて開始してください。"
           }
         },
         "nb" : {
@@ -8284,7 +8284,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "휴대전화에서 앱을 열어 시작하세요."
+            "value" : "iPhone에서 앱을 열어 시작하세요."
           }
         },
         "vi" : {
@@ -8384,7 +8384,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin conexión al servidor…"
+            "value" : "Sin conexión con el servidor…"
           }
         },
         "fi" : {
@@ -11572,7 +11572,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine kürzlich hinzugefügten Alben"
+            "value" : "Keine zuletzt hinzugefügten Alben"
           }
         },
         "en" : {
@@ -11584,7 +11584,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay álbumes añadidos recientes"
+            "value" : "No hay álbumes añadidos recientemente"
           }
         },
         "fi" : {
@@ -12030,7 +12030,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak ada hasil"
+            "value" : "Tidak Ada Hasil"
           }
         },
         "th" : {
@@ -12552,7 +12552,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "임의 앨범"
+            "value" : "무작위 앨범"
           }
         },
         "vi" : {
@@ -13186,19 +13186,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Build"
+            "value" : "Compilación"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Build"
+            "value" : "Koontiversio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Build"
+            "value" : "Compilation"
           }
         },
         "it" : {
@@ -13216,31 +13216,31 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Build"
+            "value" : "Byggnummer"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Build"
+            "value" : "Buildnummer"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Build"
+            "value" : "Compilação"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Build"
+            "value" : "Compilação"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Build"
+            "value" : "Byggversion"
           }
         },
         "zh-Hans" : {
@@ -13300,7 +13300,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Έκδοση"
+            "value" : "Έκδοση κατασκευής"
           }
         },
         "hu" : {
@@ -13352,7 +13352,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Danksagung"
+            "value" : "Danksagungen"
           }
         },
         "en" : {
@@ -13442,7 +13442,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "제작진"
+            "value" : "크레딧"
           }
         },
         "vi" : {
@@ -13560,7 +13560,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Info"
+            "value" : "Informazioni"
           }
         },
         "ja" : {
@@ -13590,7 +13590,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acerca"
+            "value" : "Acerca de"
           }
         },
         "sv" : {
@@ -13698,7 +13698,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "परिचय"
+            "value" : "ऐप के बारे में"
           }
         }
       }
@@ -14622,7 +14622,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couleur d'accentuation"
+            "value" : "Couleur d’accentuation"
           }
         },
         "it" : {
@@ -14724,7 +14724,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Χρώμα τονισμού"
+            "value" : "Χρώμα έμφασης"
           }
         },
         "hu" : {
@@ -14800,7 +14800,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modifie la couleur d'accentuation utilisée dans l'application."
+            "value" : "Modifie la couleur d’accentuation utilisée dans l’application."
           }
         },
         "it" : {
@@ -14902,7 +14902,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αλλάζει το χρώμα τονισμού σε όλη την εφαρμογή."
+            "value" : "Αλλάζει το χρώμα έμφασης που χρησιμοποιείται σε όλη την εφαρμογή."
           }
         },
         "hu" : {
@@ -15002,7 +15002,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Herstel standaard"
+            "value" : "Standaard herstellen"
           }
         },
         "pt-BR" : {
@@ -15020,7 +15020,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Återställ standard"
+            "value" : "Återställ till standard"
           }
         },
         "zh-Hans" : {
@@ -15056,7 +15056,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atur Ulang ke Default"
+            "value" : "Atur Ulang ke Bawaan"
           }
         },
         "th" : {
@@ -15110,7 +15110,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скинути до стандартних"
+            "value" : "Скинути до стандартних налаштувань"
           }
         },
         "cs" : {
@@ -15300,7 +15300,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "रूप"
+            "value" : "दिखावट"
           }
         }
       }
@@ -15512,7 +15512,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activer l'égaliseur"
+            "value" : "Activer l’égaliseur"
           }
         },
         "it" : {
@@ -15596,7 +15596,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิดใช้ตัวปรับเสียง"
+            "value" : "เปิดใช้อีควอไลเซอร์"
           }
         },
         "tr" : {
@@ -15656,7 +15656,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इक्वलाइज़र सक्षम करें"
+            "value" : "इक्वलाइज़र चालू करें"
           }
         }
       }
@@ -15844,7 +15844,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akustik"
+            "value" : "Akustisch"
           }
         },
         "en" : {
@@ -16012,7 +16012,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "एकौस्टिक"
+            "value" : "एकॉस्टिक"
           }
         }
       }
@@ -16302,7 +16302,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Khusus"
+            "value" : "Kustom"
           }
         },
         "th" : {
@@ -16338,7 +16338,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Particularizat"
+            "value" : "Personalizat"
           }
         },
         "ru" : {
@@ -16450,7 +16450,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "平直"
+            "value" : "平坦"
           }
         },
         "zh-Hant-TW" : {
@@ -16782,7 +16782,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoge tonen versterking"
+            "value" : "Versterking van hoge tonen"
           }
         },
         "pt-BR" : {
@@ -17376,7 +17376,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ตัวปรับเสียง"
+            "value" : "อีควอไลเซอร์"
           }
         },
         "tr" : {
@@ -18348,7 +18348,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tamaño de carátulas"
+            "value" : "Tamaño de las carátulas"
           }
         },
         "fi" : {
@@ -18504,7 +18504,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "एल्बम आर्ट आकार"
+            "value" : "एल्बम आर्ट का आकार"
           }
         }
       }
@@ -18538,7 +18538,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pochettes d'albums"
+            "value" : "Pochettes d’albums"
           }
         },
         "it" : {
@@ -18652,7 +18652,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copertă album"
+            "value" : "Coperți album"
           }
         },
         "ru" : {
@@ -19038,7 +19038,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कैश आकार"
+            "value" : "कैश का आकार"
           }
         }
       }
@@ -19340,7 +19340,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Albüm Kapağını Temizle"
+            "value" : "Albüm Kapaklarını Temizle"
           }
         },
         "da" : {
@@ -19352,7 +19352,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Εκκαθάριση εξωφύλλων"
+            "value" : "Εκκαθάριση εξωφύλλων άλμπουμ"
           }
         },
         "hu" : {
@@ -19404,7 +19404,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dadurch werden alle zwischengespeicherten Albumcover gelöscht. Cover geladener Alben bleiben erhalten. Albumcover werden beim Durchsuchen erneut geladen."
+            "value" : "Dadurch werden alle zwischengespeicherten Albumcover gelöscht. Cover heruntergeladener Alben bleiben erhalten. Albumcover werden beim Durchsuchen erneut heruntergeladen."
           }
         },
         "en" : {
@@ -19452,7 +19452,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle gecachte albumhoezen worden gewist. Hoezen van gedownloade albums blijven behouden. Albumhoezen worden opnieuw gedownload tijdens het browsen."
+            "value" : "Alle gecachte albumhoezen worden gewist. Hoezen van gedownloade albums worden bewaard. Albumhoezen worden opnieuw gedownload tijdens het browsen."
           }
         },
         "pt-BR" : {
@@ -19518,7 +19518,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu, önbelleğe alınmış tüm albüm kapaklarını temizler. İndirilen albümlerin kapağı korunur. Albüm kapağı göz attıkça yeniden indirilir."
+            "value" : "Önbelleğe alınmış tüm albüm kapakları temizlenir. İndirilen albümlerin kapakları korunur. Albüm kapakları gezinirken yeniden indirilir."
           }
         },
         "da" : {
@@ -19530,7 +19530,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αυτή η ενέργεια θα διαγράψει όλα τα αποθηκευμένα εξώφυλλα άλμπουμ. Τα εξώφυλλα για ληφθέντα άλμπουμ θα διατηρηθούν. Τα εξώφυλλα θα ληφθούν ξανά κατά την περιήγηση."
+            "value" : "Αυτή η ενέργεια θα διαγράψει όλα τα αποθηκευμένα εξώφυλλα άλμπουμ. Τα εξώφυλλα των άλμπουμ που έχουν ληφθεί θα διατηρηθούν. Τα εξώφυλλα θα ξαναληφθούν όσο περιηγείστε."
           }
         },
         "hu" : {
@@ -19760,7 +19760,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dadurch werden alle zwischengespeicherten Songs gelöscht. Du kannst Songs erneut zwischenspeichern, indem du sie abspielst oder das Album lädst."
+            "value" : "Dadurch werden alle zwischengespeicherten Songs gelöscht. Du kannst Songs erneut zwischenspeichern, indem du sie abspielst oder das Album herunterlädst."
           }
         },
         "en" : {
@@ -19772,85 +19772,85 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se borrarán todas las canciones en caché. Puedes volver a guardarlas reproduciéndolas de nuevo o descargando el álbum."
+            "value" : "Se borrarán todas las canciones en caché. Puedes volver a guardarlas reproduciéndolas de nuevo o guardando el álbum como descargado."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaikki välimuistissa olevat kappaleet tyhjennetään. Voit tallentaa kappaleet uudelleen toistamalla niitä tai lataamalla albumin."
+            "value" : "Kaikki välimuistissa olevat kappaleet tyhjennetään. Voit tallentaa kappaleet uudelleen toistamalla niitä tai tallentamalla albumin ladattuna."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cela effacera toutes les chansons en cache. Vous pouvez les remettre en cache en les écoutant à nouveau ou en téléchargeant l'album."
+            "value" : "Cela effacera toutes les chansons en cache. Vous pouvez les remettre en cache en les écoutant à nouveau ou en enregistrant l’album comme téléchargé."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti i brani nella cache verranno cancellati. Puoi salvare nuovamente i brani riproducendoli o scaricando l’album."
+            "value" : "Tutti i brani nella cache verranno cancellati. Puoi salvare nuovamente i brani riproducendoli o salvando l’album come scaricato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "キャッシュ済みの曲をすべて消去します。曲を再生するかアルバムをダウンロードすると再びキャッシュされます。"
+            "value" : "キャッシュ済みの曲をすべて消去します。曲を再生するか、アルバムをダウンロード済みとして保存すると再びキャッシュされます。"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle hurtiglagrede sanger tømmes. Du kan hurtiglagre sanger igjen ved å spille dem eller laste ned albumet."
+            "value" : "Alle hurtiglagrede sanger tømmes. Du kan hurtiglagre sanger igjen ved å spille dem eller lagre albumet som nedlastet."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle gecachte nummers worden gewist. Je kunt nummers opnieuw cachen door ze af te spelen of het album te downloaden."
+            "value" : "Alle gecachte nummers worden gewist. Je kunt nummers opnieuw cachen door ze af te spelen of het album als gedownload op te slaan."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas as músicas em cache serão removidas. Você pode salvar novamente as músicas reproduzindo-as ou baixando o álbum."
+            "value" : "Todas as músicas em cache serão removidas. Você pode salvar novamente as músicas reproduzindo-as ou salvando o álbum como baixado."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas as músicas em cache serão removidas. Pode voltar a guardar as músicas reproduzindo-as ou descarregando o álbum."
+            "value" : "Todas as músicas em cache serão removidas. Pode voltar a guardar as músicas reproduzindo-as ou guardando o álbum como descarregado."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alla cachade låtar rensas. Du kan cacha låtar igen genom att spela dem eller ladda ner albumet."
+            "value" : "Alla cachade låtar rensas. Du kan cacha låtar igen genom att spela dem eller spara albumet som nedladdat."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这将清除所有已缓存的歌曲。再次播放歌曲或将专辑保存为已下载即可重新缓存。"
+            "value" : "这将清除所有已缓存的歌曲。再次播放歌曲，或将专辑保存为已下载，即可重新缓存。"
           }
         },
         "zh-Hant-TW" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這會清除所有已快取的歌曲。再次播放歌曲或將專輯儲存為已下載，即可重新快取歌曲。"
+            "value" : "這會清除所有已快取的歌曲。再次播放歌曲或將專輯儲存為已下載，即可重新快取。"
           }
         },
         "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這會清除所有已快取的歌曲。再次播放歌曲或將專輯儲存為已下載，即可重新快取歌曲。"
+            "value" : "這會清除所有已快取的歌曲。再次播放歌曲或將專輯儲存為已下載，即可重新快取。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "캐시된 모든 노래를 지웁니다. 노래를 다시 재생하거나 앨범을 다운로드로 저장하면 다시 캐시됩니다."
+            "value" : "캐시된 모든 노래를 지웁니다. 노래를 다시 재생하거나 앨범을 다운로드한 상태로 저장하면 다시 캐시됩니다."
           }
         },
         "vi" : {
@@ -19868,13 +19868,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การดำเนินการนี้จะล้างเพลงที่แคชไว้ทั้งหมด คุณสามารถแคชเพลงอีกครั้งได้โดยเล่นเพลงซ้ำหรือบันทึกอัลบั้มเป็นรายการที่ดาวน์โหลดแล้ว"
+            "value" : "การดำเนินการนี้จะล้างเพลงที่แคชไว้ทั้งหมด คุณสามารถแคชเพลงอีกครั้งได้โดยเล่นเพลงซ้ำหรือบันทึกอัลบั้มเป็นแบบดาวน์โหลดแล้ว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu, önbelleğe alınmış tüm şarkıları temizler. Şarkıları yeniden çalarak veya albümü indirildi olarak kaydederek yeniden önbelleğe alabilirsiniz."
+            "value" : "Önbelleğe alınmış tüm şarkılar temizlenir. Şarkıları yeniden çalarak veya albümü indirildi olarak kaydederek tekrar önbelleğe alabilirsiniz."
           }
         },
         "da" : {
@@ -19898,7 +19898,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Această acțiune va șterge toate melodiile din cache. Puteți readăuga melodiile în cache redându-le din nou sau salvând albumul ca descărcat."
+            "value" : "Această acțiune va șterge toate melodiile din cache. Puteți adăuga din nou melodiile în cache redându-le din nou sau salvând albumul ca descărcat."
           }
         },
         "ru" : {
@@ -20034,7 +20034,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Xóa bản tải xuống"
+            "value" : "Xóa các bản tải xuống"
           }
         },
         "id" : {
@@ -20116,73 +20116,73 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dadurch werden alle geladenen Alben entfernt. Die Dateien können anschließend aus dem Cache gelöscht werden."
+            "value" : "Dadurch werden alle Album-Downloads entfernt. Die Dateien können anschließend aus dem Cache gelöscht werden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This will undownload all albums. The files can then be cleared from the cache."
+            "value" : "This will remove all album downloads. The files can then be cleared from the cache."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se eliminarán todos los álbumes descargados. Los archivos podrán borrarse del caché después."
+            "value" : "Se eliminarán las descargas de todos los álbumes. Después, los archivos podrán eliminarse del caché."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaikki ladatut albumit poistetaan. Tiedostot voidaan sen jälkeen tyhjentää välimuistista."
+            "value" : "Kaikkien albumien lataukset poistetaan. Tiedostot voidaan sen jälkeen tyhjentää välimuistista."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cela supprimera tous les albums téléchargés. Les fichiers pourront ensuite être effacés du cache."
+            "value" : "Cela supprimera les téléchargements de tous les albums. Les fichiers pourront ensuite être effacés du cache."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti gli album scaricati verranno rimossi. I file potranno poi essere cancellati dalla cache."
+            "value" : "Il download di tutti gli album verrà rimosso. I file potranno poi essere cancellati dalla cache."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ダウンロード済みのアルバムをすべて削除します。その後、ファイルをキャッシュから消去できます。"
+            "value" : "すべてのアルバムのダウンロードを解除します。その後、ファイルはキャッシュから消去できます。"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle nedlastede album fjernes. Filene kan deretter tømmes fra hurtiglageret."
+            "value" : "Nedlastingene for alle album fjernes. Filene kan deretter tømmes fra hurtiglageret."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle gedownloade albums worden verwijderd. De bestanden kunnen daarna uit de cache worden gewist."
+            "value" : "De downloads van alle albums worden verwijderd. De bestanden kunnen daarna uit de cache worden gewist."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos os álbuns baixados serão removidos. Os arquivos poderão então ser limpos do cache."
+            "value" : "Os downloads de todos os álbuns serão removidos. Depois, os arquivos poderão ser limpos do cache."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos os álbuns descarregados serão removidos. Os ficheiros poderão então ser limpos da cache."
+            "value" : "Os descarregamentos de todos os álbuns serão removidos. Os ficheiros poderão depois ser limpos da cache."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alla nedladdade album tas bort. Filerna kan sedan rensas från cachen."
+            "value" : "Nedladdningarna för alla album tas bort. Filerna kan sedan rensas från cachen."
           }
         },
         "zh-Hans" : {
@@ -20224,25 +20224,25 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การดำเนินการนี้จะยกเลิกการดาวน์โหลดอัลบั้มทั้งหมด จากนั้นไฟล์สามารถล้างออกจากแคชได้"
+            "value" : "การดำเนินการนี้จะยกเลิกการดาวน์โหลดอัลบั้มทั้งหมด จากนั้นคุณจะสามารถล้างไฟล์ออกจากแคชได้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu, tüm albüm indirmelerini iptal eder. Dosyalar daha sonra önbellekten temizlenebilir."
+            "value" : "Tüm albüm indirmeleri iptal edilir. Dosyalar daha sonra önbellekten temizlenebilir."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dette fjerner download af alle albums. Filerne kan derefter ryddes fra cachen."
+            "value" : "Download af alle albums fjernes. Filerne kan derefter ryddes fra cachen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αυτή η ενέργεια θα ακυρώσει όλες τις λήψεις άλμπουμ. Στη συνέχεια, τα αρχεία μπορούν να διαγραφούν από την προσωρινή μνήμη."
+            "value" : "Αυτή η ενέργεια θα ακυρώσει τις λήψεις όλων των άλμπουμ. Στη συνέχεια, τα αρχεία μπορούν να διαγραφούν από την προσωρινή μνήμη."
           }
         },
         "hu" : {
@@ -20266,7 +20266,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spowoduje to usunięcie pobranych wszystkich albumów. Pliki będzie można następnie usunąć z pamięci podręcznej."
+            "value" : "Spowoduje to anulowanie pobierania wszystkich albumów. Pliki będzie można następnie usunąć z pamięci podręcznej."
           }
         },
         "uk" : {
@@ -20438,7 +20438,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очистить недавние"
+            "value" : "Очистить недавно прослушанные"
           }
         },
         "pl" : {
@@ -20450,7 +20450,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очистити нещодавні"
+            "value" : "Очистити нещодавно відтворені"
           }
         },
         "cs" : {
@@ -20622,7 +20622,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozmiar pobranych"
+            "value" : "Rozmiar pobranych plików"
           }
         },
         "uk" : {
@@ -20640,7 +20640,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "डाउनलोड आकार"
+            "value" : "डाउनलोड का आकार"
           }
         }
       }
@@ -20746,7 +20746,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bản tải xuống"
+            "value" : "Đã tải xuống"
           }
         },
         "id" : {
@@ -20918,7 +20918,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다음 노래 미리 가져오기"
+            "value" : "다음 노래 미리 불러오기"
           }
         },
         "vi" : {
@@ -20978,7 +20978,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wstępnie pobieraj następny utwór"
+            "value" : "Wstępnie zapisuj następny utwór"
           }
         },
         "uk" : {
@@ -21006,7 +21006,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speichert den nächsten Song automatisch zwischen, bevor der aktuelle endet, für einen nahtlosen Übergang."
+            "value" : "Speichert den nächsten Song automatisch zwischen, bevor der aktuelle endet, für eine flüssigere Wiedergabe."
           }
         },
         "en" : {
@@ -21030,19 +21030,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Met automatiquement en cache le morceau suivant avant la fin de la lecture pour une transition plus fluide."
+            "value" : "Met automatiquement en cache la chanson suivante avant la fin de la chanson en cours pour une lecture plus fluide."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salva automaticamente nella cache il brano successivo prima che quello attuale finisca, per una riproduzione più fluida."
+            "value" : "Salva automaticamente nella cache il brano successivo prima che il brano attuale finisca, per una riproduzione più fluida."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "現在の曲が終わる前に次の曲を自動的にキャッシュし、途切れのない再生を実現します。"
+            "value" : "再生をよりスムーズにするため、現在の曲が終わる前に次の曲を自動的にキャッシュします。"
           }
         },
         "nb" : {
@@ -21120,7 +21120,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daha akıcı çalma için geçerli şarkı bitmeden sonraki şarkıyı otomatik olarak önbelleğe alır."
+            "value" : "Daha akıcı çalma için mevcut şarkı bitmeden sonraki şarkıyı otomatik olarak önbelleğe alır."
           }
         },
         "da" : {
@@ -21144,7 +21144,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memorează automat în cache melodia următoare înainte de terminarea melodiei curente pentru o redare mai fluidă."
+            "value" : "Salvează automat în cache melodia următoare înainte de terminarea melodiei curente pentru o redare mai fluidă."
           }
         },
         "ru" : {
@@ -21386,7 +21386,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une qualité inférieure utilise moins de stockage et de données. Les modifications s'appliquent aux nouvelles chansons mises en cache."
+            "value" : "Une qualité inférieure utilise moins de stockage et de données. Les modifications s’appliquent aux nouvelles chansons mises en cache."
           }
         },
         "it" : {
@@ -21404,7 +21404,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lavere kvalitet bruker mindre lagring og data. Endringer gjelder for nylig hurtiglagrede sanger."
+            "value" : "Lavere kvalitet bruker mindre lagring og data. Endringer gjelder for sanger som hurtiglagres heretter."
           }
         },
         "nl" : {
@@ -21428,7 +21428,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lägre kvalitet använder mindre lagring och data. Ändringar gäller för nyligen cachade låtar."
+            "value" : "Lägre kvalitet använder mindre lagring och data. Ändringar gäller för låtar som cachas härefter."
           }
         },
         "zh-Hans" : {
@@ -21470,7 +21470,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "คุณภาพต่ำลงจะใช้พื้นที่จัดเก็บและข้อมูลน้อยลง การเปลี่ยนแปลงมีผลกับเพลงที่แคชใหม่เท่านั้น"
+            "value" : "คุณภาพที่ต่ำลงจะใช้พื้นที่จัดเก็บและข้อมูลน้อยลง การเปลี่ยนแปลงมีผลกับเพลงที่แคชใหม่เท่านั้น"
           }
         },
         "tr" : {
@@ -21482,7 +21482,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lavere kvalitet bruger mindre lagerplads og data. Ændringer gælder for nyligt cachelagrede sange."
+            "value" : "Lavere kvalitet bruger mindre lagerplads og data. Ændringer gælder for nye cachelagrede sange."
           }
         },
         "el" : {
@@ -21500,13 +21500,13 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O calitate mai scăzută folosește mai puțin spațiu și mai puține date. Modificările se aplică melodiilor nou memorate în cache."
+            "value" : "O calitate mai scăzută folosește mai puțin spațiu și mai puține date. Modificările se aplică melodiilor noi salvate în cache."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Более низкое качество занимает меньше места и трафика. Изменения применяются к новым кэшируемым песням."
+            "value" : "Более низкое качество использует меньше места и трафика. Изменения применяются к новым кэшируемым песням."
           }
         },
         "pl" : {
@@ -21524,7 +21524,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nižší kvalita využívá méně úložiště a dat. Změny platí pro nově ukládané skladby do mezipaměti."
+            "value" : "Nižší kvalita využívá méně úložiště a dat. Změny platí pro skladby nově ukládané do mezipaměti."
           }
         },
         "hi" : {
@@ -22074,7 +22074,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vollständige Sync"
+            "value" : "Vollständige Synchronisierung"
           }
         },
         "en" : {
@@ -22086,25 +22086,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronización Completa"
+            "value" : "Sincronización completa"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kokonais-Synkronointi"
+            "value" : "Täydellinen synkronointi"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync Complète"
+            "value" : "Synchronisation complète"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync Completa"
+            "value" : "Sincronizzazione completa"
           }
         },
         "ja" : {
@@ -22116,31 +22116,31 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Full Synk"
+            "value" : "Fullstendig synkronisering"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volledige Sync"
+            "value" : "Volledige synchronisatie"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronização Completa"
+            "value" : "Sincronização completa"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronização Completa"
+            "value" : "Sincronização completa"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Full Synk"
+            "value" : "Fullständig synkronisering"
           }
         },
         "zh-Hans" : {
@@ -22282,7 +22282,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una sincronizzazione completa ricontrolla l'intera libreria (rimuoverà gli album eliminati)."
+            "value" : "Una sincronizzazione completa ricontrolla l’intera libreria (rimuoverà gli album eliminati)."
           }
         },
         "ja" : {
@@ -22342,7 +22342,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "전체 동기화는 음악 보관함 전체를 다시 확인합니다(삭제된 앨범은 제거됨)."
+            "value" : "전체 동기화는 음악 보관함 전체를 다시 확인하며, 삭제된 앨범은 제거합니다."
           }
         },
         "vi" : {
@@ -22354,13 +22354,13 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sinkronisasi penuh memeriksa ulang seluruh pustaka (akan menghapus album yang sudah dihapus)."
+            "value" : "Sinkronisasi penuh memeriksa ulang seluruh pustaka (album yang sudah dihapus akan dibersihkan)."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การซิงค์ทั้งหมดจะตรวจสอบคลังเพลงทั้งหมดอีกครั้ง (อัลบั้มที่ถูกลบจะถูกลบออก)"
+            "value" : "การซิงค์ทั้งหมดจะตรวจสอบคลังเพลงทั้งหมดอีกครั้ง (อัลบั้มที่ถูกลบไปแล้วจะถูกนำออก)"
           }
         },
         "tr" : {
@@ -22396,31 +22396,31 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Полная синхронизация заново проверит всю медиатеку (удалит удалённые альбомы)."
+            "value" : "Полная синхронизация заново проверит всю медиатеку (удалит отсутствующие альбомы)."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pełna synchronizacja ponownie sprawdzi całą bibliotekę (usunie usunięte albumy)."
+            "value" : "Pełna synchronizacja ponownie sprawdzi całą bibliotekę (usunie albumy, których już nie ma)."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Повна синхронізація повторно перевірить усю медіатеку (видалить видалені альбоми)."
+            "value" : "Повна синхронізація повторно перевірить усю медіатеку (видалить відсутні альбоми)."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Úplná synchronizace znovu zkontroluje celou knihovnu (odstraní smazaná alba)."
+            "value" : "Úplná synchronizace znovu zkontroluje celou knihovnu (odstraní alba, která již neexistují)."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "पूर्ण सिंक पूरी लाइब्रेरी की फिर से जाँच करेगा (हटाए गए एल्बम हटा दिए जाएँगे)।"
+            "value" : "पूर्ण सिंक पूरी लाइब्रेरी की फिर से जाँच करेगा (अब उपलब्ध नहीं होने वाले एल्बम हटा दिए जाएँगे)।"
           }
         }
       }
@@ -22964,7 +22964,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schnell-Sync"
+            "value" : "Schnelle Synchronisierung"
           }
         },
         "en" : {
@@ -22976,7 +22976,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronización Rápida"
+            "value" : "Sincronización rápida"
           }
         },
         "fi" : {
@@ -22988,13 +22988,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync Rapide"
+            "value" : "Synchronisation rapide"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync Rapida"
+            "value" : "Sincronizzazione rapida"
           }
         },
         "ja" : {
@@ -23006,31 +23006,31 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rask Synk"
+            "value" : "Rask synkronisering"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snelle Sync"
+            "value" : "Snelle synchronisatie"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronização Rápida"
+            "value" : "Sincronização rápida"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronização Rápida"
+            "value" : "Sincronização rápida"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snabb Synk"
+            "value" : "Snabb synkronisering"
           }
         },
         "zh-Hans" : {
@@ -23166,13 +23166,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une synchronisation rapide vérifie les changements depuis la dernière synchronisation (supprimer les albums effacés nécessite une synchronisation complète)."
+            "value" : "Une synchronisation rapide vérifie les modifications depuis la dernière synchronisation (supprimer les albums effacés nécessite une synchronisation complète)."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una sincronizzazione rapida controlla le modifiche dall'ultima sincronizzazione (la rimozione degli album eliminati richiede una sincronizzazione completa)."
+            "value" : "Una sincronizzazione rapida controlla le modifiche dall’ultima sincronizzazione (la rimozione degli album eliminati richiede una sincronizzazione completa)."
           }
         },
         "ja" : {
@@ -23232,7 +23232,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "빠른 동기화는 마지막 동기화 이후 변경 사항을 확인합니다(삭제된 앨범을 제거하려면 전체 동기화가 필요함)."
+            "value" : "빠른 동기화는 마지막 동기화 이후의 변경 사항을 확인합니다. 삭제된 앨범을 제거하려면 전체 동기화가 필요합니다."
           }
         },
         "vi" : {
@@ -23244,13 +23244,13 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sinkronisasi cepat memeriksa perubahan sejak sinkronisasi terakhir (penghapusan album yang terhapus memerlukan sinkronisasi penuh)."
+            "value" : "Sinkronisasi cepat memeriksa perubahan sejak sinkronisasi terakhir (untuk membersihkan album yang sudah dihapus diperlukan sinkronisasi penuh)."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การซิงค์ด่วนจะตรวจสอบการเปลี่ยนแปลงตั้งแต่การซิงค์ครั้งล่าสุด (การลบอัลบั้มที่ถูกลบต้องใช้การซิงค์ทั้งหมด)"
+            "value" : "การซิงค์ด่วนจะตรวจสอบการเปลี่ยนแปลงตั้งแต่การซิงค์ครั้งล่าสุด (การนำอัลบั้มที่ถูกลบไปแล้วออกต้องใช้การซิงค์ทั้งหมด)"
           }
         },
         "tr" : {
@@ -23286,31 +23286,31 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Быстрая синхронизация проверит изменения после последней синхронизации (для удаления удалённых альбомов требуется полная синхронизация)."
+            "value" : "Быстрая синхронизация проверит изменения после последней синхронизации (для удаления отсутствующих альбомов требуется полная синхронизация)."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szybka synchronizacja sprawdzi zmiany od ostatniej synchronizacji (usunięcie usuniętych albumów wymaga pełnej synchronizacji)."
+            "value" : "Szybka synchronizacja sprawdzi zmiany od ostatniej synchronizacji (usunięcie albumów, których już nie ma, wymaga pełnej synchronizacji)."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Швидка синхронізація перевірить зміни після останньої синхронізації (для вилучення видалених альбомів потрібна повна синхронізація)."
+            "value" : "Швидка синхронізація перевірить зміни після останньої синхронізації (для вилучення відсутніх альбомів потрібна повна синхронізація)."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rychlá synchronizace zkontroluje změny od poslední synchronizace (odstranění smazaných alb vyžaduje úplnou synchronizaci)."
+            "value" : "Rychlá synchronizace zkontroluje změny od poslední synchronizace (odstranění alb, která již neexistují, vyžaduje úplnou synchronizaci)."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "त्वरित सिंक अंतिम सिंक के बाद हुए बदलावों की जाँच करता है (हटाए गए एल्बम हटाने के लिए पूर्ण सिंक आवश्यक है)।"
+            "value" : "त्वरित सिंक अंतिम सिंक के बाद हुए बदलावों की जाँच करता है (अब उपलब्ध नहीं होने वाले एल्बम हटाने के लिए पूर्ण सिंक आवश्यक है)।"
           }
         }
       }
@@ -23522,7 +23522,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nom d'utilisateur ou mot de passe incorrect"
+            "value" : "Nom d’utilisateur ou mot de passe incorrect"
           }
         },
         "it" : {
@@ -23654,7 +23654,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Недійсне ім’я користувача або пароль"
+            "value" : "Неправильне ім’я користувача або пароль"
           }
         },
         "cs" : {
@@ -23832,7 +23832,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введіть дійсну URL-адресу"
+            "value" : "Введіть правильну URL-адресу"
           }
         },
         "cs" : {
@@ -23896,7 +23896,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serveren returnerte en feil. Prøv igjen."
+            "value" : "Serveren svarte med en feil. Prøv igjen."
           }
         },
         "nl" : {
@@ -23944,7 +23944,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "서버에서 오류를 반환했습니다. 다시 시도하세요."
+            "value" : "서버에서 오류가 발생했습니다. 다시 시도하세요."
           }
         },
         "vi" : {
@@ -23956,13 +23956,13 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Server mengembalikan error. Coba lagi."
+            "value" : "Server mengembalikan kesalahan. Coba lagi."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เซิร์ฟเวอร์ส่งข้อผิดพลาดกลับมา โปรดลองอีกครั้ง"
+            "value" : "เซิร์ฟเวอร์เกิดข้อผิดพลาด โปรดลองอีกครั้ง"
           }
         },
         "tr" : {
@@ -23986,13 +23986,13 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A szerver hibát adott vissza. Próbálja újra."
+            "value" : "A szerver hibát jelzett. Próbálja újra."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serverul a returnat o eroare. Încercați din nou."
+            "value" : "Serverul a răspuns cu o eroare. Încercați din nou."
           }
         },
         "ru" : {
@@ -24010,7 +24010,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сервер повернув помилку. Спробуйте ще раз."
+            "value" : "Сервер повідомив про помилку. Спробуйте ще раз."
           }
         },
         "cs" : {
@@ -24022,7 +24022,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "सर्वर ने त्रुटि लौटाई। कृपया फिर से प्रयास करें।"
+            "value" : "सर्वर से त्रुटि आई। कृपया फिर से प्रयास करें।"
           }
         }
       }
@@ -24056,13 +24056,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de se connecter au serveur. Vérifiez l'adresse et votre connexion réseau."
+            "value" : "Impossible de se connecter au serveur. Vérifiez l’adresse et votre connexion réseau."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile connettersi al server. Controlla l'indirizzo e la connessione di rete."
+            "value" : "Impossibile connettersi al server. Controlla l’indirizzo e la connessione di rete."
           }
         },
         "ja" : {
@@ -25090,7 +25090,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "सर्वर प्रकार"
+            "value" : "सर्वर का प्रकार"
           }
         }
       }
@@ -25118,7 +25118,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jätä käyttäjänimi tyhjäksi kirjautuaksesi API-avaimella salasanana."
+            "value" : "Jätä käyttäjänimi tyhjäksi kirjautuaksesi sisään käyttämällä API-avainta salasanana."
           }
         },
         "fr" : {
@@ -25142,7 +25142,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La brukernavnet stå tomt for å logge på med en API-nøkkel som passord."
+            "value" : "La brukernavnet stå tomt for å logge inn med en API-nøkkel som passord."
           }
         },
         "nl" : {
@@ -25232,7 +25232,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hagyja üresen a felhasználónevet, ha API-kulccsal szeretne bejelentkezni jelszóként."
+            "value" : "Hagyja üresen a felhasználónevet, ha API-kulcsot szeretne jelszóként használni a bejelentkezéshez."
           }
         },
         "ro" : {
@@ -25250,19 +25250,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozostaw nazwę użytkownika pustą, aby zalogować się kluczem API jako hasłem."
+            "value" : "Pozostaw nazwę użytkownika pustą, aby zalogować się, używając klucza API jako hasła."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Залиште ім’я користувача порожнім, щоб увійти за допомогою API-ключа як пароля."
+            "value" : "Залиште ім’я користувача порожнім, щоб увійти, використавши API-ключ як пароль."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ponechte uživatelské jméno prázdné pro přihlášení pomocí klíče API jako hesla."
+            "value" : "Ponechte uživatelské jméno prázdné pro přihlášení klíčem API jako heslem."
           }
         },
         "hi" : {
@@ -25302,7 +25302,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nom d'utilisateur"
+            "value" : "Nom d’utilisateur"
           }
         },
         "it" : {
@@ -25670,7 +25670,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "キャッシュ: ✓"
+            "value" : "キャッシュ済み: ✓"
           }
         },
         "nb" : {
@@ -26346,91 +26346,91 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zwischengespeichert: ✗"
+            "value" : "Nicht zwischengespeichert: ✗"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cached: ✗"
+            "value" : "Not Cached: ✗"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En caché: ✗"
+            "value" : "No está en caché: ✗"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Välimuistissa: ✗"
+            "value" : "Ei välimuistissa: ✗"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En cache : ✗"
+            "value" : "Non mis en cache : ✗"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nella cache: ✗"
+            "value" : "Non in cache: ✗"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "キャッシュ: ✗"
+            "value" : "未キャッシュ: ✗"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hurtiglagret: ✗"
+            "value" : "Ikke hurtiglagret: ✗"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In cache: ✗"
+            "value" : "Niet in cache: ✗"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Em cache: ✗"
+            "value" : "Não está em cache: ✗"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Em cache: ✗"
+            "value" : "Não está em cache: ✗"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cachad: ✗"
+            "value" : "Inte cachad: ✗"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已缓存：✗"
+            "value" : "未缓存：✗"
           }
         },
         "zh-Hant-TW" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已快取：✗"
+            "value" : "未快取：✗"
           }
         },
         "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已快取：✗"
+            "value" : "未快取：✗"
           }
         },
         "ko" : {
